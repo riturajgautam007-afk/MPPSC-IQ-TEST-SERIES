@@ -1059,10 +1059,10 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
  function clean(){
   document.querySelectorAll('#questions .qtext').forEach(function(el){
    var raw=(el.textContent||'').trim();
-   var m=raw.match(/^(?:(UNIT\\s+\\d+\\s*[·:.-]\\s*)?)(?:Q|Question|प्रश्न)\\s*\\.?\\s*(\\d+)\\s*\\.?\\s*(.*)$/i);
+   var m=raw.match(/^(?:(UNIT\s+\d+\s*[·:.-]\s*)?)(?:Q|Question|प्रश्न)\s*\.?\s*(\d+)\s*\.?\s*(.*)$/i);
    if(!m)return;
    var rest=(m[3]||'').trim();
-   var repeated=/^(?:(?:Q|Question|प्रश्न)\\s*\\.?\\s*\\d+\\s*\\.?\\s*)+/i;
+   var repeated=/^(?:(?:Q|Question|प्रश्न)\s*\.?\s*\d+\s*\.?\s*)+/i;
    while(repeated.test(rest))rest=rest.replace(repeated,'').trim();
    var next=(m[1]||'')+'Q. '+m[2]+'.'+(rest?' '+rest:'');
    if(raw!==next)el.textContent=next;
@@ -1077,9 +1077,7 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',schedule);
  else schedule();
  var root=document.getElementById('questions');
- if(root){
-  new MutationObserver(schedule).observe(root,{childList:true,subtree:true,characterData:true});
- }
+ if(root)new MutationObserver(schedule).observe(root,{childList:true,subtree:true,characterData:true});
  var base=window.render;
  if(typeof base==='function'){
   window.render=function(){
