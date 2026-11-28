@@ -682,7 +682,66 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
  render=function(){originalRender();applyCachedEnglish();};
 })();
 </script>
-</body></html><style>
+<script id="force-complete-english-translation">
+(function(){
+ const hasHindi=s=>/[\u0900-\u097F]/.test(String(s||''));
+ const originalRender=render;
+ let busy=false;
+ async function translateVisiblePageForce(){
+   if(lang!=='en'||busy||!Array.isArray(DATA)||!DATA.length)return;
+   const start=reviewMode?reviewIds[reviewPos]:unitWrongMode?currentIndex:Math.floor(currentIndex/PER)*PER;
+   const end=reviewMode||unitWrongMode?start+1:Math.min(start+PER,DATA.length);
+   const todo=[];
+   for(let i=start;i<end;i++){
+     const q=DATA[i];if(!q)continue;
+     const key=translationKey(q,i),cached=englishTranslationCache[key];
+     const enQ=q.en||'';
+     const enOpts=Array.isArray(q.options_en)?q.options_en:[];
+     const needs=!cached||hasHindi(enQ)||hasHindi(enOpts.join(' '))||
+       hasHindi(q.explanation_en||'')||
+       (cached&&(hasHindi(cached.q)||hasHindi((cached.options||[]).join(' '))));
+     if(needs)todo.push(i);
+   }
+   if(!todo.length)return;
+   busy=true;
+   try{
+     for(let p=0;p<todo.length;p+=2){
+       await Promise.all(todo.slice(p,p+2).map(async i=>{
+         const q=DATA[i],key=translationKey(q,i);
+         const options=(q.options||[]).map(x=>String(x||'').split(/\s*\/\s*/)[0]);
+         try{
+           const res=await fetch(REVISION_API_ORIGIN+'/api/translate-question',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:String(q.q||''),options,explanation:String(q.explanation||'')})});
+           if(!res.ok)throw new Error('HTTP '+res.status);
+           const t=await res.json();
+           if(t.question&&Array.isArray(t.options)&&t.options.length===4&&!hasHindi(t.question)&&!hasHindi(t.options.join(' '))){
+             englishTranslationCache[key]={q:t.question,options:t.options,explanation:t.explanation||''};
+           }
+         }catch(e){console.warn('Unit English translation failed',i,e);}
+       }));
+     }
+     try{localStorage.setItem(EN_TRANSLATION_CACHE_KEY,JSON.stringify(englishTranslationCache));}catch(e){}
+   }finally{busy=false;if(lang==='en'){originalRender();applyForceCache();}}
+ }
+ function applyForceCache(){
+   if(lang!=='en')return;
+   const start=reviewMode?reviewIds[reviewPos]:unitWrongMode?currentIndex:Math.floor(currentIndex/PER)*PER;
+   const end=reviewMode||unitWrongMode?start+1:Math.min(start+PER,DATA.length);
+   for(let i=start;i<end;i++){
+     const q=DATA[i];if(!q)continue;
+     const t=englishTranslationCache[translationKey(q,i)];if(!t)continue;
+     const card=document.getElementById('qcard-'+i);if(!card)continue;
+     const head=card.querySelector('.qtext');if(head){const prefix=head.textContent.match(/^(.*?Question\s+\d+\.\s*)/i);head.textContent=(prefix?prefix[1]:'Question '+(i+1)+'. ')+t.q;}
+     const opts=card.querySelectorAll('.option');
+     opts.forEach((el,k)=>{if(!t.options||!t.options[k])return;const letter=el.querySelector('.letter');if(letter){let span=el.querySelector('.translation-text');if(!span){span=document.createElement('span');span.className='translation-text';el.appendChild(span);}span.textContent=t.options[k];}else if(el.tagName==='BUTTON'&&el.textContent.trim().length<4){}else{const cell=el.querySelector('td:last-child');if(cell)cell.textContent=t.options[k];else el.textContent=t.options[k];}});
+     const exp=card.querySelector('.explanation-box');if(exp&&t.explanation)exp.innerHTML='<b>Explanation:</b> '+esc(t.explanation);
+   }
+ }
+ translateVisiblePage=translateVisiblePageForce;
+ render=function(){originalRender();if(lang==='en'){applyForceCache();translateVisiblePageForce();}};
+ const priorSetLang=setLang;
+ setLang=function(l){priorSetLang(l);if(l==='en')translateVisiblePageForce();};
+})();
+</script></body></html><style>
 /* Keep the program heading on one line across screen sizes */
 .header .title{white-space:nowrap;display:block;width:100%;font-size:clamp(11px,4.1vw,20px);line-height:1.2;letter-spacing:0;text-align:center;}
 @media(min-width:700px){.header .title{font-size:20px;letter-spacing:.35px}}
