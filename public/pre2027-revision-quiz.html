@@ -696,7 +696,15 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
    if(!t||!t.q||hasHindi(t.q)||!Array.isArray(t.options)||t.options.length!==4||t.options.some(v=>!v||hasHindi(v)))return false;
    return !String(q.explanation||'').trim()||(!!String(t.explanation||'').trim()&&!hasHindi(t.explanation));
  }
+ function englishSide(v){const parts=String(v||'').split(/\s*\/\s*/);return parts.length>1?parts.slice(1).join(' / ').trim():'';}
+ function applySourceEnglish(q){
+   if(!String(q.en||'').trim())q.en=englishSide(q.q);
+   if(!Array.isArray(q.options_en))q.options_en=[];
+   (q.options||[]).forEach((v,i)=>{if(!String(q.options_en[i]||'').trim())q.options_en[i]=englishSide(v);});
+   if(!String(q.explanation_en||'').trim())q.explanation_en=englishSide(q.explanation);
+ }
  function sourceComplete(q){
+   applySourceEnglish(q);
    const bilingual=v=>String(v||'').split(/\s*\/\s*/).length>1;
    const questionReady=!!String(q.en||'').trim()||bilingual(q.q);
    const optionReady=Array.isArray(q.options)&&q.options.length===4&&q.options.every((v,i)=>!!String(q.options_en?.[i]||'').trim()||bilingual(v));
