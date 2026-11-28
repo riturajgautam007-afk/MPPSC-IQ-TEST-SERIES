@@ -294,7 +294,7 @@ function render(){
  document.getElementById('bottomScore').title=`Total Score: ${score}`;
  document.getElementById('progressFill').style.width=`${(currentIndex+1)/DATA.length*100}%`;
  document.getElementById('reviewNote').textContent=reviewMode?`Wrong Question ${reviewPos+1} / ${reviewIds.length}`:unitWrongMode?(currentIndex===DATA.length-1&&answers[currentIndex]!==undefined?(lang==='hi'?'इस यूनिट के सभी गलत प्रश्न पूरे हुए।':'All wrong questions in this unit completed.'):`${lang==='hi'?'गलत प्रश्न':'Wrong questions'} ${currentIndex+1} / ${DATA.length} · ${lang==='hi'?'उत्तर देते ही अगला प्रश्न खुलेगा':'Next question opens after answering'}`):'';
- const title=lang==='hi'?'प्रश्न':'Question';
+ const title=lang==='hi'?'प्रश्न':'Q.';
  document.getElementById('questions').innerHTML=indices.map(idx=>{
   const q=DATA[idx],chosen=answers[idx],opts=q.options||[];
   if(q.__deleted){return revisionAdmin?'<section class="card" style="border:1px dashed #d59a50"><b>यह प्रश्न विद्यार्थियों से छिपाया गया है · UNIT '+Number(q.__unit||activeUnit)+'</b><div class="revision-question-actions"><button type="button" class="revision-q-action" onclick="restoreRevisionQuestion('+Number(q.__unit||activeUnit)+','+Number(String(q.__qid||'').split(':').pop())+')">↶ Restore</button></div></section>':'';}
