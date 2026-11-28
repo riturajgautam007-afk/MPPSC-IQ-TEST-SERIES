@@ -684,14 +684,14 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
 </script>
 <script id="force-complete-english-translation">
 (function(){
- const hasHindi=s=>/[\\u0900-\\u097F]/.test(String(s||''));
+ const hasHindi=s=>/[\u0900-\u097F]/.test(String(s||''));
  const originalRender=render;
  let busy=false;
  function applyForceCache(){
    if(lang!=='en'||!Array.isArray(DATA))return;
-   const start=reviewMode?reviewIds[reviewPos]:unitWrongMode?currentIndex:Math.floor(currentIndex/PER)*PER;
-   const end=reviewMode||unitWrongMode?start+1:Math.min(start+PER,DATA.length);
-   for(let i=start;i<end;i++){
+   const first=reviewMode?reviewIds[reviewPos]:unitWrongMode?currentIndex:Math.floor(currentIndex/PER)*PER;
+   const last=reviewMode||unitWrongMode?first+1:Math.min(first+PER,DATA.length);
+   for(let i=first;i<last;i++){
      const q=DATA[i];if(!q)continue;
      const t=englishTranslationCache[translationKey(q,i)];if(!t)continue;
      if(t.q&&!hasHindi(t.q))q.en=t.q;
@@ -707,24 +707,26 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
    for(let i=first;i<last;i++){
      const q=DATA[i];if(!q)continue;
      const key=translationKey(q,i),cached=englishTranslationCache[key];
-     const needs=!cached||hasHindi(cached.q)||hasHindi((cached.options||[]).join(' '))||
-       (!q.en||hasHindi(q.en))||!Array.isArray(q.options_en)||q.options_en.length!==4||hasHindi(q.options_en.join(' '))||
-       (q.explanation&&!q.explanation_en);
-     if(needs)todo.push(i);
+     const goodCache=cached&&cached.q&&!hasHindi(cached.q)&&Array.isArray(cached.options)&&cached.options.length===4&&!hasHindi(cached.options.join(' '));
+     if(!goodCache)todo.push(i);
+     else {q.en=cached.q;q.options_en=cached.options.slice();if(cached.explanation)q.explanation_en=cached.explanation;}
    }
-   if(!todo.length){applyForceCache();originalRender();return;}
+   if(!todo.length){originalRender();return;}
    busy=true;
    try{
      for(let p=0;p<todo.length;p+=2){
        await Promise.all(todo.slice(p,p+2).map(async i=>{
          const q=DATA[i],key=translationKey(q,i);
-         const options=(q.options||[]).map(x=>String(x||'').split(/\\s*\\/\\s*/)[0]);
+         const options=(q.options||[]).map(x=>String(x||'').split(/\s*\/\s*/)[0]);
          try{
            const res=await fetch(REVISION_API_ORIGIN+'/api/translate-question',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:String(q.q||''),options,explanation:String(q.explanation||'')})});
            if(!res.ok)throw new Error('HTTP '+res.status);
            const t=await res.json();
            if(t.question&&Array.isArray(t.options)&&t.options.length===4){
              englishTranslationCache[key]={q:t.question,options:t.options,explanation:t.explanation||''};
+             if(!hasHindi(t.question))q.en=t.question;
+             if(!hasHindi(t.options.join(' ')))q.options_en=t.options.slice();
+             if(t.explanation&&!hasHindi(t.explanation))q.explanation_en=t.explanation;
            }
          }catch(e){console.warn('Unit English translation failed',i,e);}
        }));
@@ -732,7 +734,7 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
      try{localStorage.setItem(EN_TRANSLATION_CACHE_KEY,JSON.stringify(englishTranslationCache));}catch(e){}
    }finally{
      busy=false;
-     if(lang==='en'){applyForceCache();originalRender();}
+     if(lang==='en')originalRender();
    }
  }
  translateVisiblePage=translateVisiblePageForce;
