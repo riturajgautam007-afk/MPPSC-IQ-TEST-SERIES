@@ -746,13 +746,24 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
  }
  async function translateView(dataRef,unitId,token){
    if(lang!=='en'||DATA!==dataRef||activeUnit!==unitId)return;
-   const [first,last]=visibleRange();
-   for(let p=first;p<last;p+=2){
-     const batch=[];
-     for(let i=p;i<Math.min(p+2,last);i++){const q=dataRef[i];if(q&&!complete(englishTranslationCache[keyFor(q,i)],q))batch.push(translateOne(q,i,dataRef,unitId,token));else if(q)apply(q,englishTranslationCache[keyFor(q,i)]);}
-     await Promise.all(batch);
+   const pageStart=reviewMode?reviewIds[reviewPos]:unitWrongMode?currentIndex:Math.floor(currentIndex/PER)*PER;
+   const pageEnd=Math.min(dataRef.length,reviewMode||unitWrongMode?pageStart+1:pageStart+PER);
+   const order=[];
+   for(let i=Math.max(0,pageStart);i<pageEnd;i++)order.push(i);
+   for(let i=0;i<dataRef.length;i++)if(i<pageStart||i>=pageEnd)order.push(i);
+   let visibleDone=false;
+   for(let p=0;p<order.length;p+=2){
+     if(lang!=='en'||DATA!==dataRef||activeUnit!==unitId||generation!==token)return;
+     const batch=order.slice(p,p+2),tasks=[];
+     for(const i of batch){const q=dataRef[i];if(q&&!complete(englishTranslationCache[keyFor(q,i)],q))tasks.push(translateOne(q,i,dataRef,unitId,token));else if(q)apply(q,englishTranslationCache[keyFor(q,i)],q);}
+     await Promise.all(tasks);
+     if(!visibleDone&&batch.some(i=>i>=pageStart&&i<pageEnd)){
+       const remaining=order.slice(p+2).some(i=>i>=pageStart&&i<pageEnd);
+       if(!remaining&&lang==='en'&&DATA===dataRef&&activeUnit===unitId&&generation===token){originalRender();visibleDone=true;}
+     }
+     if(!visibleDone&&p+2>=pageEnd-pageStart&&lang==='en'&&DATA===dataRef&&activeUnit===unitId&&generation===token){originalRender();visibleDone=true;}
    }
-   if(lang==='en'&&DATA===dataRef&&activeUnit===unitId&&generation===token)originalRender();
+   if(lang==='en'&&DATA===dataRef&&activeUnit===unitId&&generation===token&&!visibleDone)originalRender();
  }
  // Disable the older single-lock translator; this renderer owns translation scheduling.
  translateVisiblePage=function(){};
