@@ -1088,3 +1088,32 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
  }
 })();
 </script>
+
+<script id="hard-question-prefix-normalizer">
+(function(){
+ if(window.__hardQuestionPrefixNormalizer)return;
+ window.__hardQuestionPrefixNormalizer=true;
+ function normalize(){
+  var nodes=document.querySelectorAll('.qtext');
+  for(var i=0;i<nodes.length;i++){
+   var el=nodes[i], t=(el.textContent||'').replace(/\s+/g,' ').trim();
+   var m=t.match(/^(?:UNIT\s+\d+\s*[·:.-]\s*)?(?:Q\.?|Question|प्रश्न)\s*(\d+)\s*\.?\s*(.*)$/i);
+   if(!m)continue;
+   var number=m[1], rest=m[2]||'';
+   var prefix=new RegExp('^(?:(?:Q\\.?|Question|प्रश्न)\\s*'+number+'\\s*\\.?\\s*)+','i');
+   var previous;
+   do{previous=rest;rest=rest.replace(prefix,'').trim();}while(rest!==previous);
+   var cleaned='Q. '+number+'.'+(rest?' '+rest:'');
+   if(t!==cleaned)el.textContent=cleaned;
+  }
+ }
+ var queued=false;
+ function run(){
+  if(queued)return;queued=true;
+  requestAnimationFrame(function(){queued=false;normalize();});
+ }
+ run();
+ new MutationObserver(run).observe(document.documentElement,{subtree:true,childList:true,characterData:true});
+ document.addEventListener('click',run,true);
+})();
+</script>
