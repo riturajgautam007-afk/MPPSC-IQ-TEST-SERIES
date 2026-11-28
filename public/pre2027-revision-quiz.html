@@ -689,12 +689,19 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
  const originalRender=render;
  const jobs=new Map();
  let generation=0;
- const hasHindi=v=>/[\\u0900-\\u097F]/.test(String(v||''));
+ const hasHindi=v=>/[\u0900-\u097F]/.test(String(v||''));
  const keyFor=(q,i)=>translationKey(q,i);
- const sourceOptions=q=>(q.options||[]).map(v=>String(v||'').split(/\\s*\\/\\s*/)[0].trim());
+ const sourceOptions=q=>(q.options||[]).map(v=>String(v||'').split(/\s*\/\s*/)[0].trim());
  function complete(t,q){
    if(!t||!t.q||hasHindi(t.q)||!Array.isArray(t.options)||t.options.length!==4||t.options.some(v=>!v||hasHindi(v)))return false;
    return !String(q.explanation||'').trim()||(!!String(t.explanation||'').trim()&&!hasHindi(t.explanation));
+ }
+ function sourceComplete(q){
+   const bilingual=v=>String(v||'').split(/\s*\/\s*/).length>1;
+   const questionReady=!!String(q.en||'').trim()||bilingual(q.q);
+   const optionReady=Array.isArray(q.options)&&q.options.length===4&&q.options.every((v,i)=>!!String(q.options_en?.[i]||'').trim()||bilingual(v));
+   const explanationReady=!String(q.explanation||'').trim()||!!String(q.explanation_en||'').trim()||bilingual(q.explanation);
+   return questionReady&&optionReady&&explanationReady;
  }
  function apply(q,t){
    if(!q||!t)return;
@@ -702,19 +709,16 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
    q.options_en=t.options.slice(0,4);
    if(t.explanation)q.explanation_en=t.explanation;
  }
- function visibleRange(){
-   const first=reviewMode?reviewIds[reviewPos]:unitWrongMode?currentIndex:Math.floor(currentIndex/PER)*PER;
-   const last=reviewMode||unitWrongMode?first+1:Math.min(first+PER,DATA.length);
-   return [Math.max(0,first),Math.max(0,last)];
- }
+ function visibleRange(){ return [0,DATA.length]; }
  async function translateOne(q,i,unitData,unitId,token){
    const key=keyFor(q,i),cached=englishTranslationCache[key];
    if(complete(cached,q)){apply(q,cached);return;}
+   if(sourceComplete(q))return;
    if(jobs.has(key)){await jobs.get(key);return;}
    const task=(async()=>{
      const response=await fetch(REVISION_API_ORIGIN+'/api/translate-question',{
        method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',
-       body:JSON.stringify({question:String(q.q||'').split(/\\s*\\/\\s*/)[0],options:sourceOptions(q),explanation:String(q.explanation||'').split(/\\s*\\/\\s*/)[0]})
+       body:JSON.stringify({question:String(q.q||'').split(/\s*\/\s*/)[0],options:sourceOptions(q),explanation:String(q.explanation||'').split(/\s*\/\s*/)[0]})
      });
      if(!response.ok)throw new Error('Translation API '+response.status);
      const result=await response.json();
