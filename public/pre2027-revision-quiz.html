@@ -684,70 +684,74 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
 </script>
 <script id="force-complete-english-translation">
 (function(){
- if(window.__mppscUnitEnglishFixInstalled)return;
- window.__mppscUnitEnglishFixInstalled=true;
- const hasHindi=s=>/[\u0900-\u097F]/.test(String(s||''));
+ if(window.__mppscUnitEnglishFixV2)return;
+ window.__mppscUnitEnglishFixV2=true;
  const originalRender=render;
- const inFlight=new Map();
- let renderVersion=0;
+ const jobs=new Map();
+ let generation=0;
+ const hasHindi=v=>/[\\u0900-\\u097F]/.test(String(v||''));
  const keyFor=(q,i)=>translationKey(q,i);
- function currentRange(){
+ const sourceOptions=q=>(q.options||[]).map(v=>String(v||'').split(/\\s*\\/\\s*/)[0].trim());
+ function complete(t,q){
+   if(!t||!t.q||hasHindi(t.q)||!Array.isArray(t.options)||t.options.length!==4||t.options.some(v=>!v||hasHindi(v)))return false;
+   return !String(q.explanation||'').trim()||(!!String(t.explanation||'').trim()&&!hasHindi(t.explanation));
+ }
+ function apply(q,t){
+   if(!q||!t)return;
+   q.en=t.q;
+   q.options_en=t.options.slice(0,4);
+   if(t.explanation)q.explanation_en=t.explanation;
+ }
+ function visibleRange(){
    const first=reviewMode?reviewIds[reviewPos]:unitWrongMode?currentIndex:Math.floor(currentIndex/PER)*PER;
    const last=reviewMode||unitWrongMode?first+1:Math.min(first+PER,DATA.length);
    return [Math.max(0,first),Math.max(0,last)];
  }
- function useTranslation(q,t){
-   if(!q||!t)return;
-   if(t.q&&!hasHindi(t.q))q.en=t.q;
-   if(Array.isArray(t.options)&&t.options.length===4&&!hasHindi(t.options.join(' ')))q.options_en=t.options.slice();
-   if(t.explanation&&!hasHindi(t.explanation))q.explanation_en=t.explanation;
- }
- async function requestTranslation(q,i,dataRef,unitRef,version){
+ async function translateOne(q,i,unitData,unitId,token){
    const key=keyFor(q,i),cached=englishTranslationCache[key];
-   const valid=cached&&cached.q&&!hasHindi(cached.q)&&Array.isArray(cached.options)&&cached.options.length===4&&!hasHindi(cached.options.join(' '));
-   if(valid){useTranslation(q,cached);return;}
-   if(inFlight.has(key)){await inFlight.get(key);return;}
+   if(complete(cached,q)){apply(q,cached);return;}
+   if(jobs.has(key)){await jobs.get(key);return;}
    const task=(async()=>{
-     const options=(q.options||[]).map(x=>String(x||'').split(/\s*\/\s*/)[0]);
      const response=await fetch(REVISION_API_ORIGIN+'/api/translate-question',{
-       method:'POST',headers:{'Content-Type':'application/json'},
-       body:JSON.stringify({question:String(q.q||''),options,explanation:String(q.explanation||'')})
+       method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',
+       body:JSON.stringify({question:String(q.q||'').split(/\\s*\\/\\s*/)[0],options:sourceOptions(q),explanation:String(q.explanation||'').split(/\\s*\\/\\s*/)[0]})
      });
      if(!response.ok)throw new Error('Translation API '+response.status);
-     const t=await response.json();
-     if(!t.question||!Array.isArray(t.options)||t.options.length!==4)throw new Error('Incomplete translation response');
-     englishTranslationCache[key]={q:t.question,options:t.options,explanation:t.explanation||''};
-     useTranslation(q,t);
+     const result=await response.json();
+     const t={q:String(result.question||''),options:Array.isArray(result.options)?result.options.map(String):[],explanation:String(result.explanation||'')};
+     if(!complete(t,q))throw new Error('Incomplete English translation');
+     englishTranslationCache[key]=t;apply(q,t);
      try{localStorage.setItem(EN_TRANSLATION_CACHE_KEY,JSON.stringify(englishTranslationCache));}catch(e){}
    })();
-   inFlight.set(key,task);
-   try{await task;}catch(e){console.warn('English translation failed',unitRef,i,e.message);}
-   finally{if(inFlight.get(key)===task)inFlight.delete(key);}
+   jobs.set(key,task);
+   try{await task;}catch(e){console.warn('English translation failed',unitId,i,e.message);}
+   finally{if(jobs.get(key)===task)jobs.delete(key);}
  }
- async function translateCurrentView(dataRef,unitRef,version){
-   if(lang!=='en'||!Array.isArray(dataRef)||!dataRef.length)return;
-   const [first,last]=currentRange(),jobs=[];
-   for(let i=first;i<last;i++){
-     const q=dataRef[i];if(q)jobs.push(requestTranslation(q,i,dataRef,unitRef,version));
+ async function translateView(dataRef,unitId,token){
+   if(lang!=='en'||DATA!==dataRef||activeUnit!==unitId)return;
+   const [first,last]=visibleRange();
+   for(let p=first;p<last;p+=2){
+     const batch=[];
+     for(let i=p;i<Math.min(p+2,last);i++){const q=dataRef[i];if(q&&!complete(englishTranslationCache[keyFor(q,i)],q))batch.push(translateOne(q,i,dataRef,unitId,token));else if(q)apply(q,englishTranslationCache[keyFor(q,i)]);}
+     await Promise.all(batch);
    }
-   await Promise.all(jobs);
-   if(lang==='en'&&DATA===dataRef&&activeUnit===unitRef&&renderVersion===version)originalRender();
+   if(lang==='en'&&DATA===dataRef&&activeUnit===unitId&&generation===token)originalRender();
  }
+ // Disable the older single-lock translator; this renderer owns translation scheduling.
+ translateVisiblePage=function(){};
  render=function(){
-   const dataRef=DATA,unitRef=activeUnit,version=++renderVersion;
-   if(lang==='en'&&Array.isArray(dataRef)){
-     const [first,last]=currentRange();
-     for(let i=first;i<last;i++){
-       const q=dataRef[i];if(q)useTranslation(q,englishTranslationCache[keyFor(q,i)]);
-     }
+   const dataRef=DATA,unitId=activeUnit,token=++generation;
+   if(lang==='en'){
+     const [first,last]=visibleRange();
+     for(let i=first;i<last;i++){const q=dataRef[i],t=q&&englishTranslationCache[keyFor(q,i)];if(q&&complete(t,q))apply(q,t);}
    }
    originalRender();
-   if(lang==='en')translateCurrentView(dataRef,unitRef,version);
+   if(lang==='en')translateView(dataRef,unitId,token);
  };
- const priorSetLang=setLang;
- setLang=function(nextLang){
-   priorSetLang(nextLang);
-   if(nextLang==='en')translateCurrentView(DATA,activeUnit,renderVersion);
+ const oldSetLang=setLang;
+ setLang=function(next){
+   oldSetLang(next);
+   if(next==='en')translateView(DATA,activeUnit,generation);
  };
 })();
 </script></body></html><style>
