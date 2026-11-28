@@ -1051,3 +1051,42 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
   else formatQuestionPrefixes();
 })();
 </script>
+
+<script id="final-single-question-label-fix">
+(function(){
+ if(window.__finalSingleQuestionLabelFix)return;
+ window.__finalSingleQuestionLabelFix=true;
+ function clean(){
+  document.querySelectorAll('#questions .qtext').forEach(function(el){
+   var raw=(el.textContent||'').trim();
+   var m=raw.match(/^(?:(UNIT\\s+\\d+\\s*[·:.-]\\s*)?)(?:Q|Question|प्रश्न)\\s*\\.?\\s*(\\d+)\\s*\\.?\\s*(.*)$/i);
+   if(!m)return;
+   var rest=(m[3]||'').trim();
+   var repeated=/^(?:(?:Q|Question|प्रश्न)\\s*\\.?\\s*\\d+\\s*\\.?\\s*)+/i;
+   while(repeated.test(rest))rest=rest.replace(repeated,'').trim();
+   var next=(m[1]||'')+'Q. '+m[2]+'.'+(rest?' '+rest:'');
+   if(raw!==next)el.textContent=next;
+  });
+ }
+ var queued=false;
+ function schedule(){
+  if(queued)return;
+  queued=true;
+  Promise.resolve().then(function(){queued=false;clean();});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',schedule);
+ else schedule();
+ var root=document.getElementById('questions');
+ if(root){
+  new MutationObserver(schedule).observe(root,{childList:true,subtree:true,characterData:true});
+ }
+ var base=window.render;
+ if(typeof base==='function'){
+  window.render=function(){
+   var out=base.apply(this,arguments);
+   schedule();
+   return out;
+  };
+ }
+})();
+</script>
