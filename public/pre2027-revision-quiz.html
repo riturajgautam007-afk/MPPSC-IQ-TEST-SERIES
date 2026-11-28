@@ -563,9 +563,10 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
  },true);
 })();
 </script>
-<style id="sureshot-hide-quiz-only-controls">
-/* SureShot Revision: hide quiz navigation above the analysis/content area only */
-#unitbar,.unitbar,.langbar{display:none!important}
+<style id="sureshot-restore-unit-analysis-controls">
+/* Keep Unit and Analysis navigation visible on the revision quiz page */
+#unitbar,.unitbar{display:grid!important}
+.langbar{display:flex!important}
 </style>
 <style id="mppsc-performance-alignment-fix">
 /* Final alignment: centered panel, equal-width columns, no horizontal overflow */
