@@ -1011,3 +1011,25 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
 #revisionQuizRoot .feedback,
 #revisionQuizRoot [class*="explanation-box"]{display:none!important}
 </style>
+
+<script id="english-question-prefix-format">
+(function(){
+  if(window.__englishQuestionPrefixFormatInstalled)return;
+  window.__englishQuestionPrefixFormatInstalled=true;
+  function formatQuestionPrefixes(){
+    document.querySelectorAll('#questions .qtext').forEach(function(el){
+      el.innerHTML=el.innerHTML.replace(/^Question\\s+(\\d+)\\./i,'Q. $1.');
+    });
+  }
+  var original=window.render;
+  if(typeof original==='function'){
+    window.render=function(){
+      var result=original.apply(this,arguments);
+      formatQuestionPrefixes();
+      return result;
+    };
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',formatQuestionPrefixes);
+  else formatQuestionPrefixes();
+})();
+</script>
