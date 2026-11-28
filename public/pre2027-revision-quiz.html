@@ -653,6 +653,35 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
 .program-analysis .program-unit{min-width:0!important;min-height:145px!important;padding:7px 4px 6px!important}
 @media(max-width:520px){.program-analysis{margin:10px auto 12px!important;padding:12px 9px!important;border-radius:18px!important}.program-analysis:after{inset:5px}.program-analysis .program-units{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important}.program-analysis .program-unit{min-height:132px!important;padding:6px 2px 5px!important}.program-analysis .program-bar-area{height:66px!important}.program-analysis .program-bar-label{font-size:8px!important}.program-analysis .program-bar-open{font-size:8px!important;padding:5px 0!important}.program-analysis .program-summary{gap:5px!important}.program-analysis .program-summary>div{padding:8px 3px!important}.program-analysis .program-summary span{font-size:8px!important}}
 </style>
+<script id="english-translation-cache-render-fix">
+(function(){
+ if(typeof render!=='function') return;
+ const originalRender=render;
+ function applyCachedEnglish(){
+   if(typeof lang==='undefined'||lang!=='en'||typeof DATA==='undefined')return;
+   const start=typeof reviewMode!=='undefined'&&reviewMode?reviewIds[reviewPos]:typeof unitWrongMode!=='undefined'&&unitWrongMode?currentIndex:Math.floor(currentIndex/PER)*PER;
+   const end=typeof reviewMode!=='undefined'&&reviewMode||typeof unitWrongMode!=='undefined'&&unitWrongMode?start+1:Math.min(start+PER,DATA.length);
+   for(let idx=start;idx<end;idx++){
+     const q=DATA[idx],key=typeof translationKey==='function'?translationKey(q,idx):String(q.__qid||idx);
+     const t=englishTranslationCache&&englishTranslationCache[key];
+     if(!q||!t)continue;
+     const card=document.getElementById('qcard-'+idx);if(!card)continue;
+     const heading=card.querySelector('.qtext');
+     if(heading&&t.q)heading.textContent='Question '+(idx+1)+'. '+t.q;
+     const opts=card.querySelectorAll('.option');
+     if(Array.isArray(t.options)&&t.options.length===4){
+       opts.forEach((el,k)=>{
+         const target=el.querySelector('span:not(.letter)')||el;
+         if(t.options[k])target.textContent=t.options[k];
+       });
+     }
+     const exp=card.querySelector('.explanation-box');
+     if(exp&&t.explanation)exp.innerHTML='<b>Explanation:</b> '+esc(t.explanation);
+   }
+ }
+ render=function(){originalRender();applyCachedEnglish();};
+})();
+</script>
 </body></html><style>
 /* Keep the program heading on one line across screen sizes */
 .header .title{white-space:nowrap;display:block;width:100%;font-size:clamp(11px,4.1vw,20px);line-height:1.2;letter-spacing:0;text-align:center;}
