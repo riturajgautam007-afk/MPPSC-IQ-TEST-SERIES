@@ -528,15 +528,19 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
   const editBtn=card?.querySelector('.revision-q-action[onclick*="editRevisionQuestion"]');
   const id=editBtn?ids(editBtn,'editRevisionQuestion'):null;
   if(!card||!id||card.dataset.riEditing==='1')return;
-  if(activeCard&&activeCard!==card)location.reload();
+  if(activeCard&&activeCard!==card){activeCard.querySelector('[data-ri-cancel]')?.click();}
   activeCard=card;
   const q=card.querySelector('.qtext');
   const opts=[...card.querySelectorAll('.option')].slice(0,4);
   const exp=card.querySelector('.explanation-box,.feedback');
-  if(!q||opts.length!==4){alert('इस प्रश्न के भाग नहीं मिले।');activeCard=null;return;}
+  if(!q||opts.length!==4){activeCard=null;return;}
   let answer=opts.findIndex(o=>o.classList.contains('correct'));
   const originals=[q.innerHTML,...opts.map(o=>o.innerHTML),exp?.innerHTML||''];
-  const makeEditable=el=>{el.contentEditable='true';el.setAttribute('data-ri-editable','1');el.spellcheck=true;el.style.setProperty('outline','2px dashed #d6ad45','important');el.style.setProperty('outline-offset','2px');el.style.setProperty('cursor','text','important');};
+  const makeEditable=el=>{
+   el.contentEditable='true';el.setAttribute('data-ri-editable','1');
+   el.setAttribute('role','textbox');el.setAttribute('aria-multiline','true');
+   el.spellcheck=true;el.classList.add('ri-edit-field');
+  };
   makeEditable(q);
   const spans=opts.map(o=>{
    const letter=o.querySelector('.letter');
@@ -546,29 +550,40 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
   });
   if(exp)makeEditable(exp);
   const actions=card.querySelector('.revision-question-actions')||card;
-  const bar=document.createElement('div');bar.className='ri-actions';
-  bar.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:12px 0';
-  bar.innerHTML='<button type="button" class="ri-save" data-ri-save>सेव करें</button><button type="button" class="ri-cancel" data-ri-cancel>रद्द करें</button><small style="width:100%;color:#e5c66c">टेक्स्ट पर सीधे लिखें। सही उत्तर के लिए विकल्प पर दोबारा टैप करें।</small>';
-  actions.appendChild(bar);card.dataset.riEditing='1';
-  opts.forEach((o,i)=>o.addEventListener('click',ev=>{
-   if(card.dataset.riEditing!=='1')return;
-   if(document.activeElement===spans[i]||ev.target.closest('[contenteditable="true"]'))return;
-   ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
-   answer=i;opts.forEach((x,j)=>x.style.boxShadow=j===i?'0 0 0 3px #e4bd56':'');
-   spans[i].focus();
-  },true));
-  const finish=()=>{card.querySelectorAll('[data-ri-editable]').forEach(n=>{n.contentEditable='false';n.removeAttribute('data-ri-editable');n.style.removeProperty('outline');n.style.removeProperty('outline-offset');});opts.forEach(o=>o.style.boxShadow='');bar.remove();delete card.dataset.riEditing;activeCard=null;};
-  bar.querySelector('[data-ri-cancel]').onclick=()=>{q.innerHTML=originals[0];opts.forEach((o,i)=>o.innerHTML=originals[i+1]);if(exp)exp.innerHTML=originals[5];finish();};
+  const bar=document.createElement('div');bar.className='ri-actions ri-edit-toolbar';
+  bar.innerHTML='<div class="ri-edit-heading">✎ प्रश्न संपादन</div><div class="ri-answer-picker"><span>सही उत्तर:</span>'+['A','B','C','D'].map((x,i)=>'<button type="button" data-ri-answer="'+i+'">'+x+'</button>').join('')+'</div><div class="ri-edit-buttons"><button type="button" class="ri-save" data-ri-save>✓ सेव करें</button><button type="button" class="ri-cancel" data-ri-cancel>रद्द करें</button></div><div class="ri-edit-hint" data-ri-message>प्रश्न/विकल्प पर टैप करके सीधे लिखें। सही उत्तर ऊपर चुनें।</div>';
+  actions.appendChild(bar);card.dataset.riEditing='1';card.classList.add('ri-card-editing');
+  const answerButtons=[...bar.querySelectorAll('[data-ri-answer]')];
+  const paintAnswer=()=>answerButtons.forEach((b,i)=>{b.classList.toggle('active',i===answer);b.setAttribute('aria-pressed',String(i===answer));});
+  answerButtons.forEach(b=>b.addEventListener('click',()=>{answer=Number(b.dataset.riAnswer);paintAnswer();}));
+  paintAnswer();
+  const message=bar.querySelector('[data-ri-message]');
+  const finish=()=>{
+   card.querySelectorAll('[data-ri-editable]').forEach(n=>{n.contentEditable='false';n.removeAttribute('data-ri-editable');n.removeAttribute('role');n.removeAttribute('aria-multiline');n.classList.remove('ri-edit-field');});
+   card.classList.remove('ri-card-editing');bar.remove();delete card.dataset.riEditing;activeCard=null;
+  };
+  bar.querySelector('[data-ri-cancel]').onclick=()=>{
+   q.innerHTML=originals[0];opts.forEach((o,i)=>o.innerHTML=originals[i+1]);if(exp)exp.innerHTML=originals[5];finish();
+  };
   bar.querySelector('[data-ri-save]').onclick=async()=>{
    const question=(q.innerText||q.textContent).replace(/^.*?\d+\.\s*/,'').trim();
-   const options=spans.map(s=>(s.innerText||s.textContent).trim());
+   const options=spans.map(el=>(el.innerText||el.textContent).trim());
    const explanation=exp?(exp.innerText||exp.textContent).replace(/^(व्याख्या|Explanation):\s*/,'').trim():'';
-   if(!question||options.some(x=>!x)){alert('प्रश्न और चारों विकल्प भरें।');return;}
-   if(answer<0){alert('सही उत्तर वाला विकल्प चुनें।');return;}
-   const save=bar.querySelector('[data-ri-save]');save.disabled=true;save.textContent='सेव हो रहा है…';
-   try{const saved=await api('/admin/question-bank/'+id.unit+'/'+id.index,{q:question,options,answer,explanation},'PUT');if(!saved||saved.ok!==true)throw new Error('सर्वर ने बदलाव सेव होने की पुष्टि नहीं की');save.textContent='सेव हो गया';save.disabled=true;finish();const status=document.createElement('small');status.textContent='✓ बदलाव सेव हो गए';status.style.cssText='display:block;margin:8px 0;color:#39c98a;font-weight:700';card.querySelector('.revision-question-actions')?.appendChild(status);}
-   catch(err){save.disabled=false;save.textContent='सेव करें';alert(err.message);}
+   if(!question||options.some(x=>!x)){message.textContent='प्रश्न और चारों विकल्प खाली नहीं छोड़ें।';message.classList.add('error');return;}
+   if(answer<0){message.textContent='ऊपर सही उत्तर A/B/C/D चुनें।';message.classList.add('error');return;}
+   const save=bar.querySelector('[data-ri-save]');save.disabled=true;save.textContent='सेव हो रहा है…';message.classList.remove('error');
+   try{
+    const saved=await api('/admin/question-bank/'+id.unit+'/'+id.index,{q:question,options,answer,explanation},'PUT');
+    if(!saved||saved.ok!==true)throw new Error('सर्वर ने बदलाव सेव होने की पुष्टि नहीं की');
+    message.textContent='✓ बदलाव सुरक्षित हो गए';save.textContent='सेव हो गया';
+    finish();
+    const status=document.createElement('small');status.textContent='✓ बदलाव सेव हो गए';status.style.cssText='display:block;margin:8px 0;color:#39c98a;font-weight:700';
+    card.querySelector('.revision-question-actions')?.appendChild(status);
+   }catch(err){save.disabled=false;save.textContent='✓ सेव करें';message.textContent=err.message||'सेव नहीं हो पाया। दोबारा प्रयास करें।';message.classList.add('error');}
   };
+  q.focus();
+  try{const range=document.createRange();range.selectNodeContents(q);range.collapse(false);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);}catch(e){}
+  card.scrollIntoView({behavior:'smooth',block:'center'});
  }
  function startDelete(btn){
   const id=ids(btn,'deleteRevisionQuestion'),card=cardFor(btn);if(!id||!card)return;
@@ -1230,5 +1245,22 @@ body .bottom button:disabled{
 body .bottom .score-chip{color:#fff!important;-webkit-text-fill-color:#fff!important}
 </style>
 
+<style id="mppsc-smooth-inline-edit-v2">
+.ri-card-editing{border-color:#d9b85e!important;box-shadow:0 0 0 2px rgba(217,184,94,.22),0 12px 28px rgba(0,0,0,.18)!important;transition:box-shadow .2s ease,border-color .2s ease}
+.ri-edit-field{display:block;min-height:1.35em;border:1px dashed rgba(224,190,100,.5);border-radius:7px;padding:5px 8px;margin:2px 0;outline:none!important;cursor:text!important;transition:background .15s ease,border-color .15s ease,box-shadow .15s ease;white-space:pre-wrap}
+.ri-edit-field:focus{background:rgba(255,255,255,.075)!important;border:1px solid #e6c45f!important;box-shadow:0 0 0 3px rgba(230,196,95,.16)!important}
+.ri-edit-toolbar{display:flex;flex-direction:column;gap:9px;padding:12px!important;margin:12px 0!important;border:1px solid rgba(220,185,91,.55);border-radius:12px;background:linear-gradient(145deg,rgba(22,49,78,.98),rgba(9,25,45,.98));box-shadow:0 7px 20px rgba(0,0,0,.2)}
+.ri-edit-heading{font-weight:800;color:#ffe3a0;font-size:14px}
+.ri-answer-picker,.ri-edit-buttons{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.ri-answer-picker>span{color:#fff;font-size:12px;font-weight:700;margin-right:3px}
+.ri-answer-picker button,.ri-edit-buttons button{border:1px solid #c8a44f;border-radius:8px;padding:8px 13px;min-height:36px;font-weight:800;background:#17395e;color:#fff;cursor:pointer}
+.ri-answer-picker button.active{background:#e9c65f;color:#14263e;border-color:#ffe59a;box-shadow:0 0 0 2px rgba(233,198,95,.2)}
+.ri-edit-buttons .ri-save{background:#14764e;border-color:#49c58c;color:white}
+.ri-edit-buttons .ri-cancel{background:#34465d;border-color:#8091a5;color:white}
+.ri-edit-toolbar button:disabled{opacity:.65;cursor:wait}
+.ri-edit-hint{font-size:11px;color:#f2d991;line-height:1.45}
+.ri-edit-hint.error{color:#ffaaa5}
+@media(max-width:480px){.ri-edit-toolbar{padding:10px!important;gap:8px}.ri-answer-picker button,.ri-edit-buttons button{min-height:40px;padding:9px 14px;font-size:13px}.ri-edit-field{padding:7px 8px}}
+</style>
 </body>
 </html>
