@@ -721,7 +721,7 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
    q.options_en=t.options.slice(0,4);
    if(t.explanation)q.explanation_en=t.explanation;
  }
- function visibleRange(){ return [0,DATA.length]; }
+ function visibleRange(){ const start=reviewMode?reviewIds[reviewPos]:unitWrongMode?currentIndex:Math.floor(currentIndex/PER)*PER; return [Math.max(0,start),Math.min(DATA.length,start+(reviewMode||unitWrongMode?1:PER))]; }
  async function translateOne(q,i,unitData,unitId,token){
    const key=keyFor(q,i),cached=englishTranslationCache[key];
    if(complete(cached,q)){apply(q,cached);return;}
@@ -749,18 +749,18 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
    const pageEnd=Math.min(dataRef.length,reviewMode||unitWrongMode?pageStart+1:pageStart+PER);
    const order=[];
    for(let i=Math.max(0,pageStart);i<pageEnd;i++)order.push(i);
-   for(let i=0;i<dataRef.length;i++)if(i<pageStart||i>=pageEnd)order.push(i);
+
    let visibleDone=false;
-   for(let p=0;p<order.length;p+=2){
+   for(let p=0;p<order.length;p+=4){
      if(lang!=='en'||DATA!==dataRef||activeUnit!==unitId||generation!==token)return;
-     const batch=order.slice(p,p+2),tasks=[];
+     const batch=order.slice(p,p+4),tasks=[];
      for(const i of batch){const q=dataRef[i];if(q&&!complete(englishTranslationCache[keyFor(q,i)],q))tasks.push(translateOne(q,i,dataRef,unitId,token));else if(q)apply(q,englishTranslationCache[keyFor(q,i)],q);}
      await Promise.all(tasks);
      if(!visibleDone&&batch.some(i=>i>=pageStart&&i<pageEnd)){
-       const remaining=order.slice(p+2).some(i=>i>=pageStart&&i<pageEnd);
+       const remaining=order.slice(p+4).some(i=>i>=pageStart&&i<pageEnd);
        if(!remaining&&lang==='en'&&DATA===dataRef&&activeUnit===unitId&&generation===token){originalRender();visibleDone=true;}
      }
-     if(!visibleDone&&p+2>=pageEnd-pageStart&&lang==='en'&&DATA===dataRef&&activeUnit===unitId&&generation===token){originalRender();visibleDone=true;}
+     if(!visibleDone&&p+4>=pageEnd-pageStart&&lang==='en'&&DATA===dataRef&&activeUnit===unitId&&generation===token){originalRender();visibleDone=true;}
    }
    if(lang==='en'&&DATA===dataRef&&activeUnit===unitId&&generation===token&&!visibleDone)originalRender();
  }
