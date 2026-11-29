@@ -38,3 +38,16 @@ test("supports English to Hindi direction",async t=>{
  assert.deepEqual(result.options,["HI:One","HI:Two","HI:Three","HI:Four"]);
  assert.ok(seen.every(([source,target])=>source==="en"&&target==="hi"));
 });
+test("splits long question text on whitespace and rejoins translated chunks",async t=>{
+ const original=global.fetch;t.after(()=>{global.fetch=original;});
+ const sent=[];
+ global.fetch=async input=>{
+  const url=new URL(String(input)),part=url.searchParams.get("q");sent.push(part);
+  return new Response(JSON.stringify([[["EN:"+part]]]),{status:200,headers:{"content-type":"application/json"}});
+ };
+ const longQuestion=Array.from({length:180},(_,i)=>"शब्द"+i).join(" ");
+ const result=await translateQuestion({question:longQuestion,options:["एक","दो","तीन","चार"],explanation:""});
+ assert.ok(sent.length>6,"long question should be split into multiple provider requests");
+ assert.equal(result.question,"EN:"+longQuestion);
+ assert.ok(sent.every(part=>new TextEncoder().encode(part).length<=430));
+});
