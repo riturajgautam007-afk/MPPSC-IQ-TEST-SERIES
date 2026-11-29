@@ -778,8 +778,8 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
  function setTranslationBusy(busy,message){
    const region=questionRegion();
    if(region){
-    region.style.opacity=busy?'.42':'';
-    region.style.pointerEvents=busy?'none':'';
+    region.style.opacity='';
+    region.style.pointerEvents='';
     region.setAttribute('aria-busy',busy?'true':'false');
    }
    if(!translationNotice){
@@ -798,9 +798,9 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
   const pageEnd=Math.min(dataRef.length,reviewMode||unitWrongMode?pageStart+1:pageStart+PER);
   const order=[];for(let i=Math.max(0,pageStart);i<pageEnd;i++)order.push(i);
   setTranslationBusy(true,'Preparing English questions… Please wait.');
-  for(let p=0;p<order.length;p+=2){
+  for(let p=0;p<order.length;p+=4){
    if(lang!=='en'||DATA!==dataRef||activeUnit!==unitId||generation!==token)return;
-   const batch=order.slice(p,p+2),tasks=[];
+   const batch=order.slice(p,p+4),tasks=[];
    for(const i of batch){
     const q=dataRef[i],cached=q&&englishTranslationCache[keyFor(q,i)];
     if(q&&!complete(cached,q)&&!sourceComplete(q))tasks.push(translateOne(q,i,dataRef,unitId,token));
@@ -830,7 +830,7 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
    const [first,last]=visibleRange();
    for(let i=first;i<last;i++){const q=dataRef[i],t=q&&englishTranslationCache[keyFor(q,i)];if(q&&complete(t,q))apply(q,t);}
    setTranslationBusy(true,'Preparing English questions… Please wait.');
-   originalRender();translateView(dataRef,unitId,token);
+   originalRender();translateView(dataRef,unitId,token).catch(error=>{console.warn('English translation view failed',error);if(generation===token)setTranslationBusy(false,'English translation could not be completed.');});
   }else{setTranslationBusy(false);originalRender();}
  };
  const oldSetLang=setLang;
