@@ -534,7 +534,30 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
   const opts=[...card.querySelectorAll('.option')].slice(0,4);
   const exp=card.querySelector('.explanation-box,.feedback');
   if(!q||opts.length!==4){activeCard=null;return;}
+  const cleanText=v=>String(v??'').replace(/^\\s*Q\\.?\\s*\\d+\\.?\\s*/i,'').replace(/\\s+/g,' ').trim();
+  const normalizeAnswer=v=>{
+   if(Number.isInteger(v)&&v>=0&&v<=3)return v;
+   if(typeof v==='string'){
+    const t=v.trim().toUpperCase();
+    if(/^[ABCD]$/.test(t))return t.charCodeAt(0)-65;
+    if(/^[0-3]$/.test(t))return Number(t);
+    if(/^[1-4]$/.test(t))return Number(t)-1;
+   }
+   return -1;
+  };
+  const questionText=cleanText(q.innerText||q.textContent);
+  const dataRows=typeof DATA!=='undefined'&&Array.isArray(DATA)?DATA:[];
+  const sourceQuestion=dataRows.find(item=>{
+   const textValue=cleanText(item?.q??item?.question_hi??item?.question??item?.text);
+   return textValue&&textValue===questionText;
+  });
   let answer=opts.findIndex(o=>o.classList.contains('correct'));
+  if(answer<0&&sourceQuestion){
+   for(const key of ['answer','correct_index','correctIndex','correct_answer','correctAnswer','ans']){
+    answer=normalizeAnswer(sourceQuestion[key]);if(answer>=0)break;
+   }
+  }
+  /* If this question has an existing answer in the bundled question data, keep it selected automatically. */
   const originals=[q.innerHTML,...opts.map(o=>o.innerHTML),exp?.innerHTML||''];
   /* Keep the currently correct answer selected by default; editing text alone must remain saveable. */
   opts.forEach((o,i)=>{o.removeAttribute('data-ri-original-correct');if(i===answer)o.setAttribute('data-ri-original-correct','true');});
@@ -573,7 +596,7 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
    const options=spans.map(el=>(el.innerText||el.textContent).trim());
    const explanation=exp?(exp.innerText||exp.textContent).replace(/^(व्याख्या|Explanation):\s*/,'').trim():'';
    if(!question||options.some(x=>!x)){message.textContent='प्रश्न और चारों विकल्प खाली नहीं छोड़ें।';message.classList.add('error');return;}
-   if(answer<0){message.textContent='ऊपर सही उत्तर A/B/C/D चुनें।';message.classList.add('error');return;}
+   if(answer<0){message.textContent='मौजूदा सही उत्तर डेटा में नहीं मिला। सेव करने से पहले A/B/C/D में सही उत्तर चुनें।';message.classList.add('error');return;}
    const save=bar.querySelector('[data-ri-save]');save.disabled=true;save.textContent='सेव हो रहा है…';message.classList.remove('error');
    try{
     const saved=await api('/admin/question-bank/'+id.unit+'/'+id.index,{q:question,options,answer,explanation},'PUT');
