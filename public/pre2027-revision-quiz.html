@@ -534,7 +534,7 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
   const opts=[...card.querySelectorAll('.option')].slice(0,4);
   const exp=card.querySelector('.explanation-box,.feedback');
   if(!q||opts.length!==4){activeCard=null;return;}
-  const cleanText=v=>String(v??'').replace(/^\\s*Q\\.?\\s*\\d+\\.?\\s*/i,'').replace(/\\s+/g,' ').trim();
+  const cleanText=v=>String(v??'').replace(/^\s*Q\.?\s*\d+\.?\s*/i,'').replace(/\s+/g,' ').trim();
   const normalizeAnswer=v=>{
    if(Number.isInteger(v)&&v>=0&&v<=3)return v;
    if(typeof v==='string'){
@@ -1344,6 +1344,33 @@ html,body,body * ,body *::before,body *::after,
 input,textarea,button,select,[contenteditable="true"]{
  font-family:"Noto Sans Devanagari",sans-serif!important;
  font-synthesis:none;
+}
+</style>
+<style id="mppsc-noto-font-and-edit-answer-v3">
+@font-face{font-family:"Noto Sans Devanagari";font-style:normal;font-weight:100 900;font-display:swap;src:local("Noto Sans Devanagari")}
+html,body,body * ,body *::before,body *::after,
+input,textarea,button,select,[contenteditable="true"]{
+ font-family:"Noto Sans Devanagari",sans-serif!important;
+}
+.ri-card-editing .option[data-ri-original-correct="true"]{
+ background:linear-gradient(135deg,#164f3d,#1d6248)!important;
+ border:2px solid #42c58b!important;
+ box-shadow:inset 4px 0 0 #42c58b,0 0 0 2px rgba(66,197,139,.17)!important;
+ color:#f4fff9!important;
+}
+.ri-card-editing .option[data-ri-original-correct="true"] .letter{
+ color:#8af0bd!important;
+}
+.ri-card-editing .option[data-ri-original-correct="true"]::after{
+ content:"✓ सही उत्तर";display:inline-block;margin-left:auto;padding-left:10px;
+ color:#8af0bd;font-size:12px;font-weight:800;white-space:nowrap;
+}
+.ri-card-editing .option:not([data-ri-original-correct="true"]){
+ background:inherit!important;border-color:inherit!important;
+}
+.ri-answer-picker button.active{
+ background:#e8c45f!important;color:#14263e!important;border-color:#ffe69a!important;
+ box-shadow:0 0 0 3px rgba(232,196,95,.2)!important;
 }
 </style>
 </body>
