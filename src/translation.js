@@ -31,7 +31,7 @@ async function translateOneChunk(value,source,target){
 async function translateSegment(text,source,target){
  const value=String(text||"").trim();if(!value)return "";
  const chunks=[];let current="";
- for(const word of value.split(/\\s+/)){
+ for(const word of value.split(/\s+/)){
   if(new TextEncoder().encode(word).length>430)throw new Error("A single word exceeds the translation provider limit");
   const next=current?current+" "+word:word;
   if(current&&new TextEncoder().encode(next).length>430){chunks.push(current);current=word;}else current=next;
