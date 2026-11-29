@@ -734,8 +734,12 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
      });
      if(!response.ok)throw new Error('Translation API '+response.status);
      const result=await response.json();
+     // A translation response may arrive after the learner switches language or unit.
+     // Never let an obsolete request mutate the question bank or cache.
+     if(lang!=='en'||DATA!==unitData||activeUnit!==unitId||generation!==token)return;
      const t={q:String(result.question||''),options:Array.isArray(result.options)?result.options.map(String):[],explanation:String(result.explanation||'')};
      if(!complete(t,q))throw new Error('Incomplete English translation');
+     if(lang!=='en'||DATA!==unitData||activeUnit!==unitId||generation!==token)return;
      englishTranslationCache[key]=t;apply(q,t);
      try{localStorage.setItem(EN_TRANSLATION_CACHE_KEY,JSON.stringify(englishTranslationCache));}catch(e){}
    })();
