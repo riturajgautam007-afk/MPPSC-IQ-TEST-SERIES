@@ -475,26 +475,7 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
   .bottom .mixbar button{font-size:9px!important}
 }
 </style>
-<style id="revision-question-actions-style">.revision-question-actions{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 1px;justify-content:flex-start}.revision-q-action{border:1px solid #c5a24d;border-radius:6px;padding:4px 7px;background:#17395e;color:#fff0c3;font-size:9px;line-height:1.15;font-weight:650;cursor:pointer;min-height:24px;width:auto;flex:0 0 auto;box-shadow:none}.revision-q-action.saved{background:#1d6848;border-color:#58bd8d;color:#fff}body.dark .revision-q-action{background:#1b3c61;color:#ffe4a0;border-color:#b99443}@media(max-width:480px){.revision-q-action{flex:0 0 auto;font-size:9px;padding:4px 6px;min-height:23px}}</style></head><body><div class="topsticky"><header class="header"><div class="identity-box"><div class="brand">MPPSC IQ</div><div class="identity-divider"></div><div class="title">MPPSC PRE 2027 PROGRAM</div></div></header><nav class="unitbar" id="unitbar" aria-label="Select Unit"><button id="unit1Btn" class="" onclick="setUnit(1)">UNIT 1</button><button id="unit2Btn" class="active" onclick="setUnit(2)">UNIT 2</button><button id="unit3Btn" class="" onclick="setUnit(3)">UNIT 3</button><button id="unit4Btn" class="" onclick="setUnit(4)">UNIT 4</button><button id="unit5Btn" class="" onclick="setUnit(5)">UNIT 5</button><button id="unit6Btn" class="" onclick="setUnit(6)">UNIT 6</button><button id="unit7Btn" class="" onclick="setUnit(7)">UNIT 7</button><button id="unit8Btn" class="" onclick="setUnit(8)">UNIT 8</button><button id="unit9Btn" class="" onclick="setUnit(9)">UNIT 9</button><button id="unit10Btn" class="" onclick="setUnit(10)">UNIT 10</button><button id="pyqBtn" class="" onclick="setPYQs()">PYQs</button><button id="analysisBtn" class="" onclick="showAnalysis()">ANALYSIS</button></nav><div class="langbar"><button id="hiBtn" class="active" onclick="setLang('hi')">हिंदी</button><button id="enBtn" onclick="setLang('en')">English</button><button id="themeBtn" onclick="toggleTheme()" aria-label="Toggle dark and light mode">🌙 Dark</button></div><div class="meta" id="stickyMeta"><span id="pageInfo"></span><span id="score">Attempted: 0 | Correct: 0</span></div></div><main class="wrap"><div class="progress-track"><div id="progressFill" class="progress-fill"></div></div><div id="reviewNote" class="review-note"></div><div id="questions"></div></main><div class="bottom"><span class="score-chip" id="bottomScore" aria-live="polite">Total Score: 0</span><button onclick="changePage(-1)" id="backBtn">← Previous Page</button><button onclick="changePage(1)" id="nextBtn">Next Page →</button><button onclick="showWrong()">Wrong Questions</button><button onclick="refreshAll()">↻ Refresh</button><div class="mixbar" aria-label="Question order controls"><button id="shuffleUnitBtn" onclick="shuffleCurrentUnit()">↻ इस यूनिट के प्रश्न Shuffle</button><button id="mixAllBtn" onclick="mixAllUnits()">⇄ सभी यूनिट के प्रश्न मिक्स</button></div></div><script src="/js/pre2027-revision-quiz.js?v=20261129-q-prefix-v2"></script><script id="single-q-prefix-fix">
-(function(){
- const base=window.render;
- if(typeof base!=='function')return;
- window.render=function(){
-  const result=base.apply(this,arguments);
-  document.querySelectorAll('#questions .qtext').forEach(el=>{
-   const raw=(el.textContent||'').trim();
-   const m=raw.match(/^(?:(UNIT\s+\d+\s*·\s*)?)(?:Question|प्रश्न|Q)\s*\.?\s*(\d+)\s*\.?\s*(.*)$/i);
-   if(!m)return;
-   let rest=(m[3]||'').trim();
-   const duplicate=/^(?:(?:Question|प्रश्न|Q)\s*\.?\s*\d+\s*\.?\s*)+/i;
-   while(duplicate.test(rest))rest=rest.replace(duplicate,'').trim();
-   el.textContent=(m[1]||'')+'Q. '+m[2]+'.'+(rest?' '+rest:'');
-  });
-  return result;
- };
-})();
-</script>
-<script id="fast-unit-loading-fix">
+<style id="revision-question-actions-style">.revision-question-actions{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 1px;justify-content:flex-start}.revision-q-action{border:1px solid #c5a24d;border-radius:6px;padding:4px 7px;background:#17395e;color:#fff0c3;font-size:9px;line-height:1.15;font-weight:650;cursor:pointer;min-height:24px;width:auto;flex:0 0 auto;box-shadow:none}.revision-q-action.saved{background:#1d6848;border-color:#58bd8d;color:#fff}body.dark .revision-q-action{background:#1b3c61;color:#ffe4a0;border-color:#b99443}@media(max-width:480px){.revision-q-action{flex:0 0 auto;font-size:9px;padding:4px 6px;min-height:23px}}</style></head><body><div class="topsticky"><header class="header"><div class="identity-box"><div class="brand">MPPSC IQ</div><div class="identity-divider"></div><div class="title">MPPSC PRE 2027 PROGRAM</div></div></header><nav class="unitbar" id="unitbar" aria-label="Select Unit"><button id="unit1Btn" class="" onclick="setUnit(1)">UNIT 1</button><button id="unit2Btn" class="active" onclick="setUnit(2)">UNIT 2</button><button id="unit3Btn" class="" onclick="setUnit(3)">UNIT 3</button><button id="unit4Btn" class="" onclick="setUnit(4)">UNIT 4</button><button id="unit5Btn" class="" onclick="setUnit(5)">UNIT 5</button><button id="unit6Btn" class="" onclick="setUnit(6)">UNIT 6</button><button id="unit7Btn" class="" onclick="setUnit(7)">UNIT 7</button><button id="unit8Btn" class="" onclick="setUnit(8)">UNIT 8</button><button id="unit9Btn" class="" onclick="setUnit(9)">UNIT 9</button><button id="unit10Btn" class="" onclick="setUnit(10)">UNIT 10</button><button id="pyqBtn" class="" onclick="setPYQs()">PYQs</button><button id="analysisBtn" class="" onclick="showAnalysis()">ANALYSIS</button></nav><div class="langbar"><button id="hiBtn" class="active" onclick="setLang('hi')">हिंदी</button><button id="enBtn" onclick="setLang('en')">English</button><button id="themeBtn" onclick="toggleTheme()" aria-label="Toggle dark and light mode">🌙 Dark</button></div><div class="meta" id="stickyMeta"><span id="pageInfo"></span><span id="score">Attempted: 0 | Correct: 0</span></div></div><main class="wrap"><div class="progress-track"><div id="progressFill" class="progress-fill"></div></div><div id="reviewNote" class="review-note"></div><div id="questions"></div></main><div class="bottom"><span class="score-chip" id="bottomScore" aria-live="polite">Total Score: 0</span><button onclick="changePage(-1)" id="backBtn">← Previous Page</button><button onclick="changePage(1)" id="nextBtn">Next Page →</button><button onclick="showWrong()">Wrong Questions</button><button onclick="refreshAll()">↻ Refresh</button><div class="mixbar" aria-label="Question order controls"><button id="shuffleUnitBtn" onclick="shuffleCurrentUnit()">↻ इस यूनिट के प्रश्न Shuffle</button><button id="mixAllBtn" onclick="mixAllUnits()">⇄ सभी यूनिट के प्रश्न मिक्स</button></div></div><script src="/js/pre2027-revision-quiz.js?v=20261129-q-prefix-v2"></script><script id="fast-unit-loading-fix">
 /* Render the selected unit immediately; fetch bank additions in the background. */
 (function(){
  const originalLoad = loadQuestionBankAdditions;
@@ -800,7 +781,13 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
    if(next==='en')translateView(DATA,activeUnit,generation);
  };
 })();
-</script></body></html><style>
+</script>
+<style id="mppsc-final-layout-and-question-prefix-fix">
+#unitbar{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;align-items:stretch!important}
+#unitbar button{min-width:0!important;width:100%!important;min-height:44px!important;white-space:nowrap!important}
+@media(max-width:600px){#unitbar{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;padding:9px!important}#unitbar button{min-height:42px!important;font-size:11px!important;padding:7px 2px!important}}
+</style>
+<style>
 /* Keep the program heading on one line across screen sizes */
 .header .title{white-space:nowrap;display:block;width:100%;font-size:clamp(11px,4.1vw,20px);line-height:1.2;letter-spacing:0;text-align:center;}
 @media(min-width:700px){.header .title{font-size:20px;letter-spacing:.35px}}
@@ -1030,28 +1017,6 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
 #revisionQuizRoot [class*="explanation-box"]{display:none!important}
 </style>
 
-<script id="english-question-prefix-format">
-(function(){
-  if(window.__englishQuestionPrefixFormatInstalled)return;
-  window.__englishQuestionPrefixFormatInstalled=true;
-  function formatQuestionPrefixes(){
-    document.querySelectorAll('#questions .qtext').forEach(function(el){
-      el.innerHTML=el.innerHTML.replace(/^Question\\s+(\\d+)\\./i,'Q. $1.');
-    });
-  }
-  var original=window.render;
-  if(typeof original==='function'){
-    window.render=function(){
-      var result=original.apply(this,arguments);
-      formatQuestionPrefixes();
-      return result;
-    };
-  }
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',formatQuestionPrefixes);
-  else formatQuestionPrefixes();
-})();
-</script>
-
 <script id="final-single-question-label-fix">
 (function(){
  if(window.__finalSingleQuestionLabelFix)return;
@@ -1088,32 +1053,5 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
  }
 })();
 </script>
-
-<script id="hard-question-prefix-normalizer">
-(function(){
- if(window.__hardQuestionPrefixNormalizer)return;
- window.__hardQuestionPrefixNormalizer=true;
- function normalize(){
-  var nodes=document.querySelectorAll('.qtext');
-  for(var i=0;i<nodes.length;i++){
-   var el=nodes[i], t=(el.textContent||'').replace(/\s+/g,' ').trim();
-   var m=t.match(/^(?:UNIT\s+\d+\s*[·:.-]\s*)?(?:Q\.?|Question|प्रश्न)\s*(\d+)\s*\.?\s*(.*)$/i);
-   if(!m)continue;
-   var number=m[1], rest=m[2]||'';
-   var prefix=new RegExp('^(?:(?:Q\\.?|Question|प्रश्न)\\s*'+number+'\\s*\\.?\\s*)+','i');
-   var previous;
-   do{previous=rest;rest=rest.replace(prefix,'').trim();}while(rest!==previous);
-   var cleaned='Q. '+number+'.'+(rest?' '+rest:'');
-   if(t!==cleaned)el.textContent=cleaned;
-  }
- }
- var queued=false;
- function run(){
-  if(queued)return;queued=true;
-  requestAnimationFrame(function(){queued=false;normalize();});
- }
- run();
- new MutationObserver(run).observe(document.documentElement,{subtree:true,childList:true,characterData:true});
- document.addEventListener('click',run,true);
-})();
-</script>
+</body>
+</html>
