@@ -717,7 +717,9 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
      });
      if(!response.ok)throw new Error('Translation API '+response.status);
      const result=await response.json();
-     // Keep translations useful across navigation; reject only if source content changed.
+     // Never allow a late English response to overwrite the currently selected Hindi view.
+     // The request may finish after a unit/page/language change; discard it before mutating question data.
+     if(lang!=='en'||DATA!==unitData||activeUnit!==unitId||generation!==token)return;
      const currentSource=JSON.stringify([String(q.q||'').split(/\s*\/\s*/)[0],sourceOptions(q),String(q.explanation||'').split(/\s*\/\s*/)[0]]);
      if(currentSource!==sourceSnapshot)return;
      const t={q:String(result.question||''),options:Array.isArray(result.options)?result.options.map(String):[],explanation:String(result.explanation||'')};
