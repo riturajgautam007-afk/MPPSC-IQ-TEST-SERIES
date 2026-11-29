@@ -1171,5 +1171,19 @@ body{font-family:system-ui,-apple-system,"Noto Sans Devanagari","Nirmala UI","Ma
  .card{box-shadow:0 1px 5px rgba(16,38,66,.04)!important}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
-</style></body>
+</style>
+<style id="mppsc-common-premium-frame-v1">
+/* One continuous premium frame around the complete quiz interface */
+html{min-height:100%;border:0!important}
+body{position:relative;min-height:100vh}
+body:after{
+ content:"";position:fixed;inset:5px;z-index:9999;pointer-events:none;
+ border:2px solid #173b68;border-radius:13px;
+ box-shadow:inset 0 0 0 2px rgba(231,198,108,.88),0 0 0 1px rgba(255,255,255,.65);
+}
+body.dark:after{border-color:#d8b85d;box-shadow:inset 0 0 0 2px rgba(216,184,93,.5),0 0 0 1px rgba(8,18,32,.7)}
+@media(max-width:600px){body:after{inset:3px;border-width:1.5px;border-radius:10px;box-shadow:inset 0 0 0 1.5px rgba(231,198,108,.9),0 0 0 1px rgba(255,255,255,.55)}}
+</style>
+
+</body>
 </html>
