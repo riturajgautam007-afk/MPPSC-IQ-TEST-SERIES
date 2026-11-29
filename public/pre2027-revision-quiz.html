@@ -1373,25 +1373,28 @@ input,textarea,button,select,[contenteditable="true"]{
  box-shadow:0 0 0 3px rgba(232,196,95,.2)!important;
 }
 </style>
-<style id="mppsc-nav-align-with-header-v2">
-/* Match navigation edges to the inset identity frame inside the header */
-.topsticky>.unitbar,
-.topsticky>.langbar{
- width:calc(100% - 28px)!important;
+<style id="mppsc-nav-align-with-header-v3">
+/* Unit navigation uses the same centered inset width as the MPPSC IQ identity frame */
+.topsticky>.unitbar{
+ display:grid!important;
+ grid-template-columns:repeat(6,minmax(0,1fr))!important;
+ width:92%!important;
  max-width:680px!important;
  margin-left:auto!important;
  margin-right:auto!important;
+ padding:8px 0!important;
+ box-sizing:border-box!important;
+ gap:7px!important;
+}
+.topsticky>.unitbar>button{
+ width:100%!important;
+ min-width:0!important;
+ max-width:100%!important;
  box-sizing:border-box!important;
 }
-.topsticky>.unitbar,
-.topsticky>.langbar,
-.topsticky>.unitbar *,
-.topsticky>.langbar *{box-sizing:border-box!important}
-.topsticky>.unitbar{grid-template-columns:repeat(6,minmax(0,1fr))!important}
-.topsticky>.unitbar>button,
-.topsticky>.langbar>button{min-width:0!important;width:100%!important;max-width:100%!important}
 @media(max-width:600px){
- .topsticky>.unitbar,.topsticky>.langbar{width:calc(100% - 16px)!important;max-width:680px!important}
+ .topsticky>.unitbar{width:92%!important;max-width:680px!important;gap:5px!important;padding:7px 0!important}
+ .topsticky>.unitbar>button{padding-left:1px!important;padding-right:1px!important}
 }
 </style>
 </body>
