@@ -40,7 +40,7 @@ async function handleUpdate(update,db){
  const message=update&&update.message;
  if(!message||!message.text)return;
  const text=String(message.text).trim();
- const match=text.match(/^\/(start|revision|help)(?:@([A-Za-z0-9_]+))?(?:\s+(\d+))?$/i);
+ const match=text.match(/^\/(start|revision|help)(?:@([A-Za-z0-9_]+))?(?:\s+([A-Za-z0-9_-]+))?$/i);
  if(!match)return;
  if(match[2]&&match[2].toLowerCase()!==BOT_USERNAME().toLowerCase())return;
  const command=match[1].toLowerCase(),chat=message.chat||{},chatId=chat.id;
