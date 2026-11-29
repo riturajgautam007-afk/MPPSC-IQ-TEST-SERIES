@@ -213,7 +213,7 @@ let parsedTextQuestions=[],parsedTextInvalid=[],parsedTextDuplicates=[],parsedTe
 function parseQuestionText(raw){
  const clean=String(raw||"").replace(/\r/g,"").replace(/\u00a0/g," ").replace(/\*\*/g,"").trim();
  const lines=clean.split("\n"),blocks=[];let current=[];
- const questionHead=/^\s*(?:(?:प्रश्न|question|q)\s*#?\s*\d+\s*[.):\-]|(?:प्रश्न\s*संख्या)\s*\d+|\d+\s*[.)])\s*\S/i;
+ const questionHead=/^\s*(?:(?:प्रश्न|question|q)\s*#?\s*(?:\d+\s*[.):\-]|[.:：\-])|(?:प्रश्न\s*संख्या)\s*\d+|\d+\s*[.)])\s*\S/i;
  const statementContext=/(?:निम्नलिखित|कथन|विचार कीजिए|विचार\s*करें|उपरोक्त|निम्न में|नीचे दिए गए|पर विचार|—\s*$|[-:]\s*$)/i;
  lines.forEach(line=>{
   if(questionHead.test(line)){
@@ -230,7 +230,7 @@ function parseQuestionText(raw){
  blocks.forEach((source,index)=>{
   const head=source.match(/^\s*(?:(?:प्रश्न|question|q)\s*#?\s*(\d+)|(?:प्रश्न\s*संख्या)\s*(\d+)|(\d+)\s*[.)])/i);
   const number=(head&&(head[1]||head[2]||head[3]))||String(index+1);
-  const block=source.replace(/^\s*(?:(?:प्रश्न|question|q)\s*#?\s*\d+\s*[.):\-]|प्रश्न\s*संख्या\s*\d+|\d+\s*[.)])\s*/i,"").trim();
+  const block=source.replace(/^\s*(?:(?:प्रश्न|question|q)\s*#?\s*(?:\d+\s*[.):\-]|[.:：\-])|प्रश्न\s*संख्या\s*\d+|\d+\s*[.)])\s*/i,"").trim();
   const answer=answerRe.exec(block);
   if(!answer){invalid.push({number,reason:"सही उत्तर नहीं मिला (A/B/C/D या a/b/c/d स्वीकार्य हैं)"});return;}
   const optionArea=block.slice(0,answer.index),marks=[...optionArea.matchAll(optionRe)];
