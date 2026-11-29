@@ -602,6 +602,7 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
     const saved=await api('/admin/question-bank/'+id.unit+'/'+id.index,{q:question,options,answer,explanation},'PUT');
     if(!saved||saved.ok!==true)throw new Error('सर्वर ने बदलाव सेव होने की पुष्टि नहीं की');
     message.textContent='✓ बदलाव सुरक्षित हो गए';save.textContent='सेव हो गया';
+    window.dispatchEvent(new Event('mppsc-question-bank-updated'));
     finish();
     const status=document.createElement('small');status.textContent='✓ बदलाव सेव हो गए';status.style.cssText='display:block;margin:8px 0;color:#39c98a;font-weight:700';
     card.querySelector('.revision-question-actions')?.appendChild(status);
