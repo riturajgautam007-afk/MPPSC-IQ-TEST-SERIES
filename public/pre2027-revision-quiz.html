@@ -813,9 +813,13 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
  };
  const oldSetLang=setLang;
  setLang=function(next){
+  // The core setLang handler already calls render(); render() owns translation scheduling.
+  // Do not start a second translation pass here.
   oldSetLang(next);
-  if(next==='en')translateView(DATA,activeUnit,generation);
-  else setTranslationBusy(false);
+  const english=lang==='en';
+  document.getElementById('hiBtn')?.classList.toggle('active',!english);
+  document.getElementById('enBtn')?.classList.toggle('active',english);
+  if(!english)setTranslationBusy(false);
  };
  })();
 </script>
@@ -1105,5 +1109,15 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
  observer.observe(root,{childList:true,subtree:true,characterData:true});
 })();
 </script>
+
+<style id="mppsc-language-mobile-stability-fix">
+/* Keep long Hindi/English question text inside the mobile card. */
+#questions,.card,.qtext,.option,.feedback,.explanation-box{box-sizing:border-box;min-width:0;max-width:100%;}
+.qtext,.option,.feedback,.explanation-box{white-space:normal!important;overflow-wrap:anywhere;word-break:normal;hyphens:auto;}
+.option{align-items:flex-start;}
+.option>*{min-width:0;max-width:100%;overflow-wrap:anywhere;}
+#questions{overflow-x:clip;}
+@media(max-width:600px){.card{width:100%;max-width:100%;padding:12px!important}.qtext{font-size:15.5px;line-height:1.6}.option{font-size:14.5px;line-height:1.5}}
+</style>
 </body>
 </html>
