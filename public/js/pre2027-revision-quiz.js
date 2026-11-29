@@ -94,6 +94,7 @@ async function translateVisiblePage(){
  }finally{translationInFlight=false;if(lang==='en')render();}
 }
 function cleanLang(s,l){let v=String(s??'');if(l==='hi'){v=v.replace(/\s*\/\s*[^/\n]+/g,'');v=v.replace(/Correct answer:/gi,'सही उत्तर:');}else{v=v.replace(/सही उत्तर:/g,'Correct answer:');v=v.replace(/([^\n/]+)\s*\/\s*/g,'');}return v.trim()}
+function englishOnly(s){const v=String(s??'').trim();if(!v)return '';const parts=v.split(/\s*\/\s*/);const found=parts.find(x=>/[A-Za-z]/.test(x)&&!/[\u0900-\u097F]/.test(x));if(found)return found.trim();return /[A-Za-z]/.test(v)&&!/[\u0900-\u097F]/.test(v)?v:'';}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function setLang(l){lang=l;document.getElementById('hiBtn').classList.toggle('active',l==='hi');document.getElementById('enBtn').classList.toggle('active',l==='en');render()}
 function choose(i,k){if(answers[i]!==undefined||reviewMode)return;currentIndex=i;answers[i]=k;recordPerformance(DATA[i],i,k);scheduleRevisionProgressSync();render();clearTimeout(autoTimer);autoTimer=setTimeout(()=>{const pageEnd=unitWrongMode?DATA.length:Math.min(Math.floor(i/PER)*PER+PER,DATA.length);if(i+1<pageEnd){currentIndex=i+1;render();scheduleRevisionProgressSync();const next=document.getElementById('qcard-'+currentIndex);if(next)next.scrollIntoView({behavior:'smooth',block:'start'});}},750)}
@@ -294,21 +295,21 @@ function render(){
  document.getElementById('bottomScore').title=`Total Score: ${score}`;
  document.getElementById('progressFill').style.width=`${(currentIndex+1)/DATA.length*100}%`;
  document.getElementById('reviewNote').textContent=reviewMode?`Wrong Question ${reviewPos+1} / ${reviewIds.length}`:unitWrongMode?(currentIndex===DATA.length-1&&answers[currentIndex]!==undefined?(lang==='hi'?'इस यूनिट के सभी गलत प्रश्न पूरे हुए।':'All wrong questions in this unit completed.'):`${lang==='hi'?'गलत प्रश्न':'Wrong questions'} ${currentIndex+1} / ${DATA.length} · ${lang==='hi'?'उत्तर देते ही अगला प्रश्न खुलेगा':'Next question opens after answering'}`):'';
- const title=lang==='hi'?'प्रश्न':'Q.';
+ const title='Q.';
  document.getElementById('questions').innerHTML=indices.map(idx=>{
   const q=DATA[idx],chosen=answers[idx],opts=q.options||[];
   if(q.__deleted){return revisionAdmin?'<section class="card" style="border:1px dashed #d59a50"><b>यह प्रश्न विद्यार्थियों से छिपाया गया है · UNIT '+Number(q.__unit||activeUnit)+'</b><div class="revision-question-actions"><button type="button" class="revision-q-action" onclick="restoreRevisionQuestion('+Number(q.__unit||activeUnit)+','+Number(String(q.__qid||'').split(':').pop())+')">↶ Restore</button></div></section>':'';}
 
   const separateLang=(isMixedMode?q.__unit===6:activeUnit===6)||idx>=1400;
   const cachedEnglish=englishTranslationCache[translationKey(q,idx)];
-  const questionSource=lang==='hi'?(q.q||q.en):(q.en||q.q||'');
+  const questionSource=lang==='hi'?(q.q||q.en):(englishOnly(q.en)||englishOnly(q.q));
   const questionParts=String(questionSource??'').split(/\s*\/\s*/);
-  let questionText=lang==='hi'?(questionParts[0]||questionSource):(q.en?(questionParts.length>1?questionParts.slice(1).join(' / '):questionSource):(q.q||''));
-  questionText=String(questionText).replace(/^(?:(?:प्रश्न|Question|Q)\s*\d+\s*\.\s*)+/i,'');
+  let questionText=lang==='hi'?(questionParts[0]||questionSource):(questionSource||'English translation pending');
+  questionText=String(questionText).replace(/^(?:(?:प्रश्न|Question|Q)\s*\.?\s*\d+\s*\.?\s*)+/i,'');
   const isPairQuestion=/(युग्म|सुमेलित|मिलान|match(?:ing)?|correctly matched|incorrectly matched)/i.test(questionText);
   const optionRows=opts.map((o,k)=>{
    const raw=String(o??''),parts=raw.split(/\s*\/\s*/);
-   const translatedOption=Array.isArray(q.options_en)?String(q.options_en[k]||''):'';const shown=lang==='hi'?(parts[0]||raw):(translatedOption|| (parts.length>1?parts.slice(1).join(' / '):raw));
+   const translatedOption=Array.isArray(q.options_en)?englishOnly(q.options_en[k]):'';const shown=lang==='hi'?(parts[0]||raw):(translatedOption||englishOnly(raw)||'Translation pending');
    let cls=chosen!==undefined&&k===q.answer?'correct':'';
    if(chosen===k&&k!==q.answer)cls='wrong';
    return {k,shown,cls};
@@ -321,7 +322,7 @@ function render(){
   const sourceUnit=Number(q.__unit||activeUnit||0),sourceIndex=Number(String(q.__qid||`${sourceUnit}:${idx}`).split(':').pop());
   const saved=revisionBookmarkExists(sourceUnit,sourceIndex);
   const actions=`<div class="revision-question-actions"><button type="button" class="revision-q-action ${saved?'saved':''}" onclick="toggleRevisionBookmark(${sourceUnit},${sourceIndex},this)">${saved?'🔖✓ बुकमार्क किया':'🔖 बुकमार्क'}</button><button type="button" class="revision-q-action" onclick="reportRevisionQuestion(${sourceUnit},${sourceIndex})">⚑ प्रश्न रिपोर्ट करें</button>${revisionAdmin?'<button type="button" class="revision-q-action" onclick="editRevisionQuestion('+sourceUnit+','+sourceIndex+')">✎ एडिट / सेव</button><button type="button" class="revision-q-action" onclick="deleteRevisionQuestion('+sourceUnit+','+sourceIndex+')">🗑 डिलीट</button>':''}</div>`;
-  const explanationText=lang==='hi'?(q.explanation||''):(q.explanation_en||q.explanation||'');const explanationHTML=explanationText?`<div class="explanation-box"><b>${lang==='hi'?'व्याख्या':'Explanation'}:</b> ${esc(explanationText)}</div>`:'';return `<section class="card" id="qcard-${idx}"><div class="qtext">${cardTitle}. ${esc(visibleQuestion)}</div>${structured.table||legacyMatch}${options}${explanationHTML}${actions}</section>`;
+  const explanationText=lang==='hi'?(q.explanation||''):(englishOnly(q.explanation_en)||englishOnly(q.explanation));const explanationHTML=explanationText?`<div class="explanation-box"><b>${lang==='hi'?'व्याख्या':'Explanation'}:</b> ${esc(explanationText)}</div>`:'';return `<section class="card" id="qcard-${idx}"><div class="qtext">${cardTitle}. ${esc(visibleQuestion)}</div>${structured.table||legacyMatch}${options}${explanationHTML}${actions}</section>`;
  }).join('');
  const wrongBtn=document.querySelector('.bottom button[onclick="showWrong()"]');if(wrongBtn){wrongBtn.textContent=reviewMode?`Next Wrong ${reviewPos+1}/${reviewIds.length}`:`Wrong (${wrong})`;wrongBtn.style.display=unitWrongMode?'none':'';}if(unitWrongMode){['backBtn','nextBtn'].forEach(id=>{const b=document.getElementById(id);if(b)b.style.display='none';});const mb=document.querySelector('.mixbar');if(mb)mb.style.display='none';}
  if(lang==='en')translateVisiblePage();
