@@ -757,44 +757,67 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
    try{await task;}catch(e){console.warn('English translation failed',unitId,i,e.message);}
    finally{if(jobs.get(key)===task)jobs.delete(key);}
  }
+ let translationNotice=null;
+ function questionRegion(){return document.getElementById('questions');}
+ function setTranslationBusy(busy,message){
+  const region=questionRegion();
+  if(region)region.style.visibility=busy?'hidden':'';
+  if(!translationNotice){
+   translationNotice=document.createElement('div');
+   translationNotice.id='mppsc-translation-status';
+   translationNotice.style.cssText='display:none;max-width:760px;margin:18px auto;padding:22px 16px;border:1px solid #d8b65d;border-radius:14px;background:#101d30;color:#f4f6fa;text-align:center;font:600 14px/1.6 inherit';
+   if(region&&region.parentNode)region.parentNode.insertBefore(translationNotice,region);
+  }
+  if(translationNotice){translationNotice.style.display=busy?'block':'none';translationNotice.textContent=message||'English translation is being prepared…';}
+ }
  async function translateView(dataRef,unitId,token){
-   if(lang!=='en'||DATA!==dataRef||activeUnit!==unitId)return;
-   const pageStart=reviewMode?reviewIds[reviewPos]:unitWrongMode?currentIndex:Math.floor(currentIndex/PER)*PER;
-   const pageEnd=Math.min(dataRef.length,reviewMode||unitWrongMode?pageStart+1:pageStart+PER);
-   const order=[];
-   for(let i=Math.max(0,pageStart);i<pageEnd;i++)order.push(i);
-
-   let visibleDone=false;
-   for(let p=0;p<order.length;p+=4){
-     if(lang!=='en'||DATA!==dataRef||activeUnit!==unitId||generation!==token)return;
-     const batch=order.slice(p,p+4),tasks=[];
-     for(const i of batch){const q=dataRef[i];if(q&&!complete(englishTranslationCache[keyFor(q,i)],q))tasks.push(translateOne(q,i,dataRef,unitId,token));else if(q)apply(q,englishTranslationCache[keyFor(q,i)],q);}
-     await Promise.all(tasks);
-     if(!visibleDone&&batch.some(i=>i>=pageStart&&i<pageEnd)){
-       const remaining=order.slice(p+4).some(i=>i>=pageStart&&i<pageEnd);
-       if(!remaining&&lang==='en'&&DATA===dataRef&&activeUnit===unitId&&generation===token){originalRender();visibleDone=true;}
-     }
-     if(!visibleDone&&p+4>=pageEnd-pageStart&&lang==='en'&&DATA===dataRef&&activeUnit===unitId&&generation===token){originalRender();visibleDone=true;}
+  if(lang!=='en'||DATA!==dataRef||activeUnit!==unitId)return;
+  const pageStart=reviewMode?reviewIds[reviewPos]:unitWrongMode?currentIndex:Math.floor(currentIndex/PER)*PER;
+  const pageEnd=Math.min(dataRef.length,reviewMode||unitWrongMode?pageStart+1:pageStart+PER);
+  const order=[];for(let i=Math.max(0,pageStart);i<pageEnd;i++)order.push(i);
+  setTranslationBusy(true,'Preparing English questions… Please wait.');
+  for(let p=0;p<order.length;p+=4){
+   if(lang!=='en'||DATA!==dataRef||activeUnit!==unitId||generation!==token)return;
+   const batch=order.slice(p,p+4),tasks=[];
+   for(const i of batch){
+    const q=dataRef[i],cached=q&&englishTranslationCache[keyFor(q,i)];
+    if(q&&!complete(cached,q)&&!sourceComplete(q))tasks.push(translateOne(q,i,dataRef,unitId,token));
+    else if(q&&complete(cached,q))apply(q,cached);
    }
-   if(lang==='en'&&DATA===dataRef&&activeUnit===unitId&&generation===token&&!visibleDone)originalRender();
+   await Promise.all(tasks);
+  }
+  if(lang!=='en'||DATA!==dataRef||activeUnit!==unitId||generation!==token)return;
+  const missing=order.filter(i=>{const q=dataRef[i];return q&&!sourceComplete(q)&&!complete(englishTranslationCache[keyFor(q,i)],q);});
+  if(missing.length){
+   setTranslationBusy(true,'कुछ प्रश्नों का English अनुवाद उपलब्ध नहीं हो पाया। कृपया Retry करें।');
+   if(translationNotice&&!translationNotice.querySelector('button')){
+    const retry=document.createElement('button');retry.type='button';retry.textContent='Retry translation';
+    retry.style.cssText='display:block;margin:12px auto 0;padding:9px 18px;border:1px solid #d8b65d;border-radius:9px;background:#d8b65d;color:#172033;font-weight:700';
+    retry.onclick=()=>{translationNotice.querySelector('button')?.remove();render();};
+    translationNotice.appendChild(retry);
+   }
+   return;
+  }
+  originalRender();setTranslationBusy(false);
  }
  // Disable the older single-lock translator; this renderer owns translation scheduling.
  translateVisiblePage=function(){};
  render=function(){
-   const dataRef=DATA,unitId=activeUnit,token=++generation;
-   if(lang==='en'){
-     const [first,last]=visibleRange();
-     for(let i=first;i<last;i++){const q=dataRef[i],t=q&&englishTranslationCache[keyFor(q,i)];if(q&&complete(t,q))apply(q,t);}
-   }
-   originalRender();
-   if(lang==='en')translateView(dataRef,unitId,token);
+  const dataRef=DATA,unitId=activeUnit,token=++generation;
+  if(lang==='en'){
+   const [first,last]=visibleRange();
+   for(let i=first;i<last;i++){const q=dataRef[i],t=q&&englishTranslationCache[keyFor(q,i)];if(q&&complete(t,q))apply(q,t);}
+   setTranslationBusy(true,'Preparing English questions… Please wait.');
+   originalRender();translateView(dataRef,unitId,token);
+  }else{setTranslationBusy(false);originalRender();}
  };
  const oldSetLang=setLang;
  setLang=function(next){
-   oldSetLang(next);
-   if(next==='en')translateView(DATA,activeUnit,generation);
+  oldSetLang(next);
+  if(next==='en')translateView(DATA,activeUnit,generation);
+  else setTranslationBusy(false);
  };
-})();
+ })();
 </script>
 <style id="mppsc-final-layout-and-question-prefix-fix">
 #unitbar{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;align-items:stretch!important}
