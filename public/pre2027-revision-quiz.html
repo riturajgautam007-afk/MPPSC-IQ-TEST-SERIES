@@ -1411,8 +1411,8 @@ input,textarea,button,select,[contenteditable="true"]{
   return loading;
  }
  function applyCurrent(d){
-  if(!d||!window.DATA||!Number(window.activeUnit))return;
-  const unit=String(window.activeUnit),rows=window.DATA;
+  if(!d||typeof DATA==='undefined'||typeof activeUnit==='undefined'||!Number(activeUnit))return;
+  const unit=String(activeUnit),rows=DATA;
   rows.forEach((q,i)=>{
    const edit=d.edits&&d.edits[unit+':'+i];
    if(!edit||edit.__deleted)return;
@@ -1433,7 +1433,7 @@ input,textarea,button,select,[contenteditable="true"]{
  if(typeof original==='function'){
   window.setUnit=async function(n){
    const result=await original.apply(this,arguments);
-   try{const d=await readEdits(false);if(Number(window.activeUnit)===Number(n)){applyCurrent(d);if(typeof window.render==='function')window.render();}}
+   try{const d=await readEdits(false);if(Number(activeUnit)===Number(n)){applyCurrent(d);if(typeof window.render==='function')window.render();}}
    catch(e){console.warn('MPPSC IQ: saved question edits could not be applied',e);}
    return result;
   };
