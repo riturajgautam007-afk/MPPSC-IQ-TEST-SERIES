@@ -1122,5 +1122,27 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
 #questions .explanation,#questions .explanation-box,
 #revisionQuizRoot .explanation-box,#revisionQuizRoot .explanation{display:none!important}
 </style>
+
+<style id="mppsc-force-small-buttons-v2">
+/* Force genuinely compact navigation/action controls */
+#unitbar{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:4px!important;padding:5px!important}
+#unitbar button{height:29px!important;min-height:29px!important;max-height:29px!important;padding:2px 1px!important;margin:0!important;border-radius:6px!important;font-size:9px!important;line-height:1!important;font-weight:700!important;box-shadow:none!important;letter-spacing:0!important}
+.topsticky .langbar{gap:4px!important;padding:4px 6px!important}
+.topsticky .langbar button,#themeBtn{height:27px!important;min-height:27px!important;max-height:27px!important;padding:2px 4px!important;border-radius:6px!important;font-size:10px!important;line-height:1!important}
+body .bottom{gap:3px!important;padding:3px 3px calc(3px + env(safe-area-inset-bottom))!important;align-items:center!important}
+body .bottom>button,body .bottom>.score-chip{height:24px!important;min-height:24px!important;max-height:24px!important;padding:2px 3px!important;margin:0!important;border-radius:5px!important;font-size:8px!important;line-height:1!important;box-shadow:none!important}
+body .bottom .mixbar{gap:3px!important}
+body .bottom .mixbar button{height:24px!important;min-height:24px!important;max-height:24px!important;padding:2px 4px!important;font-size:8px!important;border-radius:5px!important}
+.sticky-tools button,.performance-panel .analysis-tab,.performance-panel .revision-actions button,.performance-panel .unit-practice-list button{height:26px!important;min-height:26px!important;padding:3px 6px!important;font-size:9px!important;border-radius:5px!important}
+@media(max-width:600px){
+ #unitbar{gap:3px!important;padding:4px!important}
+ #unitbar button{height:27px!important;min-height:27px!important;max-height:27px!important;font-size:8px!important;border-radius:5px!important}
+ .topsticky .langbar{gap:3px!important;padding:3px 5px!important}
+ .topsticky .langbar button,#themeBtn{height:25px!important;min-height:25px!important;max-height:25px!important;font-size:9px!important}
+ body .bottom{gap:2px!important;padding:2px 2px calc(2px + env(safe-area-inset-bottom))!important}
+ body .bottom>button,body .bottom>.score-chip{height:22px!important;min-height:22px!important;max-height:22px!important;padding:2px!important;font-size:7.5px!important;border-radius:4px!important}
+ body .bottom .mixbar button{height:22px!important;min-height:22px!important;max-height:22px!important;font-size:7.5px!important;padding:2px!important}
+}
+</style>
 </body>
 </html>
