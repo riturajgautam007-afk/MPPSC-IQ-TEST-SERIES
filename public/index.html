@@ -1191,7 +1191,7 @@ const enLanguageButton=documentRoot.querySelector('#enBtn');
 if(hiLanguageButton)hiLanguageButton.addEventListener('click',function(){setLang('hi');});
 if(enLanguageButton)enLanguageButton.addEventListener('click',function(){setLang('en');});
 // Fast bilingual quiz translation: show each card immediately when its translation arrives.
-let autoQuizLanguage='hi',autoQuizBusy=false,autoQuizObserver=null,autoQuizPending=false;
+let autoQuizLanguage='hi',autoQuizBusy=false,autoQuizObserver=null,autoQuizPending=false,autoQuizTranslateTimer=0;
 const autoQuizStatus=()=>documentRoot.querySelector('#autoQuizTranslationStatus');
 const readAutoQuizCard=card=>{
  const q=card.querySelector('.qtext'),opts=[...card.querySelectorAll('.option')].slice(0,4);if(!q||opts.length!==4)return null;
@@ -1244,12 +1244,23 @@ enButton?.addEventListener('click',()=>setTimeout(()=>translateCurrentQuizPage('
 const questionRoot=documentRoot.querySelector('#questions');
 if(questionRoot&&typeof MutationObserver!=='undefined'){
  autoQuizObserver=new MutationObserver(records=>{
-  const addedCard=records.some(record=>[...record.addedNodes].some(node=>node.nodeType===1&&(node.matches?.('.card')||node.querySelector?.('.card'))));
-  if(!addedCard)return;
-  if(autoQuizLanguage==='hi')questionRoot.querySelectorAll('.card').forEach(saveAutoQuizHindi);
-  else if(autoQuizLanguage==='en')setTimeout(()=>translateCurrentQuizPage('en'),60);
+  const addedCards=new Set();
+  for(const record of records){
+   for(const node of record.addedNodes){
+    if(node.nodeType!==1&&node.nodeType!==11)continue;
+    if(node.matches?.('.card'))addedCards.add(node);
+    node.querySelectorAll?.('.card').forEach(card=>addedCards.add(card));
+   }
+  }
+  if(!addedCards.size)return;
+  if(autoQuizLanguage==='hi')addedCards.forEach(saveAutoQuizHindi);
+  else if(autoQuizLanguage==='en'){
+   clearTimeout(autoQuizTranslateTimer);
+   autoQuizTranslateTimer=setTimeout(()=>{autoQuizTranslateTimer=0;translateCurrentQuizPage('en')},60);
+  }
  });
- autoQuizObserver.observe(questionRoot,{childList:true,subtree:true});questionRoot.querySelectorAll('.card').forEach(saveAutoQuizHindi);
+ autoQuizObserver.observe(questionRoot,{childList:true,subtree:true});
+ questionRoot.querySelectorAll('.card').forEach(saveAutoQuizHindi);
 }
 
 // Expose quiz controls referenced by inline onclick attributes after sandboxing the quiz in this wrapper.
