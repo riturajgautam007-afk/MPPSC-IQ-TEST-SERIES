@@ -537,7 +537,7 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
   let answer=opts.findIndex(o=>o.classList.contains('correct'));
   const originals=[q.innerHTML,...opts.map(o=>o.innerHTML),exp?.innerHTML||''];
   /* Keep the currently correct answer selected by default; editing text alone must remain saveable. */
-  opts.forEach((o,i)=>{o.classList.remove('correct','wrong');o.removeAttribute('data-ri-original-correct');if(i===answer)o.setAttribute('data-ri-original-correct','true');});
+  opts.forEach((o,i)=>{o.removeAttribute('data-ri-original-correct');if(i===answer)o.setAttribute('data-ri-original-correct','true');});
   const makeEditable=el=>{
    el.contentEditable='true';el.setAttribute('data-ri-editable','1');
    el.setAttribute('role','textbox');el.setAttribute('aria-multiline','true');
