@@ -748,7 +748,7 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
    }
    if(translationNotice){translationNotice.style.display=busy?'block':'none';translationNotice.textContent=message||'English translation is being prepared…';}
   }
-  async function translateView(dataRef,unitId,token){async function translateView(dataRef,unitId,token){
+  async function translateView(dataRef,unitId,token){
   if(lang!=='en'||DATA!==dataRef||activeUnit!==unitId)return;
   const pageStart=reviewMode?reviewIds[reviewPos]:unitWrongMode?currentIndex:Math.floor(currentIndex/PER)*PER;
   const pageEnd=Math.min(dataRef.length,reviewMode||unitWrongMode?pageStart+1:pageStart+PER);
