@@ -6,7 +6,8 @@
     "start": "node src/server.js",
     "setup:telegram": "node scripts/setup-telegram.js",
     "backup:daily": "node scripts/daily-backup.js",
-    "backup:restore": "node scripts/restore.js"
+    "backup:restore": "node scripts/restore.js",
+    "test": "node --test"
   },
   "engines": {
     "node": ">=20"
