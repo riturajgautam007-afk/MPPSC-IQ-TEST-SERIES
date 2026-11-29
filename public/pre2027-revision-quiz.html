@@ -1052,10 +1052,10 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
  function clean(el){
   if(!el.isConnected)return;
   const raw=(el.textContent||'').trim();
-  const m=raw.match(/^(?:(UNIT\\s+\\d+\\s*[·:.-]\\s*)?)(?:Q|Question|प्रश्न)\\s*\\.?\\s*(\\d+)\\s*\\.?\\s*(.*)$/i);
+  const m=raw.match(/^(?:(UNIT\s+\\d+\s*[·:.-]\s*)?)(?:Q|Question|प्रश्न)\s*\\.?\s*(\\d+)\s*\\.?\s*(.*)$/i);
   if(!m)return;
   let rest=(m[3]||'').trim();
-  const repeated=/^(?:(?:Q|Question|प्रश्न)\\s*\\.?\\s*\\d+\\s*\\.?\\s*)+/i;
+  const repeated=/^(?:(?:Q|Question|प्रश्न)\s*\\.?\s*\\d+\s*\\.?\s*)+/i;
   while(repeated.test(rest))rest=rest.replace(repeated,'').trim();
   const next=(m[1]||'')+'Q. '+m[2]+'.'+(rest?' '+rest:'');
   if(raw!==next)el.textContent=next;
