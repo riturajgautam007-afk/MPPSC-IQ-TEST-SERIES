@@ -290,6 +290,9 @@ app.get("/",(q,s,n)=>{
     let page=html;
     if(!/rel=["']manifest["']/.test(page)) page=page.replace(/<head[^>]*>/i,m=>m+head);
     else if(!page.includes("telegram-web-app.js")) page=page.replace(/<head[^>]*>/i,m=>m+head.replace('<link rel="manifest" href="/manifest.webmanifest">',""));
+    const tgAuth='<script>window.__MPPSC_TG_AUTH_PROMISE=(async()=>{const w=window.Telegram&&window.Telegram.WebApp;if(!w)return;if(!w.initData)throw new Error("Telegram Mini App initData नहीं मिला। Bot के MPPSC Quiz बटन से खोलें।");const me=await fetch("/api/me",{credentials:"same-origin",cache:"no-store"});if(me.ok)return;const r=await fetch("/api/auth/telegram",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",cache:"no-store",body:JSON.stringify({initData:w.initData})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Telegram Mini App login failed");return d;})();</script>';
+    if(!page.includes("__MPPSC_TG_AUTH_PROMISE"))page=page.replace(/<\/head>/i,tgAuth+"</head>");
+
     if(!page.includes('navigator.serviceWorker.register("/sw.js")')) page=page.replace(/<\/body>/i,boot+"</body>");
     const loginGate=`<style id="studentLoginGateStyle">
 body:not(.iq-authenticated)>:not(#studentLoginGate):not(#adminInsideApp){visibility:hidden!important}
