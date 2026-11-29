@@ -290,6 +290,11 @@ app.get("/",(q,s,n)=>{
     let page=html;
     if(!/rel=["']manifest["']/.test(page)) page=page.replace(/<head[^>]*>/i,m=>m+head);
     else if(!page.includes("telegram-web-app.js")) page=page.replace(/<head[^>]*>/i,m=>m+head.replace('<link rel="manifest" href="/manifest.webmanifest">',""));
+    // Ensure the Telegram SDK is loaded in <head> before the auto-login promise executes.
+    if(!/<head[^>]*>[\\s\\S]*?telegram-web-app\\.js[\\s\\S]*?<\\/head>/i.test(page)){
+      const tgSdk='<script src="https://telegram.org/js/telegram-web-app.js"></script><script>try{const w=window.Telegram&&window.Telegram.WebApp;if(w){w.ready();w.expand();window.MPPSC_IQ_TELEGRAM=true;window.MPPSC_IQ_TG_USER=w.initDataUnsafe&&w.initDataUnsafe.user||null;}}catch(e){console.warn("Telegram WebApp init:",e)}</script>';
+      page=page.replace(/<head[^>]*>/i,m=>m+tgSdk);
+    }
     const tgAuth='<script>window.__MPPSC_TG_AUTH_PROMISE=(async()=>{const w=window.Telegram&&window.Telegram.WebApp;if(!w)return;if(!w.initData)throw new Error("Telegram Mini App initData नहीं मिला। Bot के MPPSC Quiz बटन से खोलें।");const me=await fetch("/api/me",{credentials:"same-origin",cache:"no-store"});if(me.ok)return;const r=await fetch("/api/auth/telegram",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",cache:"no-store",body:JSON.stringify({initData:w.initData})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"Telegram Mini App login failed");return d;})();</script>';
     if(!page.includes("__MPPSC_TG_AUTH_PROMISE"))page=page.replace(/<\/head>/i,tgAuth+"</head>");
 
