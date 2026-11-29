@@ -536,6 +536,8 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
   if(!q||opts.length!==4){activeCard=null;return;}
   let answer=opts.findIndex(o=>o.classList.contains('correct'));
   const originals=[q.innerHTML,...opts.map(o=>o.innerHTML),exp?.innerHTML||''];
+  /* Keep the currently correct answer selected by default; editing text alone must remain saveable. */
+  opts.forEach((o,i)=>{o.classList.remove('correct','wrong');o.removeAttribute('data-ri-original-correct');if(i===answer)o.setAttribute('data-ri-original-correct','true');});
   const makeEditable=el=>{
    el.contentEditable='true';el.setAttribute('data-ri-editable','1');
    el.setAttribute('role','textbox');el.setAttribute('aria-multiline','true');
@@ -552,7 +554,7 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
   if(exp)makeEditable(exp);
   const actions=card.querySelector('.revision-question-actions')||card;
   const bar=document.createElement('div');bar.className='ri-actions ri-edit-toolbar';
-  bar.innerHTML='<div class="ri-edit-heading">✎ प्रश्न संपादन</div><div class="ri-answer-picker"><span>सही उत्तर:</span>'+['A','B','C','D'].map((x,i)=>'<button type="button" data-ri-answer="'+i+'">'+x+'</button>').join('')+'</div><div class="ri-edit-buttons"><button type="button" class="ri-save" data-ri-save>✓ सेव करें</button><button type="button" class="ri-cancel" data-ri-cancel>रद्द करें</button></div><div class="ri-edit-hint" data-ri-message>प्रश्न/विकल्प पर टैप करके सीधे लिखें। सही उत्तर ऊपर चुनें।</div>';
+  bar.innerHTML='<div class="ri-edit-heading">✎ प्रश्न संपादन</div><div class="ri-answer-picker"><span>सही उत्तर:</span>'+['A','B','C','D'].map((x,i)=>'<button type="button" data-ri-answer="'+i+'">'+x+'</button>').join('')+'</div><div class="ri-edit-buttons"><button type="button" class="ri-save" data-ri-save>✓ सेव करें</button><button type="button" class="ri-cancel" data-ri-cancel>रद्द करें</button></div><div class="ri-edit-hint" data-ri-message>हरा/गोल्ड विकल्प मौजूदा सही उत्तर है। उत्तर बदलना जरूरी नहीं—केवल टेक्स्ट बदलकर भी सेव कर सकते हैं।</div>';
   actions.appendChild(bar);card.dataset.riEditing='1';card.classList.add('ri-card-editing');
   const answerButtons=[...bar.querySelectorAll('[data-ri-answer]')];
   const paintAnswer=()=>answerButtons.forEach((b,i)=>{b.classList.toggle('active',i===answer);b.setAttribute('aria-pressed',String(i===answer));});
@@ -1300,6 +1302,19 @@ body .bottom .score-chip{color:#fff!important;-webkit-text-fill-color:#fff!impor
 .ri-card-editing .option .ri-option-text{flex:1;min-width:0}
 .ri-card-editing .ri-edit-field:focus-visible{outline:0!important}
 .ri-card-editing{transition:box-shadow .2s ease,border-color .2s ease}
+</style>
+<style id="mppsc-edit-original-correct-indicator-v1">
+.ri-card-editing .option[data-ri-original-correct="true"]{
+ background:linear-gradient(135deg,rgba(28,132,91,.22),rgba(214,181,83,.18))!important;
+ border:1.5px solid #45b985!important;
+ box-shadow:inset 4px 0 0 #45b985,0 0 0 1px rgba(69,185,133,.12)!important;
+}
+.ri-card-editing .option[data-ri-original-correct="true"] .letter{color:#55d49a!important}
+.ri-card-editing .option[data-ri-original-correct="true"]::after{
+ content:"✓ सही उत्तर";margin-left:auto;align-self:center;flex-shrink:0;
+ color:#68d9a5;font-size:12px;font-weight:800;padding-left:8px;
+}
+@media(max-width:480px){.ri-card-editing .option[data-ri-original-correct="true"]::after{font-size:10px}}
 </style>
 </body>
 </html>
