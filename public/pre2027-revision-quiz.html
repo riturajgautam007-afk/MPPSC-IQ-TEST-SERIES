@@ -1029,6 +1029,9 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
 #revisionQuizRoot .explanation,
 #revisionQuizRoot .feedback,
 #revisionQuizRoot [class*="explanation-box"]{display:none!important}
+
+/* Render long question lists progressively to reduce off-screen paint/layout work */
+#questions>.card{content-visibility:auto;contain-intrinsic-size:auto 260px}
 </style>
 
 <script id="final-single-question-label-fix">
