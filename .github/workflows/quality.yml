@@ -1,0 +1,25 @@
+name: MPPSC IQ quality checks
+
+on:
+  push:
+    branches:
+      - main
+      - "fix/**"
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check server syntax
+        run: node --check src/server.js
+      - name: Check translation syntax
+        run: node --check src/translation.js
+      - name: Run application tests
+        run: npm test

@@ -6,7 +6,8 @@
     "start": "node src/server.js",
     "setup:telegram": "node scripts/setup-telegram.js",
     "backup:daily": "node scripts/daily-backup.js",
-    "backup:restore": "node scripts/restore.js"
+    "backup:restore": "node scripts/restore.js",
+    "test": "node --test"
   },
   "engines": {
     "node": ">=20"
@@ -20,6 +21,6 @@
     "jsonwebtoken": "^9.0.2",
     "multer": "^2.0.2",
     "pg": "^8.16.3",
-    "xlsx": "^0.18.5"
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   }
 }
