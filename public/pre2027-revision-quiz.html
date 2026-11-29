@@ -1144,5 +1144,32 @@ body .bottom .mixbar button{height:24px!important;min-height:24px!important;max-
  body .bottom .mixbar button{height:22px!important;min-height:22px!important;max-height:22px!important;font-size:7.5px!important;padding:2px!important}
 }
 </style>
-</body>
+
+<style id="mppsc-font-smooth-refresh-v1">
+/* Clean Hindi typography + lightweight mobile rendering */
+:root{font-synthesis:none;text-size-adjust:100%;-webkit-text-size-adjust:100%}
+html{scroll-behavior:smooth;scroll-padding-top:118px}
+body{font-family:system-ui,-apple-system,"Noto Sans Devanagari","Nirmala UI","Mangal",sans-serif!important;font-weight:400;letter-spacing:0!important;line-height:1.55!important;font-kerning:normal}
+.brand,.title,.qtext,.option,.letter,.meta,.bottom button,.langbar button{font-family:system-ui,-apple-system,"Noto Sans Devanagari","Nirmala UI","Mangal",sans-serif!important}
+.brand{font-weight:850!important;letter-spacing:.35px!important}
+.title{font-weight:750!important;letter-spacing:.15px!important}
+.qtext{font-size:clamp(16px,1.9vw,19px)!important;font-weight:650!important;line-height:1.62!important;letter-spacing:0!important;color:#172943!important;text-wrap:pretty}
+.option{font-size:clamp(14px,1.65vw,16px)!important;font-weight:450!important;line-height:1.58!important;letter-spacing:0!important;padding:9px 11px!important}
+.letter{font-weight:750!important}
+.meta{font-weight:600!important;letter-spacing:.05px}
+.card{box-shadow:0 2px 8px rgba(16,38,66,.045)!important}
+.option,.bottom button,.langbar button,.unitbar button{transition:background-color .12s ease,border-color .12s ease,transform .12s ease!important}
+.option:active,.bottom button:active,.unitbar button:active{transform:scale(.99)!important}
+.progress-fill{transition:width .16s linear!important}
+.topsticky{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.bottom{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+@media(max-width:600px){
+ html{scroll-padding-top:108px}
+ body{font-size:15px!important;line-height:1.58!important}
+ .qtext{font-size:15.5px!important;line-height:1.62!important;font-weight:650!important}
+ .option{font-size:14.5px!important;line-height:1.58!important;padding:9px 10px!important}
+ .card{box-shadow:0 1px 5px rgba(16,38,66,.04)!important}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+</style></body>
 </html>
