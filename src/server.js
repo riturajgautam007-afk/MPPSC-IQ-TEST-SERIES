@@ -289,6 +289,7 @@ app.get("/",(q,s,n)=>{
     const boot='<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));}</script>';
     let page=html;
     if(!/rel=["']manifest["']/.test(page)) page=page.replace(/<head[^>]*>/i,m=>m+head);
+    else if(!page.includes("telegram-web-app.js")) page=page.replace(/<head[^>]*>/i,m=>m+head.replace('<link rel="manifest" href="/manifest.webmanifest">',""));
     if(!page.includes('navigator.serviceWorker.register("/sw.js")')) page=page.replace(/<\/body>/i,boot+"</body>");
     const loginGate=`<style id="studentLoginGateStyle">
 body:not(.iq-authenticated)>:not(#studentLoginGate):not(#adminInsideApp){visibility:hidden!important}
