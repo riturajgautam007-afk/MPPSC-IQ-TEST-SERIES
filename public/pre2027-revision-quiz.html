@@ -1397,5 +1397,51 @@ input,textarea,button,select,[contenteditable="true"]{
  .topsticky>.unitbar>button{padding-left:1px!important;padding-right:1px!important}
 }
 </style>
+<script id="mppsc-persisted-question-edits-v1">
+(function(){
+ const API='https://mppsc-iq-telegram-platform-mdri.onrender.com/api';
+ let cached=null,loading=null;
+ async function readEdits(force){
+  if(cached&&!force)return cached;
+  if(loading)return loading;
+  loading=fetch(API+'/question-bank-overrides',{method:'GET',credentials:'include',cache:'no-store'})
+   .then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||('Saved edits load failed: '+r.status));cached=d;return d;})
+   .finally(()=>{loading=null;});
+  return loading;
+ }
+ function applyCurrent(d){
+  if(!d||!window.DATA||!Number(window.activeUnit))return;
+  const unit=String(window.activeUnit),rows=window.DATA;
+  rows.forEach((q,i)=>{
+   const edit=d.edits&&d.edits[unit+':'+i];
+   if(!edit||edit.__deleted)return;
+   if(edit.q)q.q=edit.q;
+   if(edit.en)q.en=edit.en;
+   if(Array.isArray(edit.options)&&edit.options.length===4)q.options=edit.options.slice();
+   if(Array.isArray(edit.options_en)&&edit.options_en.length===4)q.options_en=edit.options_en.slice();
+   if(Number.isInteger(Number(edit.answer)))q.answer=Number(edit.answer);
+   if(edit.explanation!==undefined)q.explanation=edit.explanation;
+   if(edit.explanation_en!==undefined)q.explanation_en=edit.explanation_en;
+  });
+ }
+ async function refreshCurrent(force){
+  try{const d=await readEdits(!!force);applyCurrent(d);if(typeof window.render==='function')window.render();}
+  catch(e){console.warn('MPPSC IQ: saved question edits could not be loaded',e);}
+ }
+ const original=window.setUnit;
+ if(typeof original==='function'){
+  window.setUnit=async function(n){
+   const result=await original.apply(this,arguments);
+   try{const d=await readEdits(false);if(Number(window.activeUnit)===Number(n)){applyCurrent(d);if(typeof window.render==='function')window.render();}}
+   catch(e){console.warn('MPPSC IQ: saved question edits could not be applied',e);}
+   return result;
+  };
+ }
+ window.addEventListener('mppsc-question-bank-updated',()=>{cached=null;refreshCurrent(true);});
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>refreshCurrent(false),{once:true});
+ else refreshCurrent(false);
+})();
+</script>
+
 </body>
 </html>
