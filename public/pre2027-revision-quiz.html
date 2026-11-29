@@ -540,6 +540,7 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
    el.contentEditable='true';el.setAttribute('data-ri-editable','1');
    el.setAttribute('role','textbox');el.setAttribute('aria-multiline','true');
    el.spellcheck=true;el.classList.add('ri-edit-field');
+   ['click','keydown','keyup'].forEach(type=>el.addEventListener(type,e=>e.stopPropagation()));
   };
   makeEditable(q);
   const spans=opts.map(o=>{
@@ -1261,6 +1262,44 @@ body .bottom .score-chip{color:#fff!important;-webkit-text-fill-color:#fff!impor
 .ri-edit-hint{font-size:11px;color:#f2d991;line-height:1.45}
 .ri-edit-hint.error{color:#ffaaa5}
 @media(max-width:480px){.ri-edit-toolbar{padding:10px!important;gap:8px}.ri-answer-picker button,.ri-edit-buttons button{min-height:40px;padding:9px 14px;font-size:13px}.ri-edit-field{padding:7px 8px}}
+</style>
+<style id="mppsc-smooth-caret-only-edit-v3">
+/* Quiet editing state: keep answer colors neutral until save/cancel */
+.ri-card-editing .option.correct,
+.ri-card-editing .option.wrong,
+.ri-card-editing .option:focus,
+.ri-card-editing .option:active{
+ background:inherit!important;
+ border-color:inherit!important;
+ color:inherit!important;
+ box-shadow:none!important;
+}
+.ri-card-editing .option{cursor:text!important;transition:none!important}
+.ri-card-editing .option .letter{color:#d9b85e!important}
+.ri-card-editing .ri-edit-field,
+.ri-card-editing .ri-edit-field:focus{
+ display:inline;
+ min-height:0;
+ border:0!important;
+ border-radius:0!important;
+ padding:0!important;
+ margin:0!important;
+ outline:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+ color:inherit!important;
+ caret-color:#e8c45f!important;
+ cursor:text!important;
+ white-space:pre-wrap;
+ -webkit-user-modify:read-write-plaintext-only;
+}
+.ri-card-editing .qtext.ri-edit-field,
+.ri-card-editing .explanation-box.ri-edit-field{
+ display:block;
+}
+.ri-card-editing .option .ri-option-text{flex:1;min-width:0}
+.ri-card-editing .ri-edit-field:focus-visible{outline:0!important}
+.ri-card-editing{transition:box-shadow .2s ease,border-color .2s ease}
 </style>
 </body>
 </html>
