@@ -580,7 +580,7 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
   card.appendChild(box);
  }
  document.addEventListener('click',e=>{
-  const root=e.target.closest('#revisionQuizRoot');if(!root)return;
+  /* Handle revision edit/delete actions even when the quiz root wrapper is absent */
   const action=e.target.closest('.revision-q-action');
   if(action){
    const label=(action.innerText||action.textContent||'').trim();
