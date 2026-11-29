@@ -291,7 +291,10 @@ app.get("/",(q,s,n)=>{
     if(!/rel=["']manifest["']/.test(page)) page=page.replace(/<head[^>]*>/i,m=>m+head);
     else if(!page.includes("telegram-web-app.js")) page=page.replace(/<head[^>]*>/i,m=>m+head.replace('<link rel="manifest" href="/manifest.webmanifest">',""));
     // Ensure the Telegram SDK is loaded in <head> before the auto-login promise executes.
-    if(!/<head[^>]*>[\\s\\S]*?telegram-web-app\\.js[\\s\\S]*?<\\/head>/i.test(page)){
+    const headStart=page.toLowerCase().indexOf("<head");
+    const headEnd=page.toLowerCase().indexOf("</head>",headStart);
+    const headMarkup=headStart>=0&&headEnd>headStart?page.slice(headStart,headEnd):"";
+    if(!headMarkup.includes("telegram-web-app.js")){
       const tgSdk='<script src="https://telegram.org/js/telegram-web-app.js"></script><script>try{const w=window.Telegram&&window.Telegram.WebApp;if(w){w.ready();w.expand();window.MPPSC_IQ_TELEGRAM=true;window.MPPSC_IQ_TG_USER=w.initDataUnsafe&&w.initDataUnsafe.user||null;}}catch(e){console.warn("Telegram WebApp init:",e)}</script>';
       page=page.replace(/<head[^>]*>/i,m=>m+tgSdk);
     }
