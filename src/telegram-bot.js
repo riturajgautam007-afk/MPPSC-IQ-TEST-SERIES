@@ -47,7 +47,7 @@ async function handleUpdate(update,db){
  if(!chatId)return;
  if(chat.type==="private"){
   if(command==="help")return telegram("sendMessage",{chat_id:chatId,text:"MPPSC IQ सहायता\n/start — MPPSC IQ App खोलें"});
-  const url=String(process.env.APP_BASE_URL||process.env.RENDER_EXTERNAL_URL||"https://mppsc-iq-telegram-platform-mdri.onrender.com").replace(/\/$/,"")+"/app";
+  const url=String(process.env.APP_BASE_URL||process.env.RENDER_EXTERNAL_URL||"https://mppsc-iq-telegram-platform-mdri.onrender.com").replace(/\/$/,"")+"/?view=quiz";
   return telegram("sendMessage",{chat_id:chatId,text:"MPPSC IQ खोलने के लिए नीचे बटन दबाएँ।",reply_markup:{inline_keyboard:[[{text:"📚 MPPSC IQ खोलें",web_app:{url}}]]}});
  }
  if(chat.type!=="group"&&chat.type!=="supergroup")return;
@@ -71,8 +71,10 @@ function registerTelegramBot(app,db){
   if(!process.env.TELEGRAM_BOT_TOKEN)return;
   try{
    const result=await telegram("setWebhook",{url:(String(process.env.APP_BASE_URL||process.env.RENDER_EXTERNAL_URL||"https://mppsc-iq-telegram-platform-mdri.onrender.com").replace(/\/$/,""))+"/telegram/webhook",secret_token:webhookSecret(),allowed_updates:["message"],drop_pending_updates:false});
-   await telegram("setMyCommands",{commands:[{command:"start",description:"ग्रुप में Revision निर्देश पिन करें"},{command:"revision",description:"50 या 100 Telegram Quiz Polls शुरू करें"},{command:"help",description:"Revision Quiz सहायता"}]});
-   console.log("Telegram webhook configured:",result);
+   await telegram("setMyCommands",{commands:[{command:"start",description:"MPPSC IQ Mini App और Revision खोलें"},{command:"revision",description:"50 या 100 Telegram Quiz Polls शुरू करें"},{command:"help",description:"Revision Quiz सहायता"}]});
+   const appUrl=String(process.env.APP_BASE_URL||process.env.RENDER_EXTERNAL_URL||"https://mppsc-iq-telegram-platform-mdri.onrender.com").replace(/\/$/,"")+"/?view=quiz";
+   await telegram("setChatMenuButton",{menu_button:{type:"web_app",text:"MPPSC Quiz",web_app:{url:appUrl}}});
+   console.log("Telegram webhook and Mini App menu configured:",result);
   }catch(e){console.error("Telegram webhook setup failed:",e.message);}
  }
  return {configure};
