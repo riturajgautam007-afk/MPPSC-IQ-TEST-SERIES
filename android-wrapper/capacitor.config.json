@@ -1,0 +1,17 @@
+{
+  "appId": "com.mppsc.iq",
+  "appName": "MPPSC IQ",
+  "webDir": "www",
+  "server": {
+    "url": "https://mppsc-iq-telegram-platform-mdri.onrender.com",
+    "cleartext": false,
+    "allowNavigation": [
+      "mppsc-iq-telegram-platform-mdri.onrender.com",
+      "t.me",
+      "telegram.org"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
