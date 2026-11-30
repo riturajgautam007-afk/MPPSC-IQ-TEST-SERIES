@@ -5,34 +5,43 @@ on:
   push:
     branches: [main]
     paths:
-      - 'android/**'
+      - 'android-wrapper/**'
       - '.github/workflows/android-apk.yml'
 
 permissions:
   contents: read
 
 jobs:
-  build:
+  build-apk:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
+          java-version: '21'
+      - name: Install Capacitor
+        working-directory: android-wrapper
+        run: npm install
+      - name: Generate Android project
+        working-directory: android-wrapper
+        run: npx cap add android
+      - name: Sync app configuration
+        working-directory: android-wrapper
+        run: npx cap sync android
       - name: Build debug APK
-        working-directory: android
-        run: gradle --no-daemon assembleDebug
+        working-directory: android-wrapper/android
+        run: chmod +x gradlew && ./gradlew assembleDebug
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: MPPSC-IQ-Android-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: android-wrapper/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
