@@ -5,7 +5,7 @@ const membership=require("./membership");
 const {createQuestionBankRecovery}=require("./question-bank-recovery");
 const {registerTelegramBot}=require("./telegram-bot");
 const {translateQuestion}=require("./translation");
-async function translateMany(items){const out=new Array(items.length);let cursor=0;async function worker(){while(cursor<items.length){const i=cursor++;out[i]=await translateQuestion({question:items[i].question_hi||items[i].q,options:items[i].options,explanation:items[i].explanation||""});}}await Promise.all(Array.from({length:Math.min(4,items.length)},worker));return out;}
+async function translateMany(items){const out=new Array(items.length);for(let i=0;i<items.length;i++){out[i]=await translateQuestion({question:items[i].question_hi||items[i].q,options:items[i].options,explanation:items[i].explanation||""});}return out;}
 const app=express(),port=process.env.PORT||3000,secret=process.env.JWT_SECRET;
 function isTelegramAdmin(id){const ids=(process.env.ADMIN_TELEGRAM_IDS||process.env.ADMIN_TELEGRAM_ID||"").split(",").map(x=>x.trim()).filter(Boolean);return ids.includes(String(id));}
 let dbReady=false,dbLastError="Database connection is not ready";

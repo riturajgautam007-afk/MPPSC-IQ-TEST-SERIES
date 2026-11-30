@@ -37,7 +37,7 @@ async function translateSegment(text,source,target){
   if(current&&new TextEncoder().encode(next).length>430){chunks.push(current);current=word;}else current=next;
  }
  if(current)chunks.push(current);
- const translated=await mapLimit(chunks,2,chunk=>translateOneChunk(chunk,source,target));
+ const translated=await mapLimit(chunks,1,chunk=>translateOneChunk(chunk,source,target));
  return translated.join(" ");
 }
 async function translateQuestion(input){
@@ -45,7 +45,7 @@ async function translateQuestion(input){
  const direction=input.direction==="en-hi"?["en","hi"]:["hi","en"];
  if(!payload.question||payload.options.length!==4||payload.options.some(v=>!v))return null;
  try{
-  const fields=await mapLimit([payload.question,...payload.options,payload.explanation],3,value=>translateSegment(value,...direction));
+  const fields=await mapLimit([payload.question,...payload.options,payload.explanation],1,value=>translateSegment(value,...direction));
   if(fields.length!==6||fields.slice(0,5).some(value=>!value.trim()))return null;
   return {question:fields[0].trim(),options:fields.slice(1,5).map(value=>value.trim()),explanation:fields[5].trim()};
  }catch(error){console.warn("Quiz translation failed:",error.message);return null;}
