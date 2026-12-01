@@ -631,13 +631,8 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
    const del=/deleteRevisionQuestion\s*\(/.test(raw)||/डिलीट|हटाएँ|Delete/i.test(label);
    if(edit||del){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();if(edit)startEdit(action);else startDelete(action);return;}
   }
-  const target=e.target.closest('.qtext,.option,.feedback,.explanation-box');
-  if(!target)return;
-  const card=target.closest('.card');if(!card||card.dataset.riEditing==='1')return;
-  const editBtn=card.querySelector('.revision-q-action[onclick*="editRevisionQuestion"]');
-  if(!editBtn)return;
-  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-  startEdit(card);
+  /* Editing is intentionally available only through the explicit Edit button.
+     Clicking the question, an option, feedback, or explanation must never enter edit mode. */
  },true);
 })();
 </script>
