@@ -1,6 +1,6 @@
 {
-  "appId": "com.mppsc.iq",
-  "appName": "MPPSC IQ",
+  "appId": "com.mppsc.iq.newapp",
+  "appName": "MPPSC IQ New",
   "webDir": "www",
   "server": {
     "url": "https://mppsc-iq-telegram-platform-mdri.onrender.com",
