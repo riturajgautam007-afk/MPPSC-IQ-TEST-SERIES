@@ -477,22 +477,35 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
 </style>
 <style id="revision-question-actions-style">.revision-question-actions{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}.revision-q-action{border:1px solid #c5a24d;border-radius:9px;padding:8px 11px;background:#17395e;color:#fff0c3;font-size:12px;font-weight:700;cursor:pointer;min-height:36px}.revision-q-action.saved{background:#1d6848;border-color:#58bd8d;color:#fff}body.dark .revision-q-action{background:#17395e;color:#fff0c3}body.dark .revision-q-action.saved{background:#1d6848}@media(max-width:480px){.revision-question-actions{gap:6px}.revision-q-action{flex:1 1 auto;font-size:11px;padding:8px 7px}}</style>
 <style id="unitbar-header-alignment-fix">
-/* Align the complete unit-button grid with the gold identity header box */
-.topsticky .unitbar{
-  width:min(100%,1166px)!important;
-  max-width:1166px!important;
+/* Match every navigation row to the header's inner horizontal edges */
+.topsticky > .unitbar,
+.topsticky > .langbar,
+.topsticky > #stickyMeta{
+  width:calc(100% - 28px)!important;
+  max-width:none!important;
   margin-left:auto!important;
   margin-right:auto!important;
   padding-left:0!important;
   padding-right:0!important;
   box-sizing:border-box!important;
 }
+.topsticky > .unitbar{
+  display:grid!important;
+  grid-template-columns:repeat(6,minmax(0,1fr))!important;
+}
+.topsticky > .langbar{
+  display:flex!important;
+  align-items:stretch!important;
+}
+.topsticky > #stickyMeta{
+  padding-top:6px!important;
+  padding-bottom:6px!important;
+}
 @media(max-width:600px){
-  .topsticky .unitbar{
+  .topsticky > .unitbar,
+  .topsticky > .langbar,
+  .topsticky > #stickyMeta{
     width:calc(100% - 16px)!important;
-    max-width:1166px!important;
-    padding-left:0!important;
-    padding-right:0!important;
   }
 }
 </style>
