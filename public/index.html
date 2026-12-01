@@ -1247,6 +1247,15 @@ const putAutoQuizText=(card,question,options,prefix)=>{
  const nextQuestion=(prefix||'')+question;if(d.q.textContent!==nextQuestion)d.q.textContent=nextQuestion;
  d.opts.forEach((o,i)=>{const letter=o.querySelector('.letter'),label=letter?(letter.textContent||'').trim():'';const next=(label?' ':'')+options[i];const current=[...o.childNodes].filter(n=>n!==letter).map(n=>n.textContent).join('');if(current!==next){o.replaceChildren();if(letter)o.appendChild(letter);o.appendChild(document.createTextNode(next));}});
 };
+// Native Google ML Kit bridge: Hindi <-> English, available only in the Android app.
+const getOfflineTranslator=()=>window.Capacitor?.Plugins?.OfflineTranslator||(window.MPPSCIQNative?{translate:()=>true}:null);
+window.MPPSCIQOfflineTranslate=async(text,source,target)=>{
+ const plugin=getOfflineTranslator();
+ if(!plugin||typeof plugin.translate!=='function')throw new Error('ऑफलाइन अनुवाद Android ऐप के अपडेट के बाद उपलब्ध होगा।');
+ const result=await plugin.translate({text:String(text||''),source,target});
+ if(!result||typeof result.translatedText!=='string')throw new Error('अनुवाद का परिणाम नहीं मिला।');
+ return result.translatedText;
+};
 const translateCurrentQuizPage=async target=>{
  if(autoQuizBusy){autoQuizPending=true;return;}autoQuizBusy=true;
  try{
@@ -1264,8 +1273,23 @@ const translateCurrentQuizPage=async target=>{
    while(cursor<jobs.length){
     const job=jobs[cursor++],card=job.card;
     try{
-     const response=await fetch('/api/quiz/translate',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:card.dataset.autoQuizHi,options:job.options,from:'hi',to:'en'})});
-     const result=await response.json();if(!response.ok||!result.ok||!result.question||!Array.isArray(result.options)||result.options.length!==4)throw new Error(result.error||'Translation unavailable');
+     let result=null;
+     // Prefer on-device ML Kit in the installed Android app. The first use downloads
+     // the language model; later translations work without internet.
+     const nativePlugin=getOfflineTranslator();
+     if(nativePlugin&&typeof nativePlugin.translate==='function'){
+      try{
+       const translated=await Promise.all([card.dataset.autoQuizHi,...job.options].map(text=>window.MPPSCIQOfflineTranslate(text,'hi','en')));
+       result={question:translated[0],options:translated.slice(1)};
+      }catch(nativeError){console.warn('Offline ML Kit unavailable; trying online translation:',nativeError.message);}
+     }
+     // Browser/desktop fallback and recovery if the model has not downloaded yet.
+     if(!result){
+      const response=await fetch('/api/quiz/translate',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:card.dataset.autoQuizHi,options:job.options,from:'hi',to:'en'})});
+      const online=await response.json();if(!response.ok||!online.ok||!online.question||!Array.isArray(online.options)||online.options.length!==4)throw new Error(online.error||'Translation unavailable');
+      result=online;
+     }
+     if(!result.question||!Array.isArray(result.options)||result.options.length!==4)throw new Error('Translation unavailable');
      card.dataset.autoQuizEn=result.question;card.dataset.autoQuizEnOptions=JSON.stringify(result.options);
      // Do not wait for the other cards: replace this card as soon as its translation is ready.
      if(autoQuizLanguage==='en')putAutoQuizText(card,result.question,result.options,card.dataset.autoQuizHiPrefix||'');
