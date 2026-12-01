@@ -12,7 +12,7 @@ import android.widget.ProgressBar;
 import android.widget.FrameLayout;
 import android.graphics.Color;
 
-import com.google.mlkit.nl.translate.DownloadConditions;
+import com.google.mlkit.common.model.DownloadConditions;
 import com.google.mlkit.nl.translate.Translator;
 import com.google.mlkit.nl.translate.TranslatorOptions;
 import com.google.mlkit.nl.translate.Translation;
