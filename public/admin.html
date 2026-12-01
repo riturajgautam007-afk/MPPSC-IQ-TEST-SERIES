@@ -306,7 +306,7 @@ function renderManagedQuestions(){
   const editing=Number(editingQuestionId)===Number(q.id);
   const letters=["A","B","C","D"];
   if(!editing){
-   return '<div class="listitem" style="display:block;padding:14px 0"><b>'+(i+1)+'. '+esc(q.question_hi)+'</b><small>'+q.options.map((v,j)=>'('+letters[j]+') '+esc(v)).join(' · ')+'</small><div class="row" style="margin-top:9px"><button class="btn soft" onclick="editQuestion('+Number(q.id)+')">✏️ Edit & Save</button><button class="btn danger" onclick="deleteQuestion('+Number(q.id)+')">हटाएँ</button></div></div>';
+   return '<div class="listitem" style="display:block;padding:14px 0"><b>'+(i+1)+'. '+esc(q.question_hi)+'</b><small onclick="event.stopPropagation();return false" onpointerdown="event.stopPropagation()" onmousedown="event.stopPropagation()" ontouchstart="event.stopPropagation()">'+q.options.map((v,j)=>'('+letters[j]+') '+esc(v)).join(' · ')+'</small><div class="row" style="margin-top:9px"><button class="btn soft" onclick="editQuestion('+Number(q.id)+')">✏️ Edit & Save</button><button class="btn danger" onclick="deleteQuestion('+Number(q.id)+')">हटाएँ</button></div></div>';
   }
   return '<div class="card" style="border:2px solid #e6b95f;margin:12px 0;background:#fffdf8">'+
    '<div style="font-weight:800;color:#936500;margin-bottom:10px">प्रश्न '+(i+1)+' · संपादन मोड</div>'+
