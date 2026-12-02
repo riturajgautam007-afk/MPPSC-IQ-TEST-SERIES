@@ -486,6 +486,12 @@ function mountNativeRevisionQuiz(){
     <button type="button" id="nativeQuizBack" class="native-quiz-back" hidden>← यूनिट</button>
     <button type="button" id="hiBtn" class="active" onclick="setLang('hi')">हिंदी</button>
     <button type="button" id="enBtn" onclick="setLang('en')">English</button>
+    <button type="button" class="qa-prev" onclick="changePage(-1)">← पिछला</button>
+    <button type="button" class="qa-next" onclick="changePage(1)">अगला →</button>
+    <button type="button" class="qa-wrong" onclick="showWrong()">गलत</button>
+    <button type="button" class="qa-refresh" onclick="refreshAll()" aria-label="Refresh">↻</button>
+    <button type="button" class="qa-shuffle" onclick="shuffleCurrentUnit()">⇄ Shuffle</button>
+    <button type="button" class="qa-mix" onclick="mixAllUnits()">⇄ मिक्स</button>
    </div>
    <div class="meta" id="stickyMeta"><span id="pageInfo">यूनिट चुनें</span><span id="score">Attempted: 0 · Correct: 0</span></div>
    <main class="wrap"><div class="progress-track"><div id="progressFill" class="progress-fill"></div></div><div id="reviewNote" class="review-note"></div><div id="questions"><div class="native-quiz-placeholder"><b>अपनी यूनिट चुनें</b><small>अभ्यास शुरू करने के लिए ऊपर से यूनिट चुनें</small></div></div></main>
@@ -495,32 +501,34 @@ function mountNativeRevisionQuiz(){
   const analysisObserver=new MutationObserver(updateAnalysisToolbar);
   const questionArea=root.querySelector('#questions');if(questionArea)analysisObserver.observe(questionArea,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
   updateAnalysisToolbar();
-  // Apply the 3x3 control layout directly so inherited quiz styles cannot override it.
+  // Keep the full 3x3 quiz toolbar visible only while a unit quiz is active.
   const controls=root.querySelector('#nativeQuizLanguage');
   if(controls){
     const set=(el,k,v)=>el.style.setProperty(k,v,'important');
-    set(controls,'display','flex');set(controls,'align-items','center');set(controls,'justify-content','flex-end');
-    set(controls,'gap','8px');set(controls,'width','100%');set(controls,'box-sizing','border-box');
+    set(controls,'display','grid');set(controls,'grid-template-columns','repeat(3,minmax(0,1fr))');
+    set(controls,'grid-template-rows','repeat(3,42px)');set(controls,'grid-auto-flow','row');
+    set(controls,'align-items','stretch');set(controls,'justify-content','stretch');
+    set(controls,'gap','7px');set(controls,'width','100%');set(controls,'box-sizing','border-box');
+    set(controls,'padding','9px');set(controls,'border-radius','16px');
     const buttons=Array.from(controls.children);
-    const syncLanguageButtons=()=>{
+    const syncQuizToolbar=()=>{
       const quizActive=!root.querySelector('#nativeQuizBack')?.hidden;
-      buttons.forEach((b)=>{
-        const visible=b.id==='hiBtn'||b.id==='enBtn'?quizActive:!b.hidden;
-        set(b,'display',visible?'flex':'none');
+      buttons.forEach((b,i)=>{
+        set(b,'display',quizActive&&!b.hidden?'flex':'none');
+        set(b,'grid-column',String((i%3)+1));set(b,'grid-row',String(Math.floor(i/3)+1));
       });
     };
     buttons.forEach((b)=>{
       set(b,'align-items','center');set(b,'justify-content','center');
-      set(b,'width','auto');set(b,'min-width','0');set(b,'height','42px');set(b,'min-height','42px');
-      set(b,'max-height','42px');set(b,'margin','0');set(b,'padding','6px 18px');set(b,'box-sizing','border-box');
-      set(b,'border-radius','10px');set(b,'font-size','clamp(12px,3vw,15px)');set(b,'color','#fff');
-      set(b,'flex','0 1 30%');
-      if(b.id==='nativeQuizBack'){set(b,'background','#204c70');set(b,'color','#ffe08a');set(b,'margin-right','auto')}
+      set(b,'width','100%');set(b,'min-width','0');set(b,'height','42px');set(b,'min-height','42px');
+      set(b,'max-height','42px');set(b,'margin','0');set(b,'padding','5px 4px');set(b,'box-sizing','border-box');
+      set(b,'border-radius','10px');set(b,'font-size','clamp(11px,2.8vw,14px)');set(b,'color','#fff');
+      if(b.id==='nativeQuizBack'){set(b,'background','#204c70');set(b,'color','#ffe08a')}
     });
-    syncLanguageButtons();
-    const languageVisibilityObserver=new MutationObserver(syncLanguageButtons);
+    syncQuizToolbar();
+    const toolbarVisibilityObserver=new MutationObserver(syncQuizToolbar);
     const backToUnitsButton=root.querySelector('#nativeQuizBack');
-    if(backToUnitsButton)languageVisibilityObserver.observe(backToUnitsButton,{attributes:true,attributeFilter:['hidden']});
+    if(backToUnitsButton)toolbarVisibilityObserver.observe(backToUnitsButton,{attributes:true,attributeFilter:['hidden']});
   }
   const st=document.createElement('style');st.textContent=`
   #revisionQuizRoot.mppsc-native-quiz{width:100%;margin:0;padding:0;background:transparent;color:var(--ink);font-family:inherit;box-sizing:border-box}#revisionQuizRoot *{box-sizing:border-box}
