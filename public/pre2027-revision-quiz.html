@@ -1410,6 +1410,7 @@ input,textarea,button,select,[contenteditable="true"]{
   const unit=String(activeUnit),rows=DATA;
   rows.forEach((q,i)=>{
    const edit=d.edits&&d.edits[unit+':'+i];
+   q.__deleted=!!(edit&&edit.__deleted);
    if(!edit||edit.__deleted)return;
    if(edit.q)q.q=edit.q;
    if(edit.en)q.en=edit.en;
