@@ -21,11 +21,13 @@ import com.google.mlkit.nl.translate.TranslatorOptions;
 import com.google.mlkit.nl.translate.Translation;
 
 import org.json.JSONObject;
+import java.util.HashMap;
+import java.util.Map;
 
 public class MainActivity extends Activity {
     private WebView webView;
     private ProgressBar progress;
-    private Translator activeTranslator;
+    private final Map<String, Translator> translators = new HashMap<>();
 
     private final class NativeTranslatorBridge {
         @JavascriptInterface
@@ -37,16 +39,20 @@ public class MainActivity extends Activity {
                 return;
             }
             runOnUiThread(() -> {
-                if (activeTranslator != null) activeTranslator.close();
-                TranslatorOptions options = new TranslatorOptions.Builder()
-                    .setSourceLanguage(from.equals("hi") ? com.google.mlkit.nl.translate.TranslateLanguage.HINDI : com.google.mlkit.nl.translate.TranslateLanguage.ENGLISH)
-                    .setTargetLanguage(to.equals("hi") ? com.google.mlkit.nl.translate.TranslateLanguage.HINDI : com.google.mlkit.nl.translate.TranslateLanguage.ENGLISH)
-                    .build();
-                activeTranslator = Translation.getClient(options);
-                Translator translator = activeTranslator;
+                String key = from + "_" + to;
+                Translator translator = translators.get(key);
+                if (translator == null) {
+                    TranslatorOptions options = new TranslatorOptions.Builder()
+                        .setSourceLanguage(from.equals("hi") ? com.google.mlkit.nl.translate.TranslateLanguage.HINDI : com.google.mlkit.nl.translate.TranslateLanguage.ENGLISH)
+                        .setTargetLanguage(to.equals("hi") ? com.google.mlkit.nl.translate.TranslateLanguage.HINDI : com.google.mlkit.nl.translate.TranslateLanguage.ENGLISH)
+                        .build();
+                    translator = Translation.getClient(options);
+                    translators.put(key, translator);
+                }
+                final Translator selectedTranslator = translator;
                 DownloadConditions conditions = new DownloadConditions.Builder().build();
-                translator.downloadModelIfNeeded(conditions)
-                    .addOnSuccessListener(unused -> translator.translate(text)
+                selectedTranslator.downloadModelIfNeeded(conditions)
+                    .addOnSuccessListener(unused -> selectedTranslator.translate(text)
                         .addOnSuccessListener(result -> sendResult(callbackId, true, result))
                         .addOnFailureListener(error -> sendResult(callbackId, false, error.getLocalizedMessage())))
                     .addOnFailureListener(error -> sendResult(callbackId, false, "भाषा मॉडल डाउनलोड नहीं हुआ: " + error.getLocalizedMessage()));
@@ -157,7 +163,8 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
-        if (activeTranslator != null) { activeTranslator.close(); activeTranslator = null; }
+        for (Translator translator : translators.values()) translator.close();
+        translators.clear();
         if (webView != null) { webView.removeJavascriptInterface("MPPSCIQNative"); webView.destroy(); webView = null; }
         super.onDestroy();
     }
