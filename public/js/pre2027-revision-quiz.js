@@ -114,8 +114,8 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function setLang(l){lang=l;document.getElementById('hiBtn').classList.toggle('active',l==='hi');document.getElementById('enBtn').classList.toggle('active',l==='en');render()}
 function choose(i,k){if(answers[i]!==undefined||reviewMode)return;currentIndex=i;answers[i]=k;recordPerformance(DATA[i],i,k);scheduleRevisionProgressSync();render();clearTimeout(autoTimer);autoTimer=setTimeout(()=>{const pageEnd=unitWrongMode?DATA.length:Math.min(Math.floor(i/PER)*PER+PER,DATA.length);if(i+1<pageEnd){currentIndex=i+1;render();scheduleRevisionProgressSync();const next=document.getElementById('qcard-'+currentIndex);if(next)next.scrollIntoView({behavior:'smooth',block:'start'});}},750)}
 window.choose=choose;
-// Reliable delegated option taps for Android WebView and dynamically rendered questions.
-if(!window.__mppscOptionTapBound){window.__mppscOptionTapBound=true;document.addEventListener('click',function(event){const button=event.target&&event.target.closest?event.target.closest('button.option[data-quiz-index][data-option-index]'):null;if(!button||button.disabled)return;event.preventDefault();const qi=Number(button.getAttribute('data-quiz-index')),oi=Number(button.getAttribute('data-option-index'));if(Number.isInteger(qi)&&Number.isInteger(oi)&&oi>=0&&oi<4)choose(qi,oi);},true);}
+// Root-scoped delegated taps: works in the native portal and Android WebView.
+if(!window.__mppscOptionTapBound){window.__mppscOptionTapBound=true;const quizRoot=document.body;const activateQuizOption=function(event){const target=event.target,button=target&&target.closest?target.closest('button.option[data-quiz-index][data-option-index]'):null;if(!button||!quizRoot.contains(button)||button.disabled)return;event.preventDefault();const qi=Number(button.getAttribute('data-quiz-index')),oi=Number(button.getAttribute('data-option-index'));if(Number.isInteger(qi)&&Number.isInteger(oi)&&oi>=0&&oi<4)choose(qi,oi);};quizRoot.addEventListener('pointerup',activateQuizOption,true);quizRoot.addEventListener('click',activateQuizOption,true);}
 
 function matchTable(q, questionIndex){
  const special={
