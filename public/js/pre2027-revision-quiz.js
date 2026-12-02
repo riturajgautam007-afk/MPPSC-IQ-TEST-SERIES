@@ -95,7 +95,8 @@ async function translateVisiblePage(){
      if(!translated&&typeof window.MPPSCIQOfflineTranslate==='function'){
       const translateOffline=(value)=>window.MPPSCIQOfflineTranslate(String(value||''),'hi','en');
       const question=await translateOffline(q.q||'');
-      const options=await Promise.all(rawOptions.map(translateOffline));
+      const options=[];
+      for(const option of rawOptions)options.push(await translateOffline(option));
       const explanation=q.explanation?await translateOffline(q.explanation):'';
       if(question&&options.length===4&&options.every(Boolean))translated={q:question,options,explanation};
      }
