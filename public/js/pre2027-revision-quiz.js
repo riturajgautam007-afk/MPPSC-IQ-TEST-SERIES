@@ -34,6 +34,13 @@ function loadQuestionBankAdditions(){
    else{Object.assign(base[index],item);base[index].__deleted=false;}
   }
   questionBankAdditionsLoaded=true;
+  // The first screen is rendered before the asynchronous override fetch finishes.
+  // Rebuild the active unit from the now-merged bank so edits/deletions are visible
+  // immediately on first load (especially the default Unit 2 screen).
+  if(!isMixedMode&&Number(activeUnit)>=1&&Number(activeUnit)<=10){
+   DATA=(UNIT_DATA_MAP[activeUnit]||[]).map((q,i)=>({...q,__unit:Number(activeUnit),__qid:`${activeUnit}:${i}`}));
+   if(typeof render==='function')render();
+  }
  })().catch(error=>{
   questionBankAdditionsPromise=null;
   const note=document.getElementById('reviewNote');
