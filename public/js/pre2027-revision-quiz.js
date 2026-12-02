@@ -52,7 +52,7 @@ function loadQuestionBankAdditions(){
  });
  return questionBankAdditionsPromise;
 }
-let activeUnit=2,isMixedMode=false,isUnitShuffled=false,unitWrongMode=false;let page=0,lang='hi',answers={},currentIndex=0,reviewMode=false,reviewIds=[],reviewPos=0,autoTimer=null;
+let activeUnit=2,isMixedMode=false,isUnitShuffled=false,unitWrongMode=false,oneLinerMode=false;let page=0,lang='hi',answers={},currentIndex=0,reviewMode=false,reviewIds=[],reviewPos=0,autoTimer=null;
 setTimeout(()=>{loadQuestionBankAdditions().catch(()=>{});},0);
 const PERFORMANCE_KEY='mppscIqCandidatePerformance_v1';
 function loadPerformance(){try{const x=JSON.parse(localStorage.getItem(PERFORMANCE_KEY)||'{}');return x&&x.questions&&typeof x.questions==='object'?x:{questions:{},recent:[]};}catch(e){return {questions:{},recent:[]};}}
@@ -89,6 +89,8 @@ function cleanLang(s,l){let v=String(s??'');if(l==='hi'){v=v.replace(/\s*\/\s*[^
 function englishOnly(s){const v=String(s??'').trim();if(!v)return '';const parts=v.split(/\s*\/\s*/);const found=parts.find(x=>/[A-Za-z]/.test(x)&&!/[\u0900-\u097F]/.test(x));if(found)return found.trim();return /[A-Za-z]/.test(v)&&!/[\u0900-\u097F]/.test(v)?v:'';}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function setLang(){lang='hi';render()}
+function toggleOneLinerMode(){oneLinerMode=!oneLinerMode;render();window.scrollTo({top:0,behavior:'smooth'});}
+window.toggleOneLinerMode=toggleOneLinerMode;
 function choose(i,k){if(answers[i]!==undefined||reviewMode)return;currentIndex=i;answers[i]=k;recordPerformance(DATA[i],i,k);scheduleRevisionProgressSync();render();clearTimeout(autoTimer);autoTimer=setTimeout(()=>{const pageEnd=unitWrongMode?DATA.length:Math.min(Math.floor(i/PER)*PER+PER,DATA.length);if(i+1<pageEnd){currentIndex=i+1;render();scheduleRevisionProgressSync();const next=document.getElementById('qcard-'+currentIndex);if(next)next.scrollIntoView({behavior:'smooth',block:'start'});}},750)}
 window.choose=choose;
 // Root-scoped delegated taps: works in the native portal and Android WebView.
@@ -290,6 +292,19 @@ function render(){
  document.getElementById('bottomScore').title=`Total Score: ${score}`;
  document.getElementById('progressFill').style.width=`${(currentIndex+1)/DATA.length*100}%`;
  document.getElementById('reviewNote').textContent=reviewMode?`Wrong Question ${reviewPos+1} / ${reviewIds.length}`:unitWrongMode?(currentIndex===DATA.length-1&&answers[currentIndex]!==undefined?(lang==='hi'?'इस यूनिट के सभी गलत प्रश्न पूरे हुए।':'All wrong questions in this unit completed.'):`${lang==='hi'?'गलत प्रश्न':'Wrong questions'} ${currentIndex+1} / ${DATA.length} · ${lang==='hi'?'उत्तर देते ही अगला प्रश्न खुलेगा':'Next question opens after answering'}`):'';
+ const oneLinerBtn=document.getElementById('oneLinerModeBtn');
+ if(oneLinerBtn){oneLinerBtn.textContent=oneLinerMode?'📝 MCQ मोड':'⚡ वन लाइनर';oneLinerBtn.classList.toggle('active',oneLinerMode);oneLinerBtn.setAttribute('aria-pressed',oneLinerMode?'true':'false');}
+ if(oneLinerMode){
+  document.getElementById('reviewNote').textContent='प्रश्न बैंक से स्वतः तैयार · प्रश्न और सही उत्तर';
+  questionBox.innerHTML=indices.map((idx,n)=>{
+   const q=DATA[idx]||{},source=String(q.q||q.en||'').replace(/^(?:(?:प्रश्न|Question|Q)\s*\.?\s*\d+\s*\.?\s*)+/i,'').trim();
+   const raw=Array.isArray(q.options)?q.options[Number(q.answer)]||'':'';
+   const answer=lang==='hi'?String(raw).split(/\s*\/\s*/)[0].trim():(Array.isArray(q.options_en)?englishOnly(q.options_en[Number(q.answer)]):'')||englishOnly(raw)||String(raw);
+   const unit=Number(q.__unit||activeUnit||0);
+   return '<article class="one-liner-card"><div class="one-liner-number">UNIT '+String(unit).padStart(2,'0')+' · '+(pageStart+n+1)+'</div><div class="one-liner-question">'+esc(source)+'</div><div class="one-liner-answer"><span>उत्तर</span><b>'+esc(answer||'उत्तर उपलब्ध नहीं')+'</b></div></article>';
+  }).join('');
+  return;
+ }
  const title='Q.';
  document.getElementById('questions').innerHTML=indices.map(idx=>{
   const q=DATA[idx],chosen=answers[idx],opts=q.options||[];
