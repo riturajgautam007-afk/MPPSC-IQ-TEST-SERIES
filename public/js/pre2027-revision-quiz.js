@@ -10,7 +10,9 @@ function loadQuestionBankAdditions(){
  if(!questionBankAdditionsPromise)questionBankAdditionsPromise=(async()=>{
   const payload=await revisionApi('/question-bank-overrides');
   const additions=payload&&payload.additions&&typeof payload.additions==='object'?payload.additions:{};
-  for(const [qid,item] of Object.entries(payload.edits||{})){const [unitText,indexText]=String(qid).split(':');const unit=Number(unitText),index=Number(indexText);if(Number.isInteger(unit)&&Number.isInteger(index)&&UNIT_DATA_MAP[unit]?.[index]&&item&&typeof item==='object'){if(item.__deleted){UNIT_DATA_MAP[unit][index].__deleted=true;}else{Object.assign(UNIT_DATA_MAP[unit][index],item);UNIT_DATA_MAP[unit][index].__deleted=false;}}}for(const [unitKey,items] of Object.entries(additions)){
+  // Append database additions first so edit/delete overrides can target both
+  // bundled questions and appended questions using the same stable unit:index.
+  for(const [unitKey,items] of Object.entries(additions)){
    const unit=Number(unitKey);if(!Number.isInteger(unit)||unit<1||unit>10||!Array.isArray(items))continue;
    const base=UNIT_DATA_MAP[unit]||(UNIT_DATA_MAP[unit]=[]);
    const seen=new Set(base.map(q=>String(q.q||'').normalize('NFKC').toLocaleLowerCase('hi').replace(/[\\s\\p{P}]+/gu,' ').trim()));
@@ -21,6 +23,15 @@ function loadQuestionBankAdditions(){
     const key=question.normalize('NFKC').toLocaleLowerCase('hi').replace(/[\\s\\p{P}]+/gu,' ').trim();if(seen.has(key))continue;
     seen.add(key);base.push({q:question,en:String(item.en||''),options,options_en:Array.isArray(item.options_en)?item.options_en:[],answer,explanation:String(item.explanation||''),explanation_en:String(item.explanation_en||''),translation_status:String(item.translation_status||'pending'),__bankAddition:true});
    }
+  }
+  // Apply overrides only after additions are appended; otherwise edits and
+  // soft-deletes for appended questions are silently skipped on every load.
+  for(const [qid,item] of Object.entries(payload.edits||{})){
+   const [unitText,indexText]=String(qid).split(':');
+   const unit=Number(unitText),index=Number(indexText),base=UNIT_DATA_MAP[unit];
+   if(!Number.isInteger(unit)||unit<1||unit>10||!Number.isInteger(index)||index<0||!base||!base[index]||!item||typeof item!=='object')continue;
+   if(item.__deleted){base[index].__deleted=true;}
+   else{Object.assign(base[index],item);base[index].__deleted=false;}
   }
   questionBankAdditionsLoaded=true;
  })().catch(error=>{
