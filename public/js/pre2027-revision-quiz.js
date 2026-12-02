@@ -83,10 +83,24 @@ async function translateVisiblePage(){
    await Promise.all(pending.slice(i,i+2).map(async idx=>{
     const q=DATA[idx],rawOptions=(q.options||[]).map(o=>String(o||'').split(/\s*\/\s*/)[0]);
     try{
-     const response=await fetch(REVISION_API_ORIGIN+'/api/translate-question',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:String(q.q||''),options:rawOptions,explanation:String(q.explanation||'')})});
-     if(!response.ok)throw new Error('Translation API '+response.status);
-     const result=await response.json();
-     if(result.question&&Array.isArray(result.options)&&result.options.length===4)englishTranslationCache[translationKey(q,idx)]={q:result.question,options:result.options,explanation:result.explanation||''};
+     let translated=null;
+     try{
+      const response=await fetch(REVISION_API_ORIGIN+'/api/translate-question',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:String(q.q||''),options:rawOptions,explanation:String(q.explanation||'')})});
+      if(response.ok){
+       const result=await response.json();
+       if(result.question&&Array.isArray(result.options)&&result.options.length===4)translated={q:result.question,options:result.options,explanation:result.explanation||''};
+      }
+     }catch(apiError){console.warn('Online translation unavailable; trying Android offline model',apiError.message);}
+     // In the Android app, use ML Kit Hindi -> English when the server translator is unavailable.
+     if(!translated&&typeof window.MPPSCIQOfflineTranslate==='function'){
+      const translateOffline=(value)=>window.MPPSCIQOfflineTranslate(String(value||''),'hi','en');
+      const question=await translateOffline(q.q||'');
+      const options=await Promise.all(rawOptions.map(translateOffline));
+      const explanation=q.explanation?await translateOffline(q.explanation):'';
+      if(question&&options.length===4&&options.every(Boolean))translated={q:question,options,explanation};
+     }
+     if(translated)englishTranslationCache[translationKey(q,idx)]=translated;
+     else throw new Error('Online and offline translation unavailable');
     }catch(e){console.warn('English translation pending for question',idx,e.message);}
    }));
   }
