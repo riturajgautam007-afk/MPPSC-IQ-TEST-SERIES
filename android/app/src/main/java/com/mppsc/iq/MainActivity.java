@@ -1,6 +1,9 @@
 package com.mppsc.iq;
 
 import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
+import android.widget.Toast;
 import android.os.Bundle;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
@@ -93,6 +96,36 @@ public class MainActivity extends Activity {
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
         webView.addJavascriptInterface(new NativeTranslatorBridge(), "MPPSCIQNative");
         webView.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView view, android.webkit.WebResourceRequest request) {
+                return handleExternalUrl(request.getUrl());
+            }
+            @SuppressWarnings("deprecation")
+            @Override public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return handleExternalUrl(Uri.parse(url));
+            }
+            private boolean handleExternalUrl(Uri uri) {
+                String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase();
+                String host = uri.getHost();
+                // Keep MPPSC IQ's own website inside this WebView.
+                if (("https".equals(scheme) || "http".equals(scheme)) &&
+                    (host != null && (host.equalsIgnoreCase("mppsc-iq-telegram-platform-mdri.onrender.com")
+                    || host.equalsIgnoreCase("mppsc-iq-install.onrender.com")))) return false;
+
+                // Telegram OAuth/deep links must be handed to Android, not WebView.
+                if ("tg".equals(scheme) || "telegram".equals(scheme) ||
+                    "mailto".equals(scheme) || "tel".equals(scheme) ||
+                    "https".equals(scheme) || "http".equals(scheme)) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                    } catch (Exception e) {
+                        Toast.makeText(MainActivity.this,
+                            "इस लिंक को खोलने के लिए Telegram या संबंधित ऐप इंस्टॉल करें।",
+                            Toast.LENGTH_LONG).show();
+                    }
+                    return true;
+                }
+                return true;
+            }
             @Override public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 String bridge = "(function(){"
