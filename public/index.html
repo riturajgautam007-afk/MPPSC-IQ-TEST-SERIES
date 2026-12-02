@@ -430,7 +430,7 @@ html body #revisionQuizRoot #stickyMeta{
 .light .home-shortcuts button{background:linear-gradient(145deg,#fff,#f1f2f5);color:#20242b}
 @media(max-width:380px){.home-welcome{padding:15px}.home-welcome h2{font-size:18px}.home-shortcuts{gap:6px}.home-shortcuts button{padding:10px 6px;min-height:98px}.home-shortcuts button b{font-size:11px}}
 </style></head><body><div class="app">
-<header class="top"><div class="logo" aria-label="IQ">IQ</div><div class="brand">MPPSC IQ<small>PRE 2027 · महाअभ्यास 2.0</small></div><button class="topbtn" id="themeBtn" title="Theme">☾</button><button class="topbtn" id="langBtn" title="Language">अ / A</button><a class="topbtn" id="studentLogout" href="/api/auth/logout" style="text-decoration:none;font-size:13px">Logout</a></header>
+<header class="top"><div class="logo" aria-label="IQ">IQ</div><div class="brand">MPPSC IQ<small>PRE 2027 · महाअभ्यास 2.0</small></div><button class="topbtn" id="themeBtn" title="Theme">☾</button><a class="topbtn" id="studentLogout" href="/api/auth/logout" style="text-decoration:none;font-size:13px">Logout</a></header>
 <main class="content">
 <section class="view active" id="home"><div class="hero"><div class="eyebrow">LET'S PREPARE · MPPSC IQ</div><h1>आपकी सफलता की तैयारी</h1><p>MPPSC PRE 2027 · महाअभ्यास 2.0</p></div>
 <div class="card countdown-card"><div class="countdown-heading"><h2><span class="countdown-star">✦</span> EXAM COUNTDOWN</h2><span class="countdown-live">TARGET · 2027</span></div><div class="countdown-main"><div class="countdown-info"><span class="countdown-label">MPPSC PRE 2027</span><b class="countdown-date">24 जनवरी 2027</b></div><div class="countdown-number-wrap"><div class="countdown-value" id="countdown">—</div><span class="countdown-days-label">दिन शेष</span></div></div><div class="countdown-track"><span></span></div></div>
@@ -484,8 +484,8 @@ function mountNativeRevisionQuiz(){
   <nav class="unitbar" id="unitbar" aria-label="यूनिट चुनें">${Array.from({length:10},(_,i)=>`<button type="button" id="unit${i+1}Btn" onclick="setUnit(${i+1})"><span class="native-unit-icon">▦</span><span>यूनिट ${String(i+1).padStart(2,'0')}</span></button>`).join('')}<button type="button" id="pyqBtn" onclick="setPYQs()"><span class="native-unit-icon">📚</span><span>PYQ टेस्ट</span></button><button type="button" id="analysisBtn" onclick="showAnalysis()"><span class="native-unit-icon">▤</span><span>एनालिसिस</span></button></nav>
    <div class="native-quiz-language" id="nativeQuizLanguage">
     <button type="button" id="nativeQuizBack" class="native-quiz-back" hidden>← यूनिट</button>
-    <button type="button" id="hiBtn" class="active" onclick="setLang('hi')">हिंदी</button>
-    <button type="button" id="enBtn" onclick="setLang('en')">English</button>
+    
+    
     <button type="button" class="qa-prev" onclick="changePage(-1)">← पिछला</button>
     <button type="button" class="qa-next" onclick="changePage(1)">अगला →</button>
     <button type="button" class="qa-wrong" onclick="showWrong()">गलत</button>
@@ -1235,103 +1235,6 @@ const hiLanguageButton=documentRoot.querySelector('#hiBtn');
 const enLanguageButton=documentRoot.querySelector('#enBtn');
 if(hiLanguageButton)hiLanguageButton.addEventListener('click',function(){setLang('hi');});
 if(enLanguageButton)enLanguageButton.addEventListener('click',function(){setLang('en');});
-// Fast bilingual quiz translation: show each card immediately when its translation arrives.
-let autoQuizLanguage='hi',autoQuizBusy=false,autoQuizObserver=null,autoQuizPending=false,autoQuizTranslateTimer=0;
-const autoQuizStatus=()=>documentRoot.querySelector('#autoQuizTranslationStatus');
-const readAutoQuizCard=card=>{
- const q=card.querySelector('.qtext'),opts=[...card.querySelectorAll('.option')].slice(0,4);if(!q||opts.length!==4)return null;
- const raw=q.innerText||q.textContent||'',m=raw.match(/^(\s*(?:प्रश्न\s*)?\d+[\s.)।:-]*\s*)/i),prefix=m?m[1]:'';
- const question=raw.slice(prefix.length).trim();
- const options=opts.map(o=>{const letter=o.querySelector('.letter'),clone=o.cloneNode(true);clone.querySelector('.letter')?.remove();return (clone.innerText||clone.textContent||'').trim().replace(/^[A-D][.)]\s*/,'');});
- return question&&options.every(Boolean)?{q,prefix,opts,question,options}:null;
-};
-const saveAutoQuizHindi=card=>{
- if(card.dataset.autoQuizHi)return;const d=readAutoQuizCard(card);if(!d)return;
- card.dataset.autoQuizHi=d.question;card.dataset.autoQuizHiPrefix=d.prefix;card.dataset.autoQuizHiOptions=JSON.stringify(d.options);
-};
-const putAutoQuizText=(card,question,options,prefix)=>{
- const d=readAutoQuizCard(card);if(!d)return;
- const nextQuestion=(prefix||'')+question;if(d.q.textContent!==nextQuestion)d.q.textContent=nextQuestion;
- d.opts.forEach((o,i)=>{const letter=o.querySelector('.letter'),label=letter?(letter.textContent||'').trim():'';const next=(label?' ':'')+options[i];const current=[...o.childNodes].filter(n=>n!==letter).map(n=>n.textContent).join('');if(current!==next){o.replaceChildren();if(letter)o.appendChild(letter);o.appendChild(document.createTextNode(next));}});
-};
-// Native Google ML Kit bridge: Hindi <-> English, available only in the Android app.
-const getOfflineTranslator=()=>window.Capacitor?.Plugins?.OfflineTranslator||(window.MPPSCIQNative?{translate:()=>true}:null);
-window.MPPSCIQOfflineTranslate=async(text,source,target)=>{
- const plugin=getOfflineTranslator();
- if(!plugin||typeof plugin.translate!=='function')throw new Error('ऑफलाइन अनुवाद Android ऐप के अपडेट के बाद उपलब्ध होगा।');
- const result=await plugin.translate({text:String(text||''),source,target});
- if(!result||typeof result.translatedText!=='string')throw new Error('अनुवाद का परिणाम नहीं मिला।');
- return result.translatedText;
-};
-const translateCurrentQuizPage=async target=>{
- if(autoQuizBusy){autoQuizPending=true;return;}autoQuizBusy=true;
- try{
-  if(typeof setLang==='function')setLang('hi');await new Promise(resolve=>setTimeout(resolve,40));
-  const cards=[...documentRoot.querySelectorAll('#questions .card')];
-  if(target==='hi'){
-   for(const card of cards){saveAutoQuizHindi(card);if(card.dataset.autoQuizHi){let opts=[];try{opts=JSON.parse(card.dataset.autoQuizHiOptions||'[]')}catch{}if(opts.length===4)putAutoQuizText(card,card.dataset.autoQuizHi,opts,card.dataset.autoQuizHiPrefix||'');}}
-   autoQuizLanguage='hi';documentRoot.querySelector('#enBtn')?.classList.remove('active');documentRoot.querySelector('#hiBtn')?.classList.add('active');return;
-  }
-  cards.forEach(saveAutoQuizHindi);
-  const jobs=cards.filter(card=>!card.dataset.autoQuizEn).map(card=>({card,options:(()=>{try{return JSON.parse(card.dataset.autoQuizHiOptions||'[]')}catch{return []}})()})).filter(x=>x.card.dataset.autoQuizHi&&x.options.length===4);
-  for(const card of cards){if(card.dataset.autoQuizEn&&card.dataset.autoQuizEnOptions){try{putAutoQuizText(card,card.dataset.autoQuizEn,JSON.parse(card.dataset.autoQuizEnOptions),card.dataset.autoQuizHiPrefix||'')}catch{}}}
-  let cursor=0;
-  const worker=async()=>{
-   while(cursor<jobs.length){
-    const job=jobs[cursor++],card=job.card;
-    try{
-     let result=null;
-     // Prefer on-device ML Kit in the installed Android app. The first use downloads
-     // the language model; later translations work without internet.
-     const nativePlugin=getOfflineTranslator();
-     if(nativePlugin&&typeof nativePlugin.translate==='function'){
-      try{
-       const translated=await Promise.all([card.dataset.autoQuizHi,...job.options].map(text=>window.MPPSCIQOfflineTranslate(text,'hi','en')));
-       result={question:translated[0],options:translated.slice(1)};
-      }catch(nativeError){console.warn('Offline ML Kit unavailable; trying online translation:',nativeError.message);}
-     }
-     // Browser/desktop fallback and recovery if the model has not downloaded yet.
-     if(!result){
-      const response=await fetch('/api/quiz/translate',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:card.dataset.autoQuizHi,options:job.options,from:'hi',to:'en'})});
-      const online=await response.json();if(!response.ok||!online.ok||!online.question||!Array.isArray(online.options)||online.options.length!==4)throw new Error(online.error||'Translation unavailable');
-      result=online;
-     }
-     if(!result.question||!Array.isArray(result.options)||result.options.length!==4)throw new Error('Translation unavailable');
-     card.dataset.autoQuizEn=result.question;card.dataset.autoQuizEnOptions=JSON.stringify(result.options);
-     // Do not wait for the other cards: replace this card as soon as its translation is ready.
-     if(autoQuizLanguage==='en')putAutoQuizText(card,result.question,result.options,card.dataset.autoQuizHiPrefix||'');
-    }catch(error){console.warn('Quiz translation:',error.message);}
-   }
-  };
-  await Promise.all(Array.from({length:Math.min(6,jobs.length)},worker));
-  autoQuizLanguage='en';documentRoot.querySelector('#hiBtn')?.classList.remove('active');documentRoot.querySelector('#enBtn')?.classList.add('active');
- }finally{autoQuizBusy=false;if(autoQuizPending){autoQuizPending=false;setTimeout(()=>translateCurrentQuizPage(autoQuizLanguage),60);}}
-};
-const hiButton=documentRoot.querySelector('#hiBtn'),enButton=documentRoot.querySelector('#enBtn');
-hiButton?.addEventListener('click',()=>setTimeout(()=>translateCurrentQuizPage('hi'),10));
-enButton?.addEventListener('click',()=>setTimeout(()=>translateCurrentQuizPage('en'),10));
-const questionRoot=documentRoot.querySelector('#questions');
-if(questionRoot&&typeof MutationObserver!=='undefined'){
- autoQuizObserver=new MutationObserver(records=>{
-  const addedCards=new Set();
-  for(const record of records){
-   for(const node of record.addedNodes){
-    if(node.nodeType!==1&&node.nodeType!==11)continue;
-    if(node.matches?.('.card'))addedCards.add(node);
-    node.querySelectorAll?.('.card').forEach(card=>addedCards.add(card));
-   }
-  }
-  if(!addedCards.size)return;
-  if(autoQuizLanguage==='hi')addedCards.forEach(saveAutoQuizHindi);
-  else if(autoQuizLanguage==='en'){
-   clearTimeout(autoQuizTranslateTimer);
-   autoQuizTranslateTimer=setTimeout(()=>{autoQuizTranslateTimer=0;translateCurrentQuizPage('en')},60);
-  }
- });
- autoQuizObserver.observe(questionRoot,{childList:true,subtree:true});
- questionRoot.querySelectorAll('.card').forEach(saveAutoQuizHindi);
-}
-
 // Expose quiz controls referenced by inline onclick attributes after sandboxing the quiz in this wrapper.
 Object.assign(window,{setUnit,setPYQs,showAnalysis,setLang,changePage,showWrong,refreshAll,shuffleCurrentUnit,mixAllUnits});
 })();`;
@@ -1642,8 +1545,8 @@ function setLanguage(next){
  try{const quizSetLang=window.__mppscQuizActions&&window.__mppscQuizActions.setLang;if(typeof quizSetLang==='function')quizSetLang(language)}catch(e){console.warn('Quiz language sync:',e)}
 }
 const langBtn=document.getElementById('langBtn');
-if(langBtn)langBtn.onclick=()=>setLanguage(language==='hi'?'en':'hi');
-try{language=localStorage.getItem('mppsc_iq_ui_language')==='en'?'en':'hi'}catch(e){language='hi'}
+if(langBtn)langBtn.remove();
+language='hi';try{localStorage.setItem('mppsc_iq_ui_language','hi')}catch(e){}
 setLanguage(language);
 const observer=new MutationObserver(records=>{
  if(busy)return;

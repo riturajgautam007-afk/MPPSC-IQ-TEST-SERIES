@@ -13,7 +13,4 @@ android {
     }
 }
 
-dependencies {
-    // On-device Hindi <-> English translation. Models download once, then work offline.
-    implementation 'com.google.mlkit:translate:17.0.3'
-}
+dependencies {}
