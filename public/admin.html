@@ -159,7 +159,7 @@ $("questionText").addEventListener("input",()=>{parsedTextQuestions=[];parsedTex
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){const t=$("toast");t.textContent=m;t.classList.remove("hidden");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.add("hidden"),2800)}
 async function exportStudentReport(){try{const r=await fetch("/api/admin/students/export.xlsx",{headers:token?{Authorization:"Bearer "+token}:{},credentials:"same-origin"});if(!r.ok){let e={};try{e=await r.json()}catch{}throw Error(e.error||"Excel रिपोर्ट डाउनलोड नहीं हुई")}const blob=await r.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="MPPSC-IQ-Student-Progress.xlsx";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);toast("Student Progress Excel डाउनलोड हो गई");}catch(e){toast(e.message)}}
-async function api(url,opt={}){const r=await fetch("/api"+url,{...opt,headers:{...(opt.headers||{}),...(token?{Authorization:"Bearer "+token}:{})}});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.error||"कुछ गलत हुआ");return d}
+async function api(url,opt={}){const r=await fetch("/api"+url,{credentials:"same-origin",cache:"no-store",...opt,headers:{...(opt.headers||{}),...(token?{Authorization:"Bearer "+token}:{})}});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.error||("Request failed ("+r.status+")"));return d}
 function unlockAdmin(){ loadAnnouncements(); loadSureShotAdmin(); $("login").classList.add("hidden");$("panel").classList.remove("hidden");$("refreshBtn").hidden=false;$("headerLogout").hidden=false;refresh(); } async function login(){ $("msg").textContent="Admin Telegram Login खोला जा रहा है…";window.location.href="/api/auth/telegram/start?mode=admin"; } async function checkTelegramAdmin(){try{const r=await fetch("/api/me",{credentials:"same-origin"});if(!r.ok)return;const u=await r.json();if(u.role==="admin")unlockAdmin();else $("msg").textContent="यह Telegram account Admin के रूप में अधिकृत नहीं है।";}catch(e){$("msg").textContent="पहले MPPSC IQ ऐप में अपने अधिकृत Telegram account से लॉगिन करें।";}}
 async function logout(){try{await fetch("/api/auth/logout",{method:"GET",credentials:"same-origin",cache:"no-store"});}catch(e){}token="";$("p").value="";$("panel").classList.add("hidden");$("login").classList.remove("hidden");$("refreshBtn").hidden=true;window.location.replace("/");}
 
@@ -322,14 +322,15 @@ function cancelEditQuestion(){editingQuestionId=null;renderManagedQuestions();}
 async function saveQuestion(id){
  try{
   const q=managedQuestionCache.find(x=>Number(x.id)===Number(id));if(!q)throw Error("प्रश्न नहीं मिला");
-  const question_hi=$("edit-q-"+id).innerText.trim();
-  const options=[0,1,2,3].map(i=>$("edit-opt-"+id+"-"+i).innerText.trim());
+  const readEditable=id=>{const el=$(id);if(!el)throw Error("संपादन फ़ील्ड नहीं मिला: "+id);return String(("innerText" in el?el.innerText:el.textContent)||el.textContent||"").replace(/\u00a0/g," ").trim()};
+  const question_hi=readEditable("edit-q-"+id);
+  const options=[0,1,2,3].map(i=>readEditable("edit-opt-"+id+"-"+i));
   const selected=document.querySelector('input[name="correct-'+id+'"]:checked');
   if(!question_hi)throw Error("प्रश्न का टेक्स्ट खाली है");
   if(options.some(x=>!x))throw Error("चारों विकल्प भरें; कोई विकल्प खाली नहीं होना चाहिए");
   if(!selected||![0,1,2,3].includes(Number(selected.value)))throw Error("सही उत्तर चुनें");
   if(!confirm("क्या प्रश्न, चारों विकल्प, सही उत्तर और व्याख्या सेव करें?"))return;
-  const explanation=$("edit-exp-"+id).innerText.trim();
+  const explanation=readEditable("edit-exp-"+id);
   await api("/questions/"+id,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({question_hi,question_en:q.question_en||"",options,correct_index:Number(selected.value),explanation})});
   editingQuestionId=null;toast("पूरा प्रश्न, विकल्प, उत्तर और व्याख्या एक साथ सेव हो गए");await loadQuestions();await refresh();
  }catch(e){toast(e.message)}
