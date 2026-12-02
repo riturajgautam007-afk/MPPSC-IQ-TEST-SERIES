@@ -113,6 +113,9 @@ function englishOnly(s){const v=String(s??'').trim();if(!v)return '';const parts
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function setLang(l){lang=l;document.getElementById('hiBtn').classList.toggle('active',l==='hi');document.getElementById('enBtn').classList.toggle('active',l==='en');render()}
 function choose(i,k){if(answers[i]!==undefined||reviewMode)return;currentIndex=i;answers[i]=k;recordPerformance(DATA[i],i,k);scheduleRevisionProgressSync();render();clearTimeout(autoTimer);autoTimer=setTimeout(()=>{const pageEnd=unitWrongMode?DATA.length:Math.min(Math.floor(i/PER)*PER+PER,DATA.length);if(i+1<pageEnd){currentIndex=i+1;render();scheduleRevisionProgressSync();const next=document.getElementById('qcard-'+currentIndex);if(next)next.scrollIntoView({behavior:'smooth',block:'start'});}},750)}
+window.choose=choose;
+// Reliable delegated option taps for Android WebView and dynamically rendered questions.
+if(!window.__mppscOptionTapBound){window.__mppscOptionTapBound=true;document.addEventListener('click',function(event){const button=event.target&&event.target.closest?event.target.closest('button.option[data-quiz-index][data-option-index]'):null;if(!button||button.disabled)return;event.preventDefault();const qi=Number(button.getAttribute('data-quiz-index')),oi=Number(button.getAttribute('data-option-index'));if(Number.isInteger(qi)&&Number.isInteger(oi)&&oi>=0&&oi<4)choose(qi,oi);},true);}
 
 function matchTable(q, questionIndex){
  const special={
@@ -329,7 +332,7 @@ function render(){
    if(chosen===k&&k!==q.answer)cls='wrong';
    return {k,shown,cls};
   });
-  const options=isPairQuestion?`<div class="match-table-wrap statement-table-wrap"><table class="match-table statement-table answer-match-table"><thead><tr><th>${lang==='hi'?'विकल्प':'Option'}</th><th>${lang==='hi'?'युग्म / मिलान':'Pair / Match'}</th></tr></thead><tbody>${optionRows.map(({k,shown,cls})=>`<tr><td><button class="option ${cls}" onclick="choose(${idx},${k})" ${chosen!==undefined||reviewMode?'disabled':''}>${'ABCD'[k]||k+1}.</button></td><td><button class="option ${cls}" onclick="choose(${idx},${k})" ${chosen!==undefined||reviewMode?'disabled':''}>${esc(shown)}</button></td></tr>`).join('')}</tbody></table></div>`:optionRows.map(({k,shown,cls})=>`<button class="option ${cls}" onclick="choose(${idx},${k})" ${chosen!==undefined||reviewMode?'disabled':''}><span class="letter">${'ABCD'[k]||k+1}.</span><span>${esc(shown)}</span></button>`).join('')+'</div>';
+  const options=isPairQuestion?`<div class="match-table-wrap statement-table-wrap"><table class="match-table statement-table answer-match-table"><thead><tr><th>${lang==='hi'?'विकल्प':'Option'}</th><th>${lang==='hi'?'युग्म / मिलान':'Pair / Match'}</th></tr></thead><tbody>${optionRows.map(({k,shown,cls})=>`<tr><td><button class="option ${cls}" data-quiz-index="${idx}" data-option-index="${k}" type="button" ${chosen!==undefined||reviewMode?'disabled':''}>${'ABCD'[k]||k+1}.</button></td><td><button class="option ${cls}" data-quiz-index="${idx}" data-option-index="${k}" type="button" ${chosen!==undefined||reviewMode?'disabled':''}>${esc(shown)}</button></td></tr>`).join('')}</tbody></table></div>`:optionRows.map(({k,shown,cls})=>`<button class="option ${cls}" data-quiz-index="${idx}" data-option-index="${k}" type="button" ${chosen!==undefined||reviewMode?'disabled':''}><span class="letter">${'ABCD'[k]||k+1}.</span><span>${esc(shown)}</span></button>`).join('')+'</div>';
   const structured=structuredQuestionTable(questionText);
   const legacyMatch=structured.table?'':matchTable(lang==='hi'?(q.q||''):(q.en||''),idx);
   const visibleQuestion=structured.table?(structured.intro||title):questionText;
