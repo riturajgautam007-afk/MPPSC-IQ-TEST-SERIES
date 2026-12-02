@@ -271,8 +271,8 @@ html body #revisionQuizRoot #nativeQuizLanguage>button{
  color:#fff!important;grid-column:auto!important;grid-row:auto!important;
 }
 html body #revisionQuizRoot #nativeQuizLanguage>#nativeQuizBack{background:#204c70!important;color:#ffe08a!important}
-html body #revisionQuizRoot #nativeQuizLanguage>#hiBtn{background:#087d58!important;color:#fff!important}
-html body #revisionQuizRoot #nativeQuizLanguage>#enBtn{background:#20538a!important;color:#fff!important}
+
+
 html body #revisionQuizRoot #nativeQuizLanguage>.qa-prev{background:#1f65ad!important}
 html body #revisionQuizRoot #nativeQuizLanguage>.qa-next{background:#087f82!important}
 html body #revisionQuizRoot #nativeQuizLanguage>.qa-wrong{background:#b72f45!important}
@@ -484,8 +484,6 @@ function mountNativeRevisionQuiz(){
   <nav class="unitbar" id="unitbar" aria-label="यूनिट चुनें">${Array.from({length:10},(_,i)=>`<button type="button" id="unit${i+1}Btn" onclick="setUnit(${i+1})"><span class="native-unit-icon">▦</span><span>यूनिट ${String(i+1).padStart(2,'0')}</span></button>`).join('')}<button type="button" id="pyqBtn" onclick="setPYQs()"><span class="native-unit-icon">📚</span><span>PYQ टेस्ट</span></button><button type="button" id="analysisBtn" onclick="showAnalysis()"><span class="native-unit-icon">▤</span><span>एनालिसिस</span></button></nav>
    <div class="native-quiz-language" id="nativeQuizLanguage">
     <button type="button" id="nativeQuizBack" class="native-quiz-back" hidden>← यूनिट</button>
-    <button type="button" id="hiBtn" class="active" onclick="setLang('hi')">हिंदी</button>
-    <button type="button" id="enBtn" onclick="setLang('en')">English</button>
    </div>
    <div class="meta" id="stickyMeta"><span id="pageInfo">यूनिट चुनें</span><span id="score">Attempted: 0 · Correct: 0</span></div>
    <main class="wrap"><div class="progress-track"><div id="progressFill" class="progress-fill"></div></div><div id="reviewNote" class="review-note"></div><div id="questions"><div class="native-quiz-placeholder"><b>अपनी यूनिट चुनें</b><small>अभ्यास शुरू करने के लिए ऊपर से यूनिट चुनें</small></div></div></main>
@@ -508,8 +506,6 @@ function mountNativeRevisionQuiz(){
       set(b,'max-height','42px');set(b,'margin','0');set(b,'padding','6px 18px');set(b,'box-sizing','border-box');
       set(b,'border-radius','10px');set(b,'font-size','clamp(12px,3vw,15px)');set(b,'color','#fff');
       set(b,'flex','0 1 30%');
-      if(b.id==='hiBtn'){set(b,'background','#087d58');set(b,'color','#fff')}
-      if(b.id==='enBtn'){set(b,'background','#20538a');set(b,'color','#fff')}
       if(b.id==='nativeQuizBack'){set(b,'background','#204c70');set(b,'color','#ffe08a');set(b,'margin-right','auto')}
     });
   }
