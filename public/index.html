@@ -429,6 +429,77 @@ html body #revisionQuizRoot #stickyMeta{
 .light .home-stats{border-color:#20242b20}
 .light .home-shortcuts button{background:linear-gradient(145deg,#fff,#f1f2f5);color:#20242b}
 @media(max-width:380px){.home-welcome{padding:15px}.home-welcome h2{font-size:18px}.home-shortcuts{gap:6px}.home-shortcuts button{padding:10px 6px;min-height:98px}.home-shortcuts button b{font-size:11px}}
+
+/* MPPSC IQ quiz: compact, calm premium mobile layout */
+#revisionQuizRoot .native-quiz-language{
+ position:sticky!important;top:74px!important;z-index:90!important;
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ grid-auto-flow:row!important;grid-auto-rows:42px!important;
+ gap:7px!important;width:100%!important;margin:0 0 10px!important;
+ padding:9px!important;border:1px solid #344b63!important;border-radius:15px!important;
+ background:rgba(15,29,45,.97)!important;box-shadow:0 5px 16px rgba(0,0,0,.18)!important;
+ backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;
+}
+#revisionQuizRoot .native-quiz-language .native-language-switch,
+#revisionQuizRoot .native-quiz-language .native-quick-actions{display:contents!important}
+#revisionQuizRoot .native-quiz-language #nativeQuizBack,
+#revisionQuizRoot .native-quiz-language .native-language-switch button,
+#revisionQuizRoot .native-quiz-language .native-quick-actions button{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:100%!important;min-width:0!important;height:42px!important;min-height:42px!important;
+ max-height:42px!important;margin:0!important;padding:5px 3px!important;
+ border:1px solid #435a72!important;border-radius:10px!important;
+ background:#20364d!important;color:#eaf1f8!important;
+ font:700 12px/1.1 inherit!important;white-space:nowrap!important;overflow:hidden!important;
+ box-shadow:none!important;transform:none!important;
+}
+#revisionQuizRoot .native-quiz-language #nativeQuizBack{background:#284a68!important;color:#ffe19a!important}
+#revisionQuizRoot .native-quiz-language #oneLinerModeBtn,
+#revisionQuizRoot .native-quiz-language .qa-mode{background:#245b4b!important;border-color:#438b70!important;color:#f1fff8!important}
+#revisionQuizRoot .native-quiz-language .qa-prev,
+#revisionQuizRoot .native-quiz-language .qa-next{background:#244b70!important;border-color:#426b91!important;color:#f2f7ff!important}
+#revisionQuizRoot .native-quiz-language .qa-wrong{background:#613b42!important;border-color:#96606a!important;color:#fff0f1!important}
+#revisionQuizRoot .native-quiz-language .qa-refresh{background:#3c4b5d!important;color:#fff!important;font-size:17px!important}
+#revisionQuizRoot .native-quiz-language .qa-shuffle,
+#revisionQuizRoot .native-quiz-language .qa-mix{background:#55416e!important;border-color:#8065a3!important;color:#fff!important}
+#revisionQuizRoot .native-quiz-language button:active{filter:brightness(1.12)!important;transform:scale(.98)!important}
+#revisionQuizRoot .meta{
+ display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;
+ gap:6px 12px!important;margin:8px 0!important;padding:11px 13px!important;
+ border:1px solid #344b63!important;border-radius:12px!important;
+ background:#14283d!important;color:#dce7f2!important;
+ font:600 12px/1.45 system-ui,-apple-system,"Noto Sans Devanagari",sans-serif!important;
+}
+#revisionQuizRoot #pageInfo{font-weight:800!important;color:#f3d58a!important}
+#revisionQuizRoot #score{color:#dce7f2!important;text-align:right!important}
+#revisionQuizRoot .progress-track{height:5px!important;margin:8px 3px 12px!important;border-radius:99px!important;background:#293b4e!important}
+#revisionQuizRoot .progress-fill{border-radius:99px!important;background:linear-gradient(90deg,#d7ad52,#f3d98e)!important}
+#revisionQuizRoot .one-liner-card{
+ margin:10px 2px!important;padding:15px!important;border:1px solid #344d68!important;
+ border-radius:14px!important;background:linear-gradient(145deg,#172d43,#1c354e)!important;
+ box-shadow:0 3px 10px rgba(0,0,0,.12)!important;
+}
+#revisionQuizRoot .one-liner-number{margin-bottom:8px!important;color:#f0ce7c!important;font:800 11px/1.3 system-ui,sans-serif!important;letter-spacing:.5px!important}
+#revisionQuizRoot .one-liner-question{color:#f2f5f9!important;font:700 16px/1.65 system-ui,-apple-system,"Noto Sans Devanagari",sans-serif!important}
+#revisionQuizRoot .one-liner-answer{
+ display:flex!important;align-items:flex-start!important;gap:8px!important;margin-top:11px!important;
+ padding:10px 12px!important;border:1px solid #386b59!important;border-radius:10px!important;
+ background:#173e32!important;color:#f0fff7!important;font:600 14px/1.55 system-ui,-apple-system,"Noto Sans Devanagari",sans-serif!important;
+}
+#revisionQuizRoot .one-liner-answer span{flex:0 0 auto!important;color:#f2d17c!important;font-weight:900!important}
+@media(max-width:420px){
+ #revisionQuizRoot .native-quiz-language{top:68px!important;grid-auto-rows:40px!important;gap:6px!important;padding:7px!important}
+ #revisionQuizRoot .native-quiz-language #nativeQuizBack,
+ #revisionQuizRoot .native-quiz-language .native-language-switch button,
+ #revisionQuizRoot .native-quiz-language .native-quick-actions button{
+  height:40px!important;min-height:40px!important;max-height:40px!important;
+  font-size:11px!important;padding:4px 2px!important;border-radius:9px!important
+ }
+ #revisionQuizRoot .meta{font-size:11px!important;padding:9px 10px!important}
+ #revisionQuizRoot .one-liner-card{padding:12px!important}
+ #revisionQuizRoot .one-liner-question{font-size:15px!important;line-height:1.6!important}
+}
+
 </style></head><body><div class="app">
 <header class="top"><div class="logo" aria-label="IQ">IQ</div><div class="brand">MPPSC IQ<small>PRE 2027 · महाअभ्यास 2.0</small></div><button class="topbtn" id="themeBtn" title="Theme">☾</button><a class="topbtn" id="studentLogout" href="/api/auth/logout" style="text-decoration:none;font-size:13px">Logout</a></header>
 <main class="content">
