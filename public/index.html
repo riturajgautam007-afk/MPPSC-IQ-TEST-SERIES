@@ -501,7 +501,7 @@ html body #revisionQuizRoot #stickyMeta{
 }
 
 </style></head><body><div class="app">
-<header class="top"><div class="logo" aria-label="IQ">IQ</div><div class="brand">MPPSC IQ<small>PRE 2027 · महाअभ्यास 2.0</small></div><button class="topbtn" id="themeBtn" title="Theme">☾</button><a class="topbtn" id="studentLogout" href="/api/auth/logout" style="text-decoration:none;font-size:13px">Logout</a></header>
+<header class="top"><div class="logo" aria-label="IQ">IQ</div><div class="brand">MPPSC IQ<small>PRE 2027 · महाअभ्यास 2.0</small></div><button class="topbtn" id="themeBtn" title="Theme">☾</button><a class="topbtn" id="studentLogout" href="/api/auth/logout" onclick="try{sessionStorage.setItem('mppsc_iq_logged_out','1')}catch(e){}" style="text-decoration:none;font-size:13px">Logout</a></header>
 <main class="content">
 <section class="view active" id="home"><div class="hero"><div class="eyebrow">LET'S PREPARE · MPPSC IQ</div><h1>आपकी सफलता की तैयारी</h1><p>MPPSC PRE 2027 · महाअभ्यास 2.0</p></div>
 <div class="card countdown-card"><div class="countdown-heading"><h2><span class="countdown-star">✦</span> EXAM COUNTDOWN</h2><span class="countdown-live">TARGET · 2027</span></div><div class="countdown-main"><div class="countdown-info"><span class="countdown-label">MPPSC PRE 2027</span><b class="countdown-date">24 जनवरी 2027</b></div><div class="countdown-number-wrap"><div class="countdown-value" id="countdown">—</div><span class="countdown-days-label">दिन शेष</span></div></div><div class="countdown-track"><span></span></div></div>
