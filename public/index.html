@@ -578,9 +578,11 @@ html body #revisionQuizRoot #stickyMeta{
 <style id="mppsc-embedded-quiz-sticky-fix-v4">
 /* The quiz is mounted inside #revisionQuizNative; its wrapper rules override the standalone page. */
 #revisionQuizNative .topsticky{
- position:sticky!important;top:74px!important;z-index:9!important;
- max-height:none!important;height:auto!important;overflow:visible!important;
- overscroll-behavior:auto!important;scrollbar-width:auto!important;
+ position:fixed!important;top:74px!important;left:50%!important;
+ transform:translateX(-50%)!important;width:min(100%,820px)!important;
+ z-index:40!important;max-height:none!important;height:auto!important;
+ overflow:visible!important;overscroll-behavior:auto!important;
+ scrollbar-width:auto!important;margin:0!important;
 }
 #revisionQuizNative .topsticky .header,
 #revisionQuizNative .topsticky #unitbar,
@@ -594,7 +596,7 @@ html body #revisionQuizRoot #stickyMeta{
 }
 #revisionQuizNative .wrap{padding-bottom:180px!important}
 @media(max-width:600px){
- #revisionQuizNative .topsticky{top:74px!important;max-height:none!important;overflow:visible!important}
+ #revisionQuizNative .topsticky{top:66px!important;max-height:none!important;overflow:visible!important}
  #revisionQuizNative .bottom{bottom:calc(58px + env(safe-area-inset-bottom))!important;padding:5px!important}
 }
 </style>
@@ -638,7 +640,7 @@ function mountNativeRevisionQuiz(){
  const host=$('revisionQuizNative');if(!host||nativeRevisionQuizReady)return;nativeRevisionQuizReady=true;
  host.innerHTML='<div class="notice" role="status" aria-live="polite">क्विज़ लोड हो रहा है… कृपया प्रतीक्षा करें।</div>';
  (async()=>{try{
-  const response=await fetch('/pre2027-revision-quiz.html?v=20261203-stickyfix4',{credentials:'same-origin'});if(!response.ok)throw new Error('Quiz source load failed: '+response.status);
+  const response=await fetch('/pre2027-revision-quiz.html?v=20261203-fixedtop-v5',{credentials:'same-origin'});if(!response.ok)throw new Error('Quiz source load failed: '+response.status);
   const parsed=new DOMParser().parseFromString(await response.text(),'text/html'),sourceScript=parsed.querySelector('body script[src],body script');if(!sourceScript)throw new Error('Quiz script not found');
   let quizSource=sourceScript.textContent||'';
   if(sourceScript.getAttribute('src')){const scriptResponse=await fetch(new URL(sourceScript.getAttribute('src'),location.origin).href,{credentials:'same-origin',cache:'force-cache'});if(!scriptResponse.ok)throw new Error('Quiz engine load failed: '+scriptResponse.status);quizSource=await scriptResponse.text();}
