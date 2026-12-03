@@ -1598,5 +1598,20 @@ body>.bottom>.mixbar button{min-width:0!important;width:100%!important;white-spa
  window.addEventListener('load',measure,{once:true});setTimeout(measure,250);setTimeout(measure,1000);
 })();
 </script>
+<style id="mppsc-iq-golden-perimeter-restore-v1">
+/* Restore the continuous golden frame above all app layers */
+html,body{min-height:100%!important}
+body::after{
+ content:""!important;display:block!important;position:fixed!important;
+ inset:4px!important;z-index:2147483000!important;pointer-events:none!important;
+ border:2px solid #e9c96c!important;border-radius:18px!important;
+ box-shadow:inset 0 0 0 2px rgba(233,201,108,.28),0 0 0 1px rgba(255,239,190,.55),0 0 12px rgba(233,201,108,.16)!important;
+}
+@media(max-width:600px){
+ body::after{inset:3px!important;border-width:1.5px!important;border-radius:14px!important;
+ box-shadow:inset 0 0 0 1.5px rgba(233,201,108,.32),0 0 0 1px rgba(255,239,190,.48)!important}
+}
+</style>
+
 </body>
 </html>
