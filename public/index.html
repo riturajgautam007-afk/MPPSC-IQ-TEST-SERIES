@@ -1432,6 +1432,8 @@ function mountNativeRevisionQuiz(){
   const adminDetector="async function detectRevisionAdmin(){try{const me=await revisionApi('/me');revisionAdmin=me.role==='admin';if(revisionAdmin)render();}catch(e){revisionAdmin=false;}}";
   const injectedAdminDetector="async function detectRevisionAdmin(){revisionAdmin="+JSON.stringify(mainQuizRole)+"==='admin';if(revisionAdmin)render();}";
   quizSource=quizSource.replace(adminDetector,injectedAdminDetector);
+  // Set the role before the quiz's first render, not only after its async detector runs.
+  quizSource=quizSource.replace("let revisionAdmin=false;","let revisionAdmin="+JSON.stringify(mainQuizRole==="admin")+";");
   // Preserve the admin question-bank API's PUT method.
   quizSource=quizSource.replace("{method:'POST',body:JSON.stringify({q:question,options,answer,explanation,en:q.en||''})}","{method:'PUT',body:JSON.stringify({q:question,options,answer,explanation,en:q.en||''})}");
   const runner=document.createElement('script');
