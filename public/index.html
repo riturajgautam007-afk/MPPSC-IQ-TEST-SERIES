@@ -1442,6 +1442,10 @@ const document=new Proxy(window.document,{get(target,prop){if(prop==="body")retu
 const documentRoot=window.document.getElementById("revisionQuizRoot");
 ${quizSource}
 ${inlineQuizEnhancements.join('\n')}
+// Final role enforcement after every quiz enhancement has initialized.
+// The quiz and its inline editor handlers share this lexical runtime.
+revisionAdmin=${JSON.stringify(mainQuizRole==='admin')};
+if(typeof render==='function')render();
 // Expose the quiz's local language function to the toolbar and parent portal.
 window.__mppscQuizActions={setLang:function(next){if(typeof setLang==='function')setLang(next);}};
 const hiLanguageButton=documentRoot.querySelector('#hiBtn');
