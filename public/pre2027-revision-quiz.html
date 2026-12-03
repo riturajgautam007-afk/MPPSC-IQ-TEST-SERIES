@@ -562,7 +562,7 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
    }
   }
   /* If this question has an existing answer in the bundled question data, keep it selected automatically. */
-  const originals=[q.innerHTML,...opts.map(o=>o.innerHTML),exp?.innerHTML||''];
+  const tableCells=[...card.querySelectorAll('.match-table:not(.answer-match-table) th,.match-table:not(.answer-match-table) td')];const tableOriginals=tableCells.map(el=>el.innerHTML);const originals=[q.innerHTML,...opts.map(o=>o.innerHTML),exp?.innerHTML||''];
   /* Keep the currently correct answer selected by default; editing text alone must remain saveable. */
   opts.forEach((o,i)=>{o.removeAttribute('data-ri-original-correct');if(i===answer)o.setAttribute('data-ri-original-correct','true');});
   const makeEditable=el=>{
@@ -579,6 +579,7 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
    o.appendChild(span);makeEditable(span);return span;
   });
   if(exp)makeEditable(exp);
+  tableCells.forEach(makeEditable);
   const actions=card.querySelector('.revision-question-actions')||card;
   const bar=document.createElement('div');bar.className='ri-actions ri-edit-toolbar';
   bar.innerHTML='<div class="ri-edit-heading">✎ प्रश्न संपादन</div><div class="ri-answer-picker"><span>सही उत्तर:</span>'+['A','B','C','D'].map((x,i)=>'<button type="button" data-ri-answer="'+i+'">'+x+'</button>').join('')+'</div><div class="ri-edit-buttons"><button type="button" class="ri-save" data-ri-save>✓ सेव करें</button><button type="button" class="ri-cancel" data-ri-cancel>रद्द करें</button></div><div class="ri-edit-hint" data-ri-message>हरा/गोल्ड विकल्प मौजूदा सही उत्तर है। उत्तर बदलना जरूरी नहीं—केवल टेक्स्ट बदलकर भी सेव कर सकते हैं।</div>';
@@ -593,17 +594,18 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
    card.classList.remove('ri-card-editing');bar.remove();delete card.dataset.riEditing;activeCard=null;
   };
   bar.querySelector('[data-ri-cancel]').onclick=()=>{
-   q.innerHTML=originals[0];opts.forEach((o,i)=>o.innerHTML=originals[i+1]);if(exp)exp.innerHTML=originals[5];finish();
+   q.innerHTML=originals[0];opts.forEach((o,i)=>o.innerHTML=originals[i+1]);if(exp)exp.innerHTML=originals[5];tableCells.forEach((el,i)=>{el.innerHTML=tableOriginals[i]??'';});finish();
   };
   bar.querySelector('[data-ri-save]').onclick=async()=>{
    const question=(q.innerText||q.textContent).replace(/^.*?\d+\.\s*/,'').trim();
    const options=spans.map(el=>(el.innerText||el.textContent).trim());
    const explanation=exp?(exp.innerText||exp.textContent).replace(/^(व्याख्या|Explanation):\s*/,'').trim():'';
+   const table_data=(()=>{const table=card.querySelector('.match-table:not(.answer-match-table)');if(!table)return null;const headers=[...table.querySelectorAll('thead th')].map(x=>(x.innerText||x.textContent).trim());const rows=[...table.querySelectorAll('tbody tr')].map(tr=>[...tr.querySelectorAll('td')].map(td=>(td.innerText||td.textContent).trim()));return headers.length&&rows.length?{headers,rows}:null;})();
    if(!question||options.some(x=>!x)){message.textContent='प्रश्न और चारों विकल्प खाली नहीं छोड़ें।';message.classList.add('error');return;}
    if(answer<0){message.textContent='मौजूदा सही उत्तर डेटा में नहीं मिला। सेव करने से पहले A/B/C/D में सही उत्तर चुनें।';message.classList.add('error');return;}
    const save=bar.querySelector('[data-ri-save]');save.disabled=true;save.textContent='सेव हो रहा है…';message.classList.remove('error');
    try{
-    const saved=await api('/admin/question-bank/'+id.unit+'/'+id.index,{q:question,options,answer,explanation},'PUT');
+    const saved=await api('/admin/question-bank/'+id.unit+'/'+id.index,{q:question,options,answer,explanation,table_data},'PUT');
     if(!saved||saved.ok!==true)throw new Error('सर्वर ने बदलाव सेव होने की पुष्टि नहीं की');
     message.textContent='✓ बदलाव सुरक्षित हो गए';save.textContent='सेव हो गया';
     window.dispatchEvent(new Event('mppsc-question-bank-updated'));
