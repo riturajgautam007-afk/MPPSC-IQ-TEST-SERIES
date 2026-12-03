@@ -600,6 +600,30 @@ html body #revisionQuizRoot #stickyMeta{
  #revisionQuizNative .bottom{bottom:calc(58px + env(safe-area-inset-bottom))!important;padding:5px!important}
 }
 </style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style id="mppsc-student-quiz-noto-serif-v1">
+/* Student-facing revision quiz typography */
+#revisionQuizNative #revisionQuizRoot .qtext,
+#revisionQuizNative #revisionQuizRoot .option,
+#revisionQuizNative #revisionQuizRoot .option *,
+#revisionQuizNative #revisionQuizRoot .letter,
+#revisionQuizNative #revisionQuizRoot .feedback,
+#revisionQuizNative #revisionQuizRoot .eng{
+ font-family:'Noto Serif Devanagari',serif!important;
+ font-optical-sizing:auto!important;
+ font-kerning:normal!important;
+ -webkit-font-smoothing:antialiased!important;
+ text-rendering:optimizeLegibility!important;
+}
+#revisionQuizNative #revisionQuizRoot .qtext{font-size:16px!important;font-weight:600!important;line-height:1.6!important;letter-spacing:0!important}
+#revisionQuizNative #revisionQuizRoot .option{font-size:15px!important;font-weight:500!important;line-height:1.5!important;letter-spacing:0!important}
+#revisionQuizNative #revisionQuizRoot .letter{font-size:15px!important;font-weight:700!important}
+@media(min-width:601px){
+ #revisionQuizNative #revisionQuizRoot .qtext{font-size:17px!important}
+ #revisionQuizNative #revisionQuizRoot .option{font-size:16px!important}
+}
+</style>
+
 </head><body><div class="app">
 <header class="top"><div class="logo" aria-label="IQ">IQ</div><div class="brand">MPPSC IQ<small>PRE 2027 · महाअभ्यास 2.0</small></div><button class="topbtn" id="themeBtn" title="Theme">☾</button><a class="topbtn" id="studentLogout" href="/api/auth/logout" onclick="try{sessionStorage.setItem('mppsc_iq_logged_out','1')}catch(e){}" style="text-decoration:none;font-size:13px">Logout</a></header>
 <main class="content">
@@ -640,7 +664,7 @@ function mountNativeRevisionQuiz(){
  const host=$('revisionQuizNative');if(!host||nativeRevisionQuizReady)return;nativeRevisionQuizReady=true;
  host.innerHTML='<div class="notice" role="status" aria-live="polite">क्विज़ लोड हो रहा है… कृपया प्रतीक्षा करें।</div>';
  (async()=>{try{
-  const response=await fetch('/pre2027-revision-quiz.html?v=20261203-fixedtop-v5',{credentials:'same-origin'});if(!response.ok)throw new Error('Quiz source load failed: '+response.status);
+  const response=await fetch('/pre2027-revision-quiz.html?v=20261203-student-serif-v1',{credentials:'same-origin'});if(!response.ok)throw new Error('Quiz source load failed: '+response.status);
   const parsed=new DOMParser().parseFromString(await response.text(),'text/html'),sourceScript=parsed.querySelector('body script[src],body script');if(!sourceScript)throw new Error('Quiz script not found');
   let quizSource=sourceScript.textContent||'';
   if(sourceScript.getAttribute('src')){const scriptResponse=await fetch(new URL(sourceScript.getAttribute('src'),location.origin).href,{credentials:'same-origin',cache:'force-cache'});if(!scriptResponse.ok)throw new Error('Quiz engine load failed: '+scriptResponse.status);quizSource=await scriptResponse.text();}
