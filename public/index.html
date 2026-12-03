@@ -1424,7 +1424,11 @@ function mountNativeRevisionQuiz(){
   quizSource=quizSource.replaceAll("window.scrollTo({top:0,behavior:'smooth'});","");
   // Inject the already-authenticated main-platform role directly into the quiz runtime.
   // This avoids relying on window globals across the isolated native quiz runner.
-  const mainQuizRole=(window.__MPPSC_MAIN_USER_ROLE||(me&&me.role)||'student');
+  // Re-check the role from the main platform session at the moment the quiz is mounted.
+  // This prevents a fast tap from racing the dashboard's initial /me request.
+  const mainQuizMe=await api('/me');
+  const mainQuizRole=mainQuizMe&&mainQuizMe.role?mainQuizMe.role:'student';
+  console.info('[MPPSC IQ] Revision quiz role:',mainQuizRole);
   const adminDetector="async function detectRevisionAdmin(){try{const me=await revisionApi('/me');revisionAdmin=me.role==='admin';if(revisionAdmin)render();}catch(e){revisionAdmin=false;}}";
   const injectedAdminDetector="async function detectRevisionAdmin(){revisionAdmin="+JSON.stringify(mainQuizRole)+"==='admin';if(revisionAdmin)render();}";
   quizSource=quizSource.replace(adminDetector,injectedAdminDetector);
