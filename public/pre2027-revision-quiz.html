@@ -1668,10 +1668,10 @@ body::after{
     .topsticky>.langbar>button:focus,.topsticky>.langbar>button:focus-visible{outline:0!important;outline-offset:0!important}
     @media(max-width:600px){.topsticky>.unitbar{gap:5px!important;padding:8px 10px!important}.topsticky>.unitbar>button{height:46px!important;min-height:46px!important;max-height:46px!important;font-size:clamp(10px,2.6vw,13px)!important}.topsticky>.langbar{gap:8px!important;padding:9px 10px!important}.topsticky>.langbar>button,.topsticky>.langbar>#themeBtn,.topsticky>.langbar>#oneLinerModeBtn,.topsticky>.langbar>#themeBtn,.topsticky>.langbar>#oneLinerModeBtn{height:40px!important;min-height:40px!important;max-height:40px!important;font-size:clamp(11px,2.6vw,14px)!important}}
   `;
-  function applyStudentMode(){
+  function applyStudentMode(isAdmin){
     let style=document.getElementById('mppsc-student-mode-style');
     if(!style){style=document.createElement('style');style.id='mppsc-student-mode-style';(document.head||document.documentElement).appendChild(style);}
-    style.textContent=hidden+layout;
+    style.textContent=(isAdmin?'':hidden)+layout;
     const bar=document.querySelector('.topsticky>.langbar');
     if(bar){bar.style.setProperty('display','grid','important');bar.style.setProperty('grid-template-columns','repeat(2,minmax(0,1fr))','important');}
     ['themeBtn','oneLinerModeBtn'].forEach(id=>{
@@ -1687,8 +1687,11 @@ body::after{
       b.style.setProperty('transform','none','important');
     });
   }
-  /* The student toolbar is static: apply once, avoid observing every quiz DOM update. */
-  applyStudentMode();
+  /* Hide editing controls only after the API confirms this is not an admin session. */
+  fetch('https://mppsc-iq-telegram-platform-mdri.onrender.com/api/me',{credentials:'include',cache:'no-store'})
+    .then(r=>{if(!r.ok)throw new Error('Admin status unavailable');return r.json();})
+    .then(me=>applyStudentMode(me.role==='admin'))
+    .catch(()=>{ /* Fail open: never hide admin controls when role cannot be verified. */ });
 })();
 </script></body>
 </html>
