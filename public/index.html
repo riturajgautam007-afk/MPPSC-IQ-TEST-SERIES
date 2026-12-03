@@ -500,6 +500,79 @@ html body #revisionQuizRoot #stickyMeta{
  #revisionQuizRoot .one-liner-question{font-size:15px!important;line-height:1.6!important}
 }
 
+</style><style>
+
+/* MPPSC IQ revision quiz: compact, always-available controls */
+.revision-quiz-native .topsticky{
+ position:sticky!important;top:0!important;z-index:45!important;
+ max-height:38vh;overflow-y:auto;overscroll-behavior:contain;
+ scrollbar-width:none;background:rgba(15,19,26,.97)!important;
+ backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+ box-shadow:0 5px 16px #0005!important
+}
+.revision-quiz-native .topsticky::-webkit-scrollbar{display:none}
+.revision-quiz-native .header{padding:7px 12px!important;min-height:54px!important}
+.revision-quiz-native .identity-box{gap:9px!important}
+.revision-quiz-native .brand{font-size:clamp(19px,4vw,25px)!important;line-height:1.1!important}
+.revision-quiz-native .title{font-size:clamp(12px,2.5vw,15px)!important;line-height:1.2!important}
+.revision-quiz-native #unitbar{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:5px!important;padding:7px!important;margin:5px 8px!important;
+ border-radius:13px!important
+}
+.revision-quiz-native #unitbar button{
+ min-height:34px!important;height:auto!important;padding:6px 4px!important;
+ font-size:12px!important;line-height:1.15!important;border-radius:9px!important
+}
+.revision-quiz-native .langbar{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:6px!important;padding:5px 8px!important;margin:0!important
+}
+.revision-quiz-native .langbar button{
+ min-height:33px!important;height:auto!important;padding:6px 8px!important;
+ font-size:12px!important;border-radius:9px!important
+}
+.revision-quiz-native #stickyMeta{
+ display:flex!important;gap:8px!important;justify-content:space-between!important;
+ padding:5px 9px!important;margin:0!important;font-size:10px!important;line-height:1.2!important
+}
+.revision-quiz-native .wrap{margin-top:8px!important}
+.revision-quiz-native .bottom{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:5px!important;padding:7px!important;margin:8px 0 10px!important;
+ position:sticky!important;bottom:calc(66px + env(safe-area-inset-bottom))!important;
+ z-index:35!important;border-radius:12px!important;
+ background:rgba(20,25,34,.97)!important;backdrop-filter:blur(14px);
+ -webkit-backdrop-filter:blur(14px)
+}
+.revision-quiz-native .bottom>button,
+.revision-quiz-native .bottom>.score-chip{
+ width:100%!important;min-width:0!important;min-height:32px!important;
+ height:auto!important;padding:6px 4px!important;font-size:11px!important;
+ line-height:1.15!important;white-space:normal!important;border-radius:8px!important
+}
+.revision-quiz-native .bottom>.score-chip{grid-column:1/-1;min-height:27px!important}
+.revision-quiz-native .bottom .mixbar{
+ grid-column:1/-1!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ width:100%!important;gap:5px!important;padding:0!important;margin:0!important
+}
+.revision-quiz-native .bottom .mixbar button{
+ min-width:0!important;min-height:32px!important;padding:6px 5px!important;
+ font-size:11px!important;line-height:1.15!important;white-space:normal!important
+}
+@media(max-width:600px){
+ .revision-quiz-native .topsticky{max-height:36vh!important}
+ .revision-quiz-native .header{padding:6px 9px!important}
+ .revision-quiz-native #unitbar{gap:4px!important;padding:6px!important;margin:4px 6px!important}
+ .revision-quiz-native #unitbar button{min-height:31px!important;font-size:11px!important;padding:5px 2px!important}
+ .revision-quiz-native .langbar{padding:4px 7px!important;gap:5px!important}
+ .revision-quiz-native .langbar button{min-height:30px!important;font-size:11px!important;padding:5px 6px!important}
+ .revision-quiz-native #stickyMeta{font-size:9px!important;padding:4px 7px!important}
+ .revision-quiz-native .bottom{gap:4px!important;padding:6px!important;bottom:calc(62px + env(safe-area-inset-bottom))!important}
+ .revision-quiz-native .bottom>button,.revision-quiz-native .bottom>.score-chip{font-size:10px!important;min-height:29px!important;padding:5px 3px!important}
+ .revision-quiz-native .bottom .mixbar button{font-size:10px!important;min-height:29px!important}
+}
+
 </style></head><body><div class="app">
 <header class="top"><div class="logo" aria-label="IQ">IQ</div><div class="brand">MPPSC IQ<small>PRE 2027 · महाअभ्यास 2.0</small></div><button class="topbtn" id="themeBtn" title="Theme">☾</button><a class="topbtn" id="studentLogout" href="/api/auth/logout" onclick="try{sessionStorage.setItem('mppsc_iq_logged_out','1')}catch(e){}" style="text-decoration:none;font-size:13px">Logout</a></header>
 <main class="content">
