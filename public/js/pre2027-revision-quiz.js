@@ -375,7 +375,7 @@ async function restoreRevisionQuestion(unit,index){
  if(!revisionAdmin||!confirm('क्या इस प्रश्न को फिर से प्रकाशित करना है?'))return;
  try{await revisionApi('/admin/question-bank/'+unit+'/'+index,{method:'DELETE'});location.reload();}catch(e){alert(e.message);}
 }
-async function detectRevisionAdmin(){try{const me=await revisionApi('/me');revisionAdmin=me.role==='admin';if(revisionAdmin)render();}catch(e){revisionAdmin=false;}}
+async function detectRevisionAdmin(){/* Student-facing Quiz App is always read-only. Admin question editing is available only in the separate Admin Panel. */revisionAdmin=false;}
 
 render();
 setTimeout(()=>restoreRevisionCloudState(),700);
