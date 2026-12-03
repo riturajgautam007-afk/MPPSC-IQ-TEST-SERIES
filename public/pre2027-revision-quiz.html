@@ -354,7 +354,7 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
 
 /* Candidate analysis: 10 units in two compact rows (5 + 5) */
 .performance-panel .unit-quick-grid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:6px!important;margin:8px 0!important}
-.performance-panel .unit-quick-card{padding:4px!important;border-radius:8px!important;min-width:0!important}
+.performance-panel .unit-quick-card{padding:6px 4px!important;border-radius:8px!important;min-width:0!important}
 .performance-panel .unit-quick-head{display:flex;flex-direction:column;gap:2px!important;align-items:center!important}
 .performance-panel .unit-quick-head b,.performance-panel .unit-quick-head span{font-size:9px!important;line-height:1.2}
 .performance-panel .unit-quick-progress{height:3px!important;margin:5px 0!important}
@@ -478,45 +478,7 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
 /* Auto-generated one-liner revision view */
 .one-liner-card{background:#fff;border:1px solid #d9e2ed;border-left:4px solid #c49a3a;border-radius:12px;padding:13px 14px;margin:0 0 10px;box-shadow:0 3px 12px rgba(14,38,68,.055)}.one-liner-number{font-size:10px;font-weight:800;letter-spacing:.45px;color:#8a6821;margin-bottom:7px}.one-liner-question{font-size:15px;line-height:1.6;font-weight:750;color:#172a44}.one-liner-answer{display:flex;gap:9px;align-items:flex-start;margin-top:9px;padding:9px 10px;border-radius:9px;background:#edf6f0;border:1px solid #d3e8da;color:#174b31;font-size:14px;line-height:1.5}.one-liner-answer span{font-weight:900;white-space:nowrap}.one-liner-answer b{font-weight:800}@media(max-width:600px){.one-liner-card{padding:11px 12px;margin-bottom:8px}.one-liner-question{font-size:14px}.one-liner-answer{font-size:13px;padding:8px}}
 </style>
-<style id="revision-question-actions-style">.revision-question-actions{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 1px;justify-content:flex-start}.revision-q-action{border:1px solid #c5a24d;border-radius:6px;padding:4px 7px;background:#17395e;color:#fff0c3;font-size:9px;line-height:1.15;font-weight:650;cursor:pointer;min-height:24px;width:auto;flex:0 0 auto;box-shadow:none}.revision-q-action.saved{background:#1d6848;border-color:#58bd8d;color:#fff}body.dark .revision-q-action{background:#1b3c61;color:#ffe4a0;border-color:#b99443}@media(max-width:480px){.revision-q-action{flex:0 0 auto;font-size:9px;padding:4px 6px;min-height:23px}}</style><style id="mppsc-mobile-touch-scroll-stability-v1">
-/* Native vertical scrolling and reliable taps in Android WebView */
-html{
-  height:auto!important;min-height:100%!important;
-  overflow-x:hidden!important;overflow-y:auto!important;
-  -webkit-overflow-scrolling:touch!important;
-  overscroll-behavior-y:contain!important;
-  touch-action:pan-y pinch-zoom!important;
-  scroll-behavior:auto!important;
-}
-body{
-  min-height:100vh!important;height:auto!important;
-  overflow-x:hidden!important;overflow-y:visible!important;
-  touch-action:pan-y pinch-zoom!important;
-  -webkit-overflow-scrolling:touch!important;
-  overscroll-behavior-y:contain!important;
-}
-.topsticky,.header,.unitbar,.langbar,.meta,.bottom{
-  touch-action:pan-y pinch-zoom!important;
-}
-button,.option,[role="button"]{
-  touch-action:manipulation!important;
-  -webkit-tap-highlight-color:transparent!important;
-  -webkit-touch-callout:none!important;
-}
-.option{user-select:none!important;-webkit-user-select:none!important}
-.match-table-wrap,.analysis-table-wrap,.analysis-tabs,.program-units{
-  overflow-x:auto!important;overflow-y:hidden!important;
-  -webkit-overflow-scrolling:touch!important;
-  overscroll-behavior-x:contain!important;
-  touch-action:pan-x pan-y pinch-zoom!important;
-}
-#questions,.wrap,.card{touch-action:pan-y pinch-zoom!important}
-@media(prefers-reduced-motion:reduce){
- html{scroll-behavior:auto!important}
- *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
-}
-</style>
-</head><body><div class="topsticky"><header class="header"><div class="identity-box"><div class="brand">MPPSC IQ</div><div class="identity-divider"></div><div class="title">MPPSC PRE 2027 PROGRAM</div></div></header><nav class="unitbar" id="unitbar" aria-label="Select Unit"><button id="unit1Btn" class="" onclick="setUnit(1)">UNIT 1</button><button id="unit2Btn" class="active" onclick="setUnit(2)">UNIT 2</button><button id="unit3Btn" class="" onclick="setUnit(3)">UNIT 3</button><button id="unit4Btn" class="" onclick="setUnit(4)">UNIT 4</button><button id="unit5Btn" class="" onclick="setUnit(5)">UNIT 5</button><button id="unit6Btn" class="" onclick="setUnit(6)">UNIT 6</button><button id="unit7Btn" class="" onclick="setUnit(7)">UNIT 7</button><button id="unit8Btn" class="" onclick="setUnit(8)">UNIT 8</button><button id="unit9Btn" class="" onclick="setUnit(9)">UNIT 9</button><button id="unit10Btn" class="" onclick="setUnit(10)">UNIT 10</button><button id="pyqBtn" class="" onclick="setPYQs()">PYQs</button><button id="analysisBtn" class="" onclick="showAnalysis()">ANALYSIS</button></nav><div class="langbar" aria-label="क्विज़ सेटिंग"><button id="themeBtn" onclick="toggleTheme()" aria-label="Toggle dark and light mode">🌙 डार्क मोड</button><button id="oneLinerModeBtn" onclick="toggleOneLinerMode()" aria-pressed="false">⚡ वन लाइनर</button></div><div class="meta" id="stickyMeta"><span id="pageInfo"></span><span id="score">Attempted: 0 | Correct: 0</span></div></div><main class="wrap"><div class="progress-track"><div id="progressFill" class="progress-fill"></div></div><div id="reviewNote" class="review-note"></div><div id="questions"></div></main><div class="bottom"><span class="score-chip" id="bottomScore" aria-live="polite">Total Score: 0</span><button onclick="changePage(-1)" id="backBtn">← Previous Page</button><button onclick="changePage(1)" id="nextBtn">Next Page →</button><button onclick="showWrong()">Wrong Questions</button><button onclick="refreshAll()">↻ Refresh</button><div class="mixbar" aria-label="Question order controls"><button id="shuffleUnitBtn" onclick="shuffleCurrentUnit()">↻ इस यूनिट के प्रश्न Shuffle</button><button id="mixAllBtn" onclick="mixAllUnits()">⇄ सभी यूनिट के प्रश्न मिक्स</button></div></div><script src="/js/pre2027-revision-quiz.js?v=20261203-noto-serif-v8"></script><script id="fast-unit-loading-fix">
+<style id="revision-question-actions-style">.revision-question-actions{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 1px;justify-content:flex-start}.revision-q-action{border:1px solid #c5a24d;border-radius:6px;padding:4px 7px;background:#17395e;color:#fff0c3;font-size:9px;line-height:1.15;font-weight:650;cursor:pointer;min-height:24px;width:auto;flex:0 0 auto;box-shadow:none}.revision-q-action.saved{background:#1d6848;border-color:#58bd8d;color:#fff}body.dark .revision-q-action{background:#1b3c61;color:#ffe4a0;border-color:#b99443}@media(max-width:480px){.revision-q-action{flex:0 0 auto;font-size:9px;padding:4px 6px;min-height:23px}}</style></head><body><div class="topsticky"><header class="header"><div class="identity-box"><div class="brand">MPPSC IQ</div><div class="identity-divider"></div><div class="title">MPPSC PRE 2027 PROGRAM</div></div></header><nav class="unitbar" id="unitbar" aria-label="Select Unit"><button id="unit1Btn" class="" onclick="setUnit(1)">UNIT 1</button><button id="unit2Btn" class="active" onclick="setUnit(2)">UNIT 2</button><button id="unit3Btn" class="" onclick="setUnit(3)">UNIT 3</button><button id="unit4Btn" class="" onclick="setUnit(4)">UNIT 4</button><button id="unit5Btn" class="" onclick="setUnit(5)">UNIT 5</button><button id="unit6Btn" class="" onclick="setUnit(6)">UNIT 6</button><button id="unit7Btn" class="" onclick="setUnit(7)">UNIT 7</button><button id="unit8Btn" class="" onclick="setUnit(8)">UNIT 8</button><button id="unit9Btn" class="" onclick="setUnit(9)">UNIT 9</button><button id="unit10Btn" class="" onclick="setUnit(10)">UNIT 10</button><button id="pyqBtn" class="" onclick="setPYQs()">PYQs</button><button id="analysisBtn" class="" onclick="showAnalysis()">ANALYSIS</button></nav><div class="langbar" aria-label="क्विज़ सेटिंग"><button id="themeBtn" onclick="toggleTheme()" aria-label="Toggle dark and light mode">🌙 डार्क मोड</button><button id="oneLinerModeBtn" onclick="toggleOneLinerMode()" aria-pressed="false">⚡ वन लाइनर</button></div><div class="meta" id="stickyMeta"><span id="pageInfo"></span><span id="score">Attempted: 0 | Correct: 0</span></div></div><main class="wrap"><div class="progress-track"><div id="progressFill" class="progress-fill"></div></div><div id="reviewNote" class="review-note"></div><div id="questions"></div></main><div class="bottom"><span class="score-chip" id="bottomScore" aria-live="polite">Total Score: 0</span><button onclick="changePage(-1)" id="backBtn">← Previous Page</button><button onclick="changePage(1)" id="nextBtn">Next Page →</button><button onclick="showWrong()">Wrong Questions</button><button onclick="refreshAll()">↻ Refresh</button><div class="mixbar" aria-label="Question order controls"><button id="shuffleUnitBtn" onclick="shuffleCurrentUnit()">↻ इस यूनिट के प्रश्न Shuffle</button><button id="mixAllBtn" onclick="mixAllUnits()">⇄ सभी यूनिट के प्रश्न मिक्स</button></div></div><script src="/js/pre2027-revision-quiz.js?v=20261203-noto-serif-v8"></script><script id="fast-unit-loading-fix">
 /* Render the selected unit immediately; fetch bank additions in the background. */
 (function(){
  const originalLoad = loadQuestionBankAdditions;
@@ -537,7 +499,7 @@ button,.option,[role="button"]{
      document.querySelector('.title').textContent='MPPSC PRE 2027 PROGRAM';
      render();
      scheduleRevisionProgressSync();
-     window.scrollTo({top:0,behavior:'auto'});
+     window.scrollTo({top:0,behavior:'smooth'});
      if(!questionBankAdditionsLoaded && !syncRunning){
        syncRunning=true;
        originalLoad().then(()=>{
@@ -654,7 +616,7 @@ button,.option,[role="button"]{
   };
   q.focus();
   try{const range=document.createRange();range.selectNodeContents(q);range.collapse(false);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);}catch(e){}
-  card.scrollIntoView({behavior:'auto',block:'center'});
+  card.scrollIntoView({behavior:'smooth',block:'center'});
  }
  function startDelete(btn){
   const id=ids(btn,'deleteRevisionQuestion'),card=cardFor(btn);if(!id||!card)return;
@@ -1462,7 +1424,7 @@ body{font-family:'Noto Sans Devanagari','Noto Sans',Arial,sans-serif!important;p
 .topsticky>.unitbar>button.active,.topsticky>.unitbar>button[aria-pressed="true"]{outline:3px solid #f5dc84!important;outline-offset:2px!important;filter:brightness(1.13)!important;box-shadow:0 0 0 5px #f5dc8430,inset 0 1px 0 #fff8!important}
 .topsticky>.unitbar>button:active{transform:scale(.97)!important}
 .topsticky .langbar{display:flex!important;gap:8px!important;padding:7px 11px!important;background:transparent!important;border:0!important;box-shadow:none!important}
-.topsticky .langbar button{min-height:42px!important;padding:7px 10px!important;border:1px solid #637b98!important;border-radius:12px!important;background:#172a42!important;color:#e5eefb!important;font-size:clamp(11px,2.6vw,14px)!important;font-weight:800!important;box-shadow:inset 0 1px 0 #ffffff20!important}
+.topsticky .langbar button{min-height:42px!important;padding:7px 10px!important;border:1px solid #637b98!important;border-radius:12px!important;background:#172a42!important;color:#e5eefb!important;font-size:clamp(12px,3vw,16px)!important;font-weight:800!important;box-shadow:inset 0 1px 0 #ffffff20!important}
 .topsticky .langbar button.active{background:linear-gradient(135deg,#e8ca72,#bd9235)!important;color:#14243a!important;border-color:#f4d983!important}
 .topsticky #stickyMeta{display:flex!important;gap:12px!important;justify-content:flex-start!important;overflow-x:auto!important;white-space:nowrap!important;padding:8px 12px!important;background:#17263b!important;border-top:1px solid #455a75!important;border-bottom:1px solid #62748a!important;color:#dce7f7!important;font-size:clamp(10px,2.8vw,15px)!important;font-weight:750!important;scrollbar-width:none!important}
 .topsticky #stickyMeta::-webkit-scrollbar{display:none!important}
@@ -1631,8 +1593,8 @@ body>.bottom>.mixbar button{min-width:0!important;width:100%!important;white-spa
  const root=document.documentElement,top=document.querySelector('body>.topsticky'),bottom=document.querySelector('body>.bottom');
  function measure(){if(top)root.style.setProperty('--mppsc-top-height',Math.ceil(top.getBoundingClientRect().height)+'px');if(bottom)root.style.setProperty('--mppsc-bottom-height',Math.ceil(bottom.getBoundingClientRect().height)+'px');}
  measure();window.addEventListener('resize',measure,{passive:true});window.addEventListener('orientationchange',()=>setTimeout(measure,100));
- /* ResizeObserver is sufficient; avoid a subtree MutationObserver on every question render. */
  if(window.ResizeObserver){const ro=new ResizeObserver(measure);if(top)ro.observe(top);if(bottom)ro.observe(bottom);}
+ if(window.MutationObserver){const mo=new MutationObserver(measure);if(top)mo.observe(top,{subtree:true,childList:true,attributes:true,characterData:true});if(bottom)mo.observe(bottom,{subtree:true,childList:true,attributes:true,characterData:true});}
  window.addEventListener('load',measure,{once:true});setTimeout(measure,250);setTimeout(measure,1000);
 })();
 </script>
@@ -1654,44 +1616,22 @@ body::after{
 <script id="mppsc-student-mode-host-guard">
 (function(){
   if(location.hostname !== 'mppsc-iq-install.onrender.com') return;
-  const hidden = '.revision-question-actions,.revision-q-action,.ri-edit-toolbar,.ri-delete-confirm,.ri-editor{display:none!important;visibility:hidden!important;pointer-events:none!important}';
-  const layout = `
-    html,body{max-width:100%!important;overflow-x:hidden!important}
-    .topsticky,.topsticky>.unitbar{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
-    .topsticky>.unitbar{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:5px!important;padding:9px 11px!important;margin:0!important;overflow:hidden!important}
-    .topsticky>.unitbar>button{width:100%!important;min-width:0!important;max-width:100%!important;min-height:48px!important;height:48px!important;max-height:48px!important;box-sizing:border-box!important;margin:0!important;transform:none!important;outline:0!important;outline-offset:0!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 2px 5px rgba(0,0,0,.16)!important;white-space:nowrap!important;overflow:hidden!important}
-    .topsticky>.unitbar>button.active,.topsticky>.unitbar>button[aria-pressed=true],.topsticky>.unitbar>button:focus,.topsticky>.unitbar>button:focus-visible{outline:0!important;outline-offset:0!important;transform:none!important;box-shadow:inset 0 0 0 2px rgba(245,220,132,.7),0 2px 5px rgba(0,0,0,.16)!important}
-    .topsticky>.langbar{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch!important;gap:8px!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;padding:9px 11px!important;overflow:hidden!important}
-    .topsticky>.langbar>button,.topsticky>.langbar>#themeBtn,.topsticky>.langbar>#oneLinerModeBtn{display:flex!important;align-items:center!important;justify-content:center!important;flex:none!important;width:100%!important;min-width:0!important;max-width:100%!important;height:40px!important;min-height:40px!important;max-height:40px!important;box-sizing:border-box!important;margin:0!important;padding:4px!important;border-radius:12px!important;text-align:center!important;white-space:nowrap!important;line-height:1.15!important;font-size:clamp(11px,2.6vw,14px)!important;overflow:hidden!important}
-    .topsticky>.langbar>#themeBtn{height:40px!important;min-height:40px!important;max-height:40px!important;padding:4px!important}
-    .topsticky>.langbar>#oneLinerModeBtn{height:40px!important;min-height:40px!important;max-height:40px!important;padding:4px!important}
-    .topsticky>.langbar>button:focus,.topsticky>.langbar>button:focus-visible{outline:0!important;outline-offset:0!important}
-    @media(max-width:600px){.topsticky>.unitbar{gap:5px!important;padding:8px 10px!important}.topsticky>.unitbar>button{height:46px!important;min-height:46px!important;max-height:46px!important;font-size:clamp(10px,2.6vw,13px)!important}.topsticky>.langbar{gap:8px!important;padding:9px 10px!important}.topsticky>.langbar>button,.topsticky>.langbar>#themeBtn,.topsticky>.langbar>#oneLinerModeBtn,.topsticky>.langbar>#themeBtn,.topsticky>.langbar>#oneLinerModeBtn{height:40px!important;min-height:40px!important;max-height:40px!important;font-size:clamp(11px,2.6vw,14px)!important}}
-  `;
-  function applyStudentMode(isAdmin){
-    let style=document.getElementById('mppsc-student-mode-style');
-    if(!style){style=document.createElement('style');style.id='mppsc-student-mode-style';(document.head||document.documentElement).appendChild(style);}
-    style.textContent=(isAdmin?'':hidden)+layout;
-    const bar=document.querySelector('.topsticky>.langbar');
-    if(bar){bar.style.setProperty('display','grid','important');bar.style.setProperty('grid-template-columns','repeat(2,minmax(0,1fr))','important');}
-    ['themeBtn','oneLinerModeBtn'].forEach(id=>{
-      const b=document.getElementById(id);if(!b)return;
-      ['height','min-height','max-height'].forEach(p=>b.style.setProperty(p,'40px','important'));
-      b.style.setProperty('width','100%','important');b.style.setProperty('min-width','0','important');
-      b.style.setProperty('box-sizing','border-box','important');b.style.setProperty('display','flex','important');
-      b.style.setProperty('align-items','center','important');b.style.setProperty('justify-content','center','important');
-      b.style.setProperty('margin','0','important');b.style.setProperty('padding','6px 4px','important');
-    });
-    document.querySelectorAll('.topsticky>.unitbar>button').forEach(b=>{
-      b.style.setProperty('outline','0','important');b.style.setProperty('outline-offset','0','important');
-      b.style.setProperty('transform','none','important');
-    });
+  const css = [
+    '.revision-question-actions',
+    '.revision-q-action',
+    '.ri-edit-toolbar',
+    '.ri-delete-confirm',
+    '.ri-editor'
+  ].join(',') + '{display:none!important;visibility:hidden!important;pointer-events:none!important}';
+  function applyStudentMode(){
+    if(document.getElementById('mppsc-student-mode-style')) return;
+    const style=document.createElement('style');
+    style.id='mppsc-student-mode-style';
+    style.textContent=css;
+    (document.head||document.documentElement).appendChild(style);
   }
-  /* Hide editing controls only after the API confirms this is not an admin session. */
-  fetch('https://mppsc-iq-telegram-platform-mdri.onrender.com/api/me',{credentials:'include',cache:'no-store'})
-    .then(r=>{if(!r.ok)throw new Error('Admin status unavailable');return r.json();})
-    .then(me=>applyStudentMode(me.role==='admin'))
-    .catch(()=>{ /* Fail open: never hide admin controls when role cannot be verified. */ });
+  applyStudentMode();
+  new MutationObserver(applyStudentMode).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script></body>
 </html>
