@@ -573,7 +573,32 @@ html body #revisionQuizRoot #stickyMeta{
  .revision-quiz-native .bottom .mixbar button{font-size:10px!important;min-height:29px!important}
 }
 
-</style></head><body><div class="app">
+</style>
+<!-- mppsc-embedded-quiz-sticky-fix-v4 -->
+<style id="mppsc-embedded-quiz-sticky-fix-v4">
+/* The quiz is mounted inside #revisionQuizNative; its wrapper rules override the standalone page. */
+#revisionQuizNative .topsticky{
+ position:sticky!important;top:74px!important;z-index:9!important;
+ max-height:none!important;height:auto!important;overflow:visible!important;
+ overscroll-behavior:auto!important;scrollbar-width:auto!important;
+}
+#revisionQuizNative .topsticky .header,
+#revisionQuizNative .topsticky #unitbar,
+#revisionQuizNative .topsticky .langbar,
+#revisionQuizNative .topsticky #stickyMeta{position:relative!important;top:auto!important}
+#revisionQuizNative .bottom{
+ position:fixed!important;left:0!important;right:0!important;
+ bottom:calc(58px + env(safe-area-inset-bottom))!important;
+ z-index:30!important;width:100%!important;max-width:820px!important;
+ margin:0 auto!important;border-radius:12px 12px 0 0!important;
+}
+#revisionQuizNative .wrap{padding-bottom:180px!important}
+@media(max-width:600px){
+ #revisionQuizNative .topsticky{top:74px!important;max-height:none!important;overflow:visible!important}
+ #revisionQuizNative .bottom{bottom:calc(58px + env(safe-area-inset-bottom))!important;padding:5px!important}
+}
+</style>
+</head><body><div class="app">
 <header class="top"><div class="logo" aria-label="IQ">IQ</div><div class="brand">MPPSC IQ<small>PRE 2027 · महाअभ्यास 2.0</small></div><button class="topbtn" id="themeBtn" title="Theme">☾</button><a class="topbtn" id="studentLogout" href="/api/auth/logout" onclick="try{sessionStorage.setItem('mppsc_iq_logged_out','1')}catch(e){}" style="text-decoration:none;font-size:13px">Logout</a></header>
 <main class="content">
 <section class="view active" id="home"><div class="hero"><div class="eyebrow">LET'S PREPARE · MPPSC IQ</div><h1>आपकी सफलता की तैयारी</h1><p>MPPSC PRE 2027 · महाअभ्यास 2.0</p></div>
