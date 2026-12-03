@@ -1422,8 +1422,12 @@ function mountNativeRevisionQuiz(){
 
   // Prevent unit changes from forcibly jumping the page to the top.
   quizSource=quizSource.replaceAll("window.scrollTo({top:0,behavior:'smooth'});","");
-  // Use the authenticated main-platform role for quiz editing; do not depend on a second WebView cookie check.
-  quizSource=quizSource.replace("async function detectRevisionAdmin(){try{const me=await revisionApi('/me');revisionAdmin=me.role==='admin';if(revisionAdmin)render();}catch(e){revisionAdmin=false;}}","async function detectRevisionAdmin(){revisionAdmin=window.__MPPSC_MAIN_USER_ROLE==='admin';if(revisionAdmin)render();}");
+  // Inject the already-authenticated main-platform role directly into the quiz runtime.
+  // This avoids relying on window globals across the isolated native quiz runner.
+  const mainQuizRole=(window.__MPPSC_MAIN_USER_ROLE||(me&&me.role)||'student');
+  const adminDetector="async function detectRevisionAdmin(){try{const me=await revisionApi('/me');revisionAdmin=me.role==='admin';if(revisionAdmin)render();}catch(e){revisionAdmin=false;}}";
+  const injectedAdminDetector="async function detectRevisionAdmin(){revisionAdmin="+JSON.stringify(mainQuizRole)+"==='admin';if(revisionAdmin)render();}";
+  quizSource=quizSource.replace(adminDetector,injectedAdminDetector);
   // Preserve the admin question-bank API's PUT method.
   quizSource=quizSource.replace("{method:'POST',body:JSON.stringify({q:question,options,answer,explanation,en:q.en||''})}","{method:'PUT',body:JSON.stringify({q:question,options,answer,explanation,en:q.en||''})}");
   const runner=document.createElement('script');
