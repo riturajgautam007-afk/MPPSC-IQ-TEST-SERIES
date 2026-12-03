@@ -1649,9 +1649,8 @@ body::after{
       b.style.setProperty('transform','none','important');
     });
   }
+  /* The student toolbar is static: apply once, avoid observing every quiz DOM update. */
   applyStudentMode();
-  new MutationObserver(applyStudentMode).observe(document.documentElement,{childList:true,subtree:true});
-  window.addEventListener('resize',applyStudentMode,{passive:true});
 })();
 </script></body>
 </html>
