@@ -485,6 +485,7 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
  let syncRunning = false;
  window.setUnit = setUnit = async function(n){
    try {
+     revisionUnitManuallySelected=true;
      persistRevisionLocalSession();
      if(activeUnit>=1 && activeUnit<=10) scheduleRevisionProgressSync();
      const saved=revisionUnitSessions[String(n)];
