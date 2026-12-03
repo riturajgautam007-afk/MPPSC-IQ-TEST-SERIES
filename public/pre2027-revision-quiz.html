@@ -1613,5 +1613,25 @@ body::after{
 }
 </style>
 
-</body>
+<script id="mppsc-student-mode-host-guard">
+(function(){
+  if(location.hostname !== 'mppsc-iq-install.onrender.com') return;
+  const css = [
+    '.revision-question-actions',
+    '.revision-q-action',
+    '.ri-edit-toolbar',
+    '.ri-delete-confirm',
+    '.ri-editor'
+  ].join(',') + '{display:none!important;visibility:hidden!important;pointer-events:none!important}';
+  function applyStudentMode(){
+    if(document.getElementById('mppsc-student-mode-style')) return;
+    const style=document.createElement('style');
+    style.id='mppsc-student-mode-style';
+    style.textContent=css;
+    (document.head||document.documentElement).appendChild(style);
+  }
+  applyStudentMode();
+  new MutationObserver(applyStudentMode).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script></body>
 </html>
