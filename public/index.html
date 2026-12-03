@@ -484,6 +484,7 @@ function mountNativeRevisionQuiz(){
   <nav class="unitbar" id="unitbar" aria-label="यूनिट चुनें">${Array.from({length:10},(_,i)=>`<button type="button" id="unit${i+1}Btn" onclick="setUnit(${i+1})"><span class="native-unit-icon">▦</span><span>यूनिट ${String(i+1).padStart(2,'0')}</span></button>`).join('')}<button type="button" id="pyqBtn" onclick="setPYQs()"><span class="native-unit-icon">📚</span><span>PYQ टेस्ट</span></button><button type="button" id="analysisBtn" onclick="showAnalysis()"><span class="native-unit-icon">▤</span><span>एनालिसिस</span></button></nav>
    <div class="native-quiz-language" id="nativeQuizLanguage">
     <button type="button" id="nativeQuizBack" class="native-quiz-back" hidden>← यूनिट</button>
+    <button type="button" id="oneLinerModeBtn" class="qa-mode" onclick="toggleOneLinerMode()" aria-pressed="false">⚡ वन लाइनर</button>
     
     
     <button type="button" class="qa-prev" onclick="changePage(-1)">← पिछला</button>
