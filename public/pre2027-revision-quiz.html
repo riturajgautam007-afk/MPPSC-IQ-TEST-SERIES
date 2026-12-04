@@ -408,6 +408,41 @@ body.dark .statement-table th:first-child,body.dark .statement-table td:first-ch
 .performance-panel .wrong-unit-button:active{transform:scale(.96)}.performance-panel .wrong-unit-button b{font-size:10px;letter-spacing:.2px;color:#e8c477}.performance-panel .wrong-unit-button strong{font-size:20px;line-height:1.05;color:#fff}.performance-panel .wrong-unit-button span{font-size:9px;color:#c3cedd}.performance-panel .wrong-unit-button:disabled{opacity:.42;filter:saturate(.45);cursor:not-allowed;border-style:dashed}
 @media(max-width:420px){.performance-panel .wrong-unit-grid{gap:6px}.performance-panel .wrong-unit-button{min-height:73px;padding:6px 2px;border-radius:8px}.performance-panel .wrong-unit-button b{font-size:9px}.performance-panel .wrong-unit-button strong{font-size:18px}.performance-panel .wrong-unit-button span{font-size:8px}}
 
+
+/* Final compact equal-size settings and bottom toolbar flush with gold frame */
+.topsticky>.langbar{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ align-items:stretch!important;gap:7px!important;
+}
+.topsticky>.langbar>#themeBtn,
+.topsticky>.langbar>#oneLinerModeBtn{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:100%!important;min-width:0!important;max-width:100%!important;
+ height:36px!important;min-height:36px!important;max-height:36px!important;
+ box-sizing:border-box!important;margin:0!important;padding:3px 5px!important;
+ line-height:1.1!important;font-size:12px!important;white-space:nowrap!important;
+}
+body>.bottom{
+ position:fixed!important;left:5px!important;right:5px!important;
+ bottom:4px!important;width:auto!important;max-width:none!important;
+ box-sizing:border-box!important;margin:0!important;
+ padding:4px 4px 0!important;
+ border-bottom:0!important;border-radius:12px 12px 0 0!important;
+ z-index:2147482999!important;
+ background:rgba(8,25,46,.98)!important;
+}
+body>.bottom>.mixbar{padding-bottom:0!important;margin-bottom:0!important}
+body>.bottom>button,body>.bottom>.score-chip,
+body>.bottom>.mixbar button{box-sizing:border-box!important;min-width:0!important}
+@media(max-width:600px){
+ .topsticky>.langbar{gap:6px!important}
+ .topsticky>.langbar>#themeBtn,
+ .topsticky>.langbar>#oneLinerModeBtn{
+   height:34px!important;min-height:34px!important;max-height:34px!important;
+   font-size:11px!important;padding:3px!important
+ }
+ body>.bottom{left:4px!important;right:4px!important;bottom:4px!important;padding:3px 3px 0!important}
+}
 </style>
 <style>
 /* Slightly shorter candidate performance header and panel */
