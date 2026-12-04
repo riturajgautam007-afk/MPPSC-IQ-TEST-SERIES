@@ -1710,23 +1710,23 @@ body::after{
 
 <script id="mppsc-student-mode-host-guard">
 (function(){
-  if(location.hostname !== 'mppsc-iq-install.onrender.com') return;
-  const css = [
-    '.revision-question-actions',
-    '.revision-q-action',
-    '.ri-edit-toolbar',
-    '.ri-delete-confirm',
-    '.ri-editor'
-  ].join(',') + '{display:none!important;visibility:hidden!important;pointer-events:none!important}';
-  function applyStudentMode(){
-    if(document.getElementById('mppsc-student-mode-style')) return;
-    const style=document.createElement('style');
-    style.id='mppsc-student-mode-style';
-    style.textContent=css;
-    (document.head||document.documentElement).appendChild(style);
-  }
-  applyStudentMode();
-  new MutationObserver(applyStudentMode).observe(document.documentElement,{childList:true,subtree:true});
+ if(location.hostname!=='mppsc-iq-install.onrender.com')return;
+ const css=`
+ .revision-question-actions,.revision-q-action,.ri-edit-toolbar,.ri-delete-confirm,.ri-editor{display:none!important;visibility:hidden!important;pointer-events:none!important}
+ html,body{max-width:100%!important;overflow-x:hidden!important}
+ .topsticky>.langbar{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:stretch!important;gap:8px!important;width:100%!important;box-sizing:border-box!important;padding:8px 10px!important}
+ .topsticky>.langbar>#themeBtn,.topsticky>.langbar>#oneLinerModeBtn{
+  display:flex!important;flex:0 0 100%!important;width:100%!important;min-width:0!important;max-width:100%!important;
+  height:38px!important;min-height:38px!important;max-height:38px!important;box-sizing:border-box!important;
+  margin:0!important;padding:3px 6px!important;align-items:center!important;justify-content:center!important;
+  text-align:center!important;line-height:1!important;white-space:nowrap!important;overflow:hidden!important;
+  font-size:12px!important;border-radius:9px!important
+ }
+ .topsticky>.unitbar{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:5px!important;padding:8px 10px!important;box-sizing:border-box!important;max-width:100%!important;overflow:hidden!important}
+ .topsticky>.unitbar>button{width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;transform:none!important;outline:0!important}
+ .topsticky>.unitbar>button.active{outline:0!important;box-shadow:inset 0 0 0 2px rgba(245,220,132,.7)!important}
+ `;
+ const style=document.createElement('style');style.id='mppsc-student-mode-style';style.textContent=css;(document.head||document.documentElement).appendChild(style);
 })();
 </script></body>
 </html>
