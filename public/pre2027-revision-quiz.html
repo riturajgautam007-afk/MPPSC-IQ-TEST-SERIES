@@ -1938,3 +1938,26 @@ body>.bottom{
  }
 }
 </style>
+
+
+<style id="mppsc-iq-top-frame-alignment-v1">
+/* Match the top toolbar's outer edge to the golden perimeter, like the bottom tray. */
+body>.topsticky{
+ left:3px!important;
+ right:3px!important;
+ width:auto!important;
+ box-sizing:border-box!important;
+ border:1.5px solid #e9c96c!important;
+ border-radius:14px!important;
+ overflow:hidden!important;
+}
+@media(max-width:600px){
+ body>.topsticky{
+  left:3px!important;
+  right:3px!important;
+  width:auto!important;
+  border-width:1.5px!important;
+  border-radius:14px!important;
+ }
+}
+</style>
