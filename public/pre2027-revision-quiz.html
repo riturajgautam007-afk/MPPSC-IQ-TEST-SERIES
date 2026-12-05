@@ -1913,3 +1913,28 @@ body,html.telegram-mini-app body{
  }
 }
 </style>
+
+
+<style id="mppsc-iq-bottom-frame-alignment-v1">
+/* Align the golden perimeter with the fixed action tray's outside edge. */
+body>.bottom{
+ left:4px!important;
+ right:4px!important;
+ width:auto!important;
+ box-sizing:border-box!important;
+ border:1.5px solid #e9c96c!important;
+ border-bottom-width:1.5px!important;
+ border-radius:13px!important;
+ padding:4px 5px calc(4px + env(safe-area-inset-bottom))!important;
+ margin:0!important;
+}
+@media(max-width:600px){
+ body>.bottom{
+  left:3px!important;
+  right:3px!important;
+  border-width:1.5px!important;
+  border-radius:12px!important;
+  padding:3px 4px calc(3px + env(safe-area-inset-bottom))!important;
+ }
+}
+</style>
