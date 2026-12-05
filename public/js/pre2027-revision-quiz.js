@@ -92,7 +92,25 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function setLang(){lang='hi';render()}
 function toggleOneLinerMode(){oneLinerMode=!oneLinerMode;render();window.scrollTo({top:0,behavior:'auto'});}
 window.toggleOneLinerMode=toggleOneLinerMode;
-function choose(i,k){if(answers[i]!==undefined||reviewMode)return;currentIndex=i;answers[i]=k;recordPerformance(DATA[i],i,k);scheduleRevisionProgressSync();render();clearTimeout(autoTimer);autoTimer=setTimeout(()=>{const pageEnd=unitWrongMode?DATA.length:Math.min(Math.floor(i/PER)*PER+PER,DATA.length);if(i+1<pageEnd){currentIndex=i+1;render();scheduleRevisionProgressSync();const next=document.getElementById('qcard-'+currentIndex);if(next)next.scrollIntoView({behavior:'auto',block:'start'});}},750)}
+function choose(i,k){
+ if(answers[i]!==undefined||reviewMode)return;
+ currentIndex=i;answers[i]=k;recordPerformance(DATA[i],i,k);scheduleRevisionProgressSync();render();
+ clearTimeout(autoTimer);
+ autoTimer=setTimeout(()=>{
+  const pageEnd=unitWrongMode?DATA.length:Math.min(Math.floor(i/PER)*PER+PER,DATA.length);
+  if(i+1>=pageEnd)return;
+  currentIndex=i+1;render();scheduleRevisionProgressSync();
+  requestAnimationFrame(()=>{
+   const next=document.getElementById('qcard-'+currentIndex);
+   if(!next)return;
+   const sticky=document.querySelector('.topsticky');
+   const offset=(sticky?sticky.getBoundingClientRect().height:0)+12;
+   const top=Math.max(0,window.scrollY+next.getBoundingClientRect().top-offset);
+   try{window.scrollTo({top,behavior:'smooth'});}
+   catch(e){next.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+ },480);
+}
 window.choose=choose;
 // Root-scoped delegated taps: works in the native portal and Android WebView.
 if(!window.__mppscOptionTapBound){window.__mppscOptionTapBound=true;const quizRoot=document.body;const activateQuizOption=function(event){const target=event.target,button=target&&target.closest?target.closest('button.option[data-quiz-index][data-option-index]'):null;if(!button||!quizRoot.contains(button)||button.disabled)return;event.preventDefault();const qi=Number(button.getAttribute('data-quiz-index')),oi=Number(button.getAttribute('data-option-index'));if(Number.isInteger(qi)&&Number.isInteger(oi)&&oi>=0&&oi<4)choose(qi,oi);};quizRoot.addEventListener('click',activateQuizOption,true);}
