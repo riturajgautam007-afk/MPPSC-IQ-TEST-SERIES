@@ -1961,3 +1961,29 @@ body>.topsticky{
  }
 }
 </style>
+
+
+<style id="mppsc-iq-empty-review-strip-fix-v1">
+/* Remove the empty white placeholder between progress and the first question. */
+#reviewNote:empty{
+ display:none!important;
+ min-height:0!important;
+ height:0!important;
+ margin:0!important;
+ padding:0!important;
+ border:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+}
+#reviewNote:not(:empty){
+ display:block!important;
+ min-height:0!important;
+ margin:0 0 8px!important;
+ padding:7px 10px!important;
+ border:1px solid #3a526e!important;
+ border-radius:10px!important;
+ background:#172a42!important;
+ color:#e7eef9!important;
+ line-height:1.4!important;
+}
+</style>
