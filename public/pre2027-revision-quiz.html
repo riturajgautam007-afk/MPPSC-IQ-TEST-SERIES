@@ -608,6 +608,29 @@ body>.bottom>.mixbar>button{
  overflow:hidden!important;
 }
 </style>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script id="mppsc-iq-telegram-miniapp-v1">
+(function(){
+ const tg=window.Telegram&&window.Telegram.WebApp;
+ if(!tg)return;
+ try{
+  tg.ready();tg.expand();
+  if(tg.setHeaderColor)tg.setHeaderColor('#0a1b33');
+  if(tg.setBackgroundColor)tg.setBackgroundColor('#f5f7fa');
+  document.documentElement.classList.add('telegram-mini-app');
+  if(tg.BackButton){tg.BackButton.onClick(function(){try{tg.close();}catch(e){history.back();}});tg.BackButton.show();}
+  window.addEventListener('pageshow',function(){try{tg.expand();}catch(e){}},{passive:true});
+ }catch(e){console.warn('Telegram Mini App setup:',e);}
+})();
+</script>
+<style id="mppsc-iq-telegram-safe-area">
+html.telegram-mini-app,html.telegram-mini-app body{min-height:100%;overscroll-behavior-y:contain}
+html.telegram-mini-app body{padding-left:env(safe-area-inset-left,0px)!important;padding-right:env(safe-area-inset-right,0px)!important;padding-top:calc(var(--mppsc-top-height,150px) + env(safe-area-inset-top,0px))!important;padding-bottom:calc(var(--mppsc-bottom-height,100px) + env(safe-area-inset-bottom,0px))!important}
+html.telegram-mini-app body>.topsticky{top:env(safe-area-inset-top,0px)!important}
+html.telegram-mini-app body>.bottom{bottom:calc(4px + env(safe-area-inset-bottom,0px))!important}
+html.telegram-mini-app body::after{pointer-events:none!important}
+</style>
 </head><body><div class="topsticky"><header class="header"><div class="identity-box"><div class="brand">MPPSC IQ</div><div class="identity-divider"></div><div class="title">MPPSC PRE 2027 PROGRAM</div></div></header><nav class="unitbar" id="unitbar" aria-label="Select Unit"><button id="unit1Btn" class="" onclick="setUnit(1)">UNIT 1</button><button id="unit2Btn" class="active" onclick="setUnit(2)">UNIT 2</button><button id="unit3Btn" class="" onclick="setUnit(3)">UNIT 3</button><button id="unit4Btn" class="" onclick="setUnit(4)">UNIT 4</button><button id="unit5Btn" class="" onclick="setUnit(5)">UNIT 5</button><button id="unit6Btn" class="" onclick="setUnit(6)">UNIT 6</button><button id="unit7Btn" class="" onclick="setUnit(7)">UNIT 7</button><button id="unit8Btn" class="" onclick="setUnit(8)">UNIT 8</button><button id="unit9Btn" class="" onclick="setUnit(9)">UNIT 9</button><button id="unit10Btn" class="" onclick="setUnit(10)">UNIT 10</button><button id="pyqBtn" class="" onclick="setPYQs()">PYQs</button><button id="analysisBtn" class="" onclick="showAnalysis()">ANALYSIS</button></nav><div class="langbar" aria-label="क्विज़ सेटिंग"><button id="themeBtn" onclick="toggleTheme()" aria-label="Toggle dark and light mode">🌙 डार्क मोड</button><button id="oneLinerModeBtn" onclick="toggleOneLinerMode()" aria-pressed="false">⚡ वन लाइनर</button></div><div class="meta" id="stickyMeta"><span id="pageInfo"></span><span id="score">Attempted: 0 | Correct: 0</span></div></div><main class="wrap"><div class="progress-track"><div id="progressFill" class="progress-fill"></div></div><div id="reviewNote" class="review-note"></div><div id="questions"></div></main><div class="bottom"><span class="score-chip" id="bottomScore" aria-live="polite">Total Score: 0</span><button onclick="changePage(-1)" id="backBtn">← Previous Page</button><button onclick="changePage(1)" id="nextBtn">Next Page →</button><button onclick="showWrong()">Wrong Questions</button><button onclick="refreshAll()">↻ Refresh</button><div class="mixbar" aria-label="Question order controls"><button id="shuffleUnitBtn" onclick="shuffleCurrentUnit()">↻ इस यूनिट के प्रश्न Shuffle</button><button id="mixAllBtn" onclick="mixAllUnits()">⇄ सभी यूनिट के प्रश्न मिक्स</button></div></div><script src="/js/pre2027-revision-quiz.js?v=20261203-noto-serif-v8"></script><script id="fast-unit-loading-fix">
 /* Render the selected unit immediately; fetch bank additions in the background. */
 (function(){
