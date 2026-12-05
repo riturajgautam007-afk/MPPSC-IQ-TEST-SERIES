@@ -1830,3 +1830,33 @@ body>.bottom>.mixbar button{
 
 </body>
 </html>
+
+<style id="mppsc-mobile-scroll-recovery-v1">
+/* Restore native vertical touch scrolling in Android and Telegram WebViews. */
+html,html.telegram-mini-app{
+ height:auto!important;
+ min-height:100%!important;
+ overflow-x:hidden!important;
+ overflow-y:auto!important;
+ -webkit-overflow-scrolling:touch!important;
+ overscroll-behavior-y:auto!important;
+ touch-action:pan-y pinch-zoom!important;
+}
+body,html.telegram-mini-app body{
+ position:relative!important;
+ height:auto!important;
+ min-height:100vh!important;
+ overflow-x:hidden!important;
+ overflow-y:visible!important;
+ -webkit-overflow-scrolling:touch!important;
+ overscroll-behavior-y:auto!important;
+ touch-action:pan-y pinch-zoom!important;
+}
+#questions,.wrap,#revisionQuizRoot{
+ overflow:visible!important;
+ touch-action:pan-y pinch-zoom!important;
+}
+.card,.option,.qtext{
+ touch-action:pan-y pinch-zoom!important;
+}
+</style>
