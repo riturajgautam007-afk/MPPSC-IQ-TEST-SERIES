@@ -631,7 +631,7 @@ html.telegram-mini-app body>.topsticky{top:env(safe-area-inset-top,0px)!importan
 html.telegram-mini-app body>.bottom{bottom:calc(4px + env(safe-area-inset-bottom,0px))!important}
 html.telegram-mini-app body::after{pointer-events:none!important}
 </style>
-</head><body><div class="topsticky"><header class="header"><div class="identity-box"><div class="brand">MPPSC IQ</div><div class="identity-divider"></div><div class="title">MPPSC PRE 2027 PROGRAM</div></div></header><nav class="unitbar" id="unitbar" aria-label="Select Unit"><button id="unit1Btn" class="" onclick="setUnit(1)">UNIT 1</button><button id="unit2Btn" class="active" onclick="setUnit(2)">UNIT 2</button><button id="unit3Btn" class="" onclick="setUnit(3)">UNIT 3</button><button id="unit4Btn" class="" onclick="setUnit(4)">UNIT 4</button><button id="unit5Btn" class="" onclick="setUnit(5)">UNIT 5</button><button id="unit6Btn" class="" onclick="setUnit(6)">UNIT 6</button><button id="unit7Btn" class="" onclick="setUnit(7)">UNIT 7</button><button id="unit8Btn" class="" onclick="setUnit(8)">UNIT 8</button><button id="unit9Btn" class="" onclick="setUnit(9)">UNIT 9</button><button id="unit10Btn" class="" onclick="setUnit(10)">UNIT 10</button><button id="pyqBtn" class="" onclick="setPYQs()">PYQs</button><button id="analysisBtn" class="" onclick="showAnalysis()">ANALYSIS</button></nav><div class="langbar" aria-label="क्विज़ सेटिंग"><button id="themeBtn" onclick="toggleTheme()" aria-label="Toggle dark and light mode">🌙 डार्क मोड</button><button id="oneLinerModeBtn" onclick="toggleOneLinerMode()" aria-pressed="false">⚡ वन लाइनर</button><button id="googleTranslateBtn" type="button" onclick="toggleGoogleTranslate()" aria-expanded="false">🌐 अनुवाद</button></div><div class="meta" id="stickyMeta"><span id="pageInfo"></span><span id="score">Attempted: 0 | Correct: 0</span></div></div><div id="googleTranslatePanel" aria-label="Google Translate भाषा चुनें" hidden><div class="gt-panel-title">Google Translate · भाषा चुनें</div><div id="google_translate_element"></div></div><main class="wrap"><div class="progress-track"><div id="progressFill" class="progress-fill"></div></div><div id="reviewNote" class="review-note"></div><div id="questions"></div></main><div class="bottom"><span class="score-chip" id="bottomScore" aria-live="polite">Total Score: 0</span><button onclick="changePage(-1)" id="backBtn">← Previous Page</button><button onclick="changePage(1)" id="nextBtn">Next Page →</button><button onclick="showWrong()">Wrong Questions</button><button onclick="refreshAll()">↻ Refresh</button><div class="mixbar" aria-label="Question order controls"><button id="shuffleUnitBtn" onclick="shuffleCurrentUnit()">↻ इस यूनिट के प्रश्न Shuffle</button><button id="mixAllBtn" onclick="mixAllUnits()">⇄ सभी यूनिट के प्रश्न मिक्स</button></div></div><script src="/js/pre2027-revision-quiz.js?v=20261203-noto-serif-v8"></script><script id="fast-unit-loading-fix">
+</head><body><div class="topsticky"><header class="header"><div class="identity-box"><div class="brand">MPPSC IQ</div><div class="identity-divider"></div><div class="title">MPPSC PRE 2027 PROGRAM</div></div></header><nav class="unitbar" id="unitbar" aria-label="Select Unit"><button id="unit1Btn" class="" onclick="setUnit(1)">UNIT 1</button><button id="unit2Btn" class="active" onclick="setUnit(2)">UNIT 2</button><button id="unit3Btn" class="" onclick="setUnit(3)">UNIT 3</button><button id="unit4Btn" class="" onclick="setUnit(4)">UNIT 4</button><button id="unit5Btn" class="" onclick="setUnit(5)">UNIT 5</button><button id="unit6Btn" class="" onclick="setUnit(6)">UNIT 6</button><button id="unit7Btn" class="" onclick="setUnit(7)">UNIT 7</button><button id="unit8Btn" class="" onclick="setUnit(8)">UNIT 8</button><button id="unit9Btn" class="" onclick="setUnit(9)">UNIT 9</button><button id="unit10Btn" class="" onclick="setUnit(10)">UNIT 10</button><button id="pyqBtn" class="" onclick="setPYQs()">PYQs</button><button id="analysisBtn" class="" onclick="showAnalysis()">ANALYSIS</button></nav><div class="langbar" aria-label="क्विज़ सेटिंग"><button id="themeBtn" onclick="toggleTheme()" aria-label="Toggle dark and light mode">🌙 डार्क मोड</button><button id="oneLinerModeBtn" onclick="toggleOneLinerMode()" aria-pressed="false">⚡ वन लाइनर</button><button id="googleTranslateBtn" type="button" onclick="toggleGoogleTranslate()">🌐 अनुवाद</button></div><div class="meta" id="stickyMeta"><span id="pageInfo"></span><span id="score">Attempted: 0 | Correct: 0</span></div></div><main class="wrap"><div class="progress-track"><div id="progressFill" class="progress-fill"></div></div><div id="reviewNote" class="review-note"></div><div id="questions"></div></main><div class="bottom"><span class="score-chip" id="bottomScore" aria-live="polite">Total Score: 0</span><button onclick="changePage(-1)" id="backBtn">← Previous Page</button><button onclick="changePage(1)" id="nextBtn">Next Page →</button><button onclick="showWrong()">Wrong Questions</button><button onclick="refreshAll()">↻ Refresh</button><div class="mixbar" aria-label="Question order controls"><button id="shuffleUnitBtn" onclick="shuffleCurrentUnit()">↻ इस यूनिट के प्रश्न Shuffle</button><button id="mixAllBtn" onclick="mixAllUnits()">⇄ सभी यूनिट के प्रश्न मिक्स</button></div></div><script src="/js/pre2027-revision-quiz.js?v=20261203-noto-serif-v8"></script><script id="fast-unit-loading-fix">
 /* Render the selected unit immediately; fetch bank additions in the background. */
 (function(){
  const originalLoad = loadQuestionBankAdditions;
@@ -1829,8 +1829,8 @@ body>.bottom>.mixbar button{
 </style>
 
 
-<style id="mppsc-iq-google-translate-v1">
-/* Compact Google Translate control beside the existing quiz settings. */
+<style id="mppsc-iq-google-translate-v2">
+/* Keep the Translate action as a compact button; no embedded Google overlay. */
 body>.topsticky>.langbar{
  display:grid!important;
  grid-template-columns:repeat(3,minmax(0,1fr))!important;
@@ -1843,22 +1843,6 @@ body>.topsticky>.langbar>#googleTranslateBtn{
  height:34px!important;min-height:34px!important;max-height:34px!important;
  padding:3px 4px!important;font-size:11px!important;white-space:nowrap!important;
 }
-#googleTranslatePanel{
- position:fixed!important;top:calc(var(--mppsc-top-height,180px) + 7px)!important;
- left:10px!important;right:10px!important;z-index:2147483100!important;
- padding:12px!important;border:1.5px solid #e9c96c!important;
- border-radius:12px!important;background:#142943!important;color:#f5e6b5!important;
- box-shadow:0 8px 24px #0008!important;
-}
-#googleTranslatePanel[hidden]{display:none!important}
-#googleTranslatePanel .gt-panel-title{font-size:13px;font-weight:800;margin-bottom:8px}
-#googleTranslatePanel .goog-te-gadget{font-family:inherit!important;color:#f5e6b5!important;font-size:12px!important}
-#googleTranslatePanel .goog-te-gadget-simple{
- display:inline-block!important;padding:7px 9px!important;border:1px solid #d8bd70!important;
- border-radius:8px!important;background:#fff!important;color:#17243b!important;
-}
-#googleTranslatePanel .goog-te-gadget-simple span{color:#17243b!important}
-#googleTranslatePanel .goog-te-gadget img{display:none!important}
 @media(max-width:600px){
  body>.topsticky>.langbar{gap:5px!important;padding:4px 7px!important}
  body>.topsticky>.langbar>#themeBtn,
@@ -1867,43 +1851,20 @@ body>.topsticky>.langbar>#googleTranslateBtn{
   height:32px!important;min-height:32px!important;max-height:32px!important;
   font-size:10.5px!important;padding:3px 2px!important;
  }
- #googleTranslatePanel{left:7px!important;right:7px!important;padding:10px!important}
 }
 </style>
-<script id="mppsc-iq-google-translate-v1">
-(function(){
- let loading=false,ready=false;
- window.googleTranslateElementInit=function(){
-  try{
-   new google.translate.TranslateElement({
-    pageLanguage:'hi',
-    includedLanguages:'en,hi',
-    autoDisplay:false,
-    layout:google.translate.TranslateElement.InlineLayout.SIMPLE
-   },'google_translate_element');
-   ready=true;
-  }catch(e){console.warn('Google Translate could not initialize',e);}
- };
- window.toggleGoogleTranslate=function(){
-  const panel=document.getElementById('googleTranslatePanel');
-  const button=document.getElementById('googleTranslateBtn');
-  if(!panel||!button)return;
-  const open=panel.hidden;
-  panel.hidden=!open;
-  button.setAttribute('aria-expanded',open?'true':'false');
-  if(!open||loading||ready)return;
-  loading=true;
-  const script=document.createElement('script');
-  script.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
-  script.async=true;
-  script.onerror=function(){
-   loading=false;
-   const box=document.getElementById('google_translate_element');
-   if(box)box.textContent='Google Translate लोड नहीं हो पाया। इंटरनेट कनेक्शन जाँचें।';
-  };
-  document.head.appendChild(script);
- };
-})();
+<script id="mppsc-iq-google-translate-v2">
+/* Open Google's page translator externally instead of injecting its floating widget. */
+window.toggleGoogleTranslate=function(){
+ const url='https://translate.google.com/translate?sl=auto&tl=en&u='+encodeURIComponent(window.location.href);
+ try{
+  if(window.Telegram&&window.Telegram.WebApp&&typeof window.Telegram.WebApp.openLink==='function'){
+   window.Telegram.WebApp.openLink(url);
+   return;
+  }
+ }catch(e){}
+ window.open(url,'_blank','noopener,noreferrer');
+};
 </script>
 </body>
 </html>
