@@ -2122,3 +2122,31 @@ body>.topsticky>.header .title{
  width:100%!important;
 }
 </style>
+
+
+<style id="mppsc-iq-header-equal-side-gaps-v1">
+/* Give the header card identical left/right insets inside the golden frame. */
+body>.topsticky>.header{
+ display:flex!important;
+ width:auto!important;
+ max-width:none!important;
+ box-sizing:border-box!important;
+ margin-left:12px!important;
+ margin-right:12px!important;
+ align-self:stretch!important;
+}
+body>.topsticky>.header>.identity-box{
+ width:100%!important;
+ max-width:680px!important;
+ margin-left:auto!important;
+ margin-right:auto!important;
+ box-sizing:border-box!important;
+}
+@media(max-width:600px){
+ body>.topsticky>.header{
+  width:auto!important;
+  margin-left:8px!important;
+  margin-right:8px!important;
+ }
+}
+</style>
