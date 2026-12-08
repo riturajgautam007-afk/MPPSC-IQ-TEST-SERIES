@@ -1774,10 +1774,25 @@ function openGeneralStudyResource(id){
   parsed.querySelectorAll('th').forEach(th=>{if(/हटाएँ|हटाये|delete|remove/i.test(th.textContent||'')){const table=th.closest('table'),col=[...th.parentElement.children].indexOf(th);if(table)[...table.rows].forEach(row=>{if(row.cells[col])row.deleteCell(col);});}});
   const normalizeNoteHeading=t=>String(t||'').replace(/[\\s\\u00a0]+/g,'').replace(/[–—-]/g,'-').trim();
   const duplicateHeading='mppsc-iq-मध्यप्रदेशकरेंटअफेयर्स';
-  parsed.querySelectorAll('h1,h2,h3,h4').forEach(h=>{const t=normalizeNoteHeading(h.textContent);if(t.includes(duplicateHeading)||t.includes('मध्यप्रदेशकरेंटअफेयर्स'))h.remove();});
-  parsed.querySelectorAll('body > div,body > section,body > header').forEach(el=>{if(normalizeNoteHeading(el.textContent)===duplicateHeading)el.remove();});
+  // Remove only presentation controls/repeated labels from uploaded note templates.
+  const norm=t=>normalizeNoteHeading(t).toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu,'');
+  parsed.querySelectorAll('button,input,select,textarea').forEach(el=>{
+   const label=norm(el.textContent||el.value||el.getAttribute('aria-label')||'');
+   if(/^(edit|darkmode|डार्कमोड|संपादितकरें)$/.test(label))el.remove();
+  });
+  parsed.querySelectorAll('h1,h2,h3,h4,p,div,section,header,span,strong,b').forEach(el=>{
+   const label=norm(el.textContent||'');
+   if(!label||el.querySelector('table'))return;
+   if(label==='mppsciqमध्यप्रदेशकरेंटअफेयर्स'||label==='मध्यप्रदेशकरेंटअफेयर्स'||/^यूनिट\\d+$/.test(label)||/^unit\\d+$/.test(label))el.remove();
+  });
   const source=parsed.body||parsed.documentElement;const content=document.createElement('div');content.innerHTML=source.innerHTML;
-  content.querySelectorAll('*').forEach(el=>{if(!el.textContent.trim()&&!el.querySelector('table,img,svg,canvas,video,audio,hr')&&!el.children.length)el.remove();});
+  content.style.cssText='width:100%;max-width:100%;min-width:0;box-sizing:border-box;background:transparent!important;color:var(--ink)!important;margin:0!important;padding:0!important;overflow-wrap:anywhere;';
+  content.querySelectorAll('*').forEach(el=>{
+   if(!el.textContent.trim()&&!el.querySelector('table,img,svg,canvas,video,audio,hr')&&!el.children.length)el.remove();
+   el.style.maxWidth='100%';el.style.boxSizing='border-box';
+   if(!el.matches('table,thead,tbody,tr,th,td,img,svg,canvas,video,audio')){el.style.backgroundColor='transparent';el.style.color='var(--ink)';}
+   if(el.matches('h1,h2,h3,h4')){el.style.display='none';}
+  });
   content.querySelectorAll('div,section,header,footer,nav').forEach(el=>{if(!el.textContent.trim()&&!el.querySelector('table,img,svg,canvas,video,audio,hr')&&!el.children.length)el.remove();});
   target.appendChild(content);
  }
