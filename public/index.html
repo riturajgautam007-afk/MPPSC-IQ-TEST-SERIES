@@ -1685,12 +1685,20 @@ function openGeneralStudyResource(id){
  const host=$('notesContentView'),type=String(x.resource_type||'pdf').toLowerCase();
  let body='';
  if(type==='text')body='<pre style="white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.85;color:var(--ink);font:inherit;margin:0">'+esc(x.content||'')+'</pre>';
- else if(type==='html'){const htmlSource=String(x.content||'');body='<iframe title="'+esc(x.title)+'" sandbox="allow-scripts" srcdoc="'+esc(htmlSource)+'" style="display:block;width:100%;height:calc(100dvh - 285px);min-height:65vh;border:0;border-radius:0;background:transparent"></iframe>';}
+ else if(type==='html'){body='<div id="htmlNoteContent" style="width:100%;max-width:100%;min-width:0;overflow:visible"></div>';}
 
  else body='<div class="notice">PDF नोट्स देखने के लिए नीचे बटन दबाएँ।</div><a class="btn full" style="display:block;text-align:center;text-decoration:none;margin:12px 0" href="/uploads/'+encodeURIComponent(x.file_path||'')+'" target="_blank" rel="noopener">📕 PDF खोलें</a><iframe title="'+esc(x.title)+'" src="/uploads/'+encodeURIComponent(x.file_path||'')+'" style="width:100%;height:70vh;border:1px solid var(--line);border-radius:14px;background:#fff"></iframe>';
  host.innerHTML='<button class="btn dark" type="button" onclick="closeGeneralStudyResource()">← Category पर वापस</button>'+(type==='html'?'':'<h2 style="margin:14px 0 5px">'+esc(x.title)+'</h2><p class="muted">'+esc(x.category||x.unit||'Notes')+'</p>')+body;
 
- if(type==='html'){host.parentElement.classList.add('notes-html-card');host.classList.add('notes-html-view');if(!$('notesHtmlViewStyle')){const st=document.createElement('style');st.id='notesHtmlViewStyle';st.textContent='.notes-html-card{padding:0!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important}.notes-html-view{width:100%!important;max-width:100%!important;padding:0!important;margin:0!important}.notes-html-view>iframe{width:100%!important;max-width:100%!important}';document.head.appendChild(st);}}
+ if(type==='html'){
+  host.parentElement.classList.add('notes-html-card');host.classList.add('notes-html-view');
+  if(!$('notesHtmlViewStyle')){const st=document.createElement('style');st.id='notesHtmlViewStyle';st.textContent='.notes-html-card{padding:0!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important}.notes-html-view{width:100%!important;max-width:100%!important;padding:0!important;margin:0!important}.notes-html-view #htmlNoteContent{width:100%!important;max-width:100%!important;min-width:0!important;overflow-wrap:anywhere!important}.notes-html-view #htmlNoteContent table{width:100%!important;max-width:100%!important;table-layout:fixed!important;border-collapse:collapse!important}.notes-html-view #htmlNoteContent img{max-width:100%!important;height:auto!important}';document.head.appendChild(st);}
+  const parsed=new DOMParser().parseFromString(String(x.content||''),'text/html'),target=$('htmlNoteContent');
+  parsed.querySelectorAll('script,iframe,object,embed,base,meta').forEach(n=>n.remove());
+  parsed.querySelectorAll('*').forEach(el=>{[...el.attributes].forEach(a=>{if(/^on/i.test(a.name)||((a.name==='href'||a.name==='src')&&/^\\s*javascript:/i.test(a.value)))el.removeAttribute(a.name);});});
+  parsed.querySelectorAll('style').forEach(st=>{const copy=document.createElement('style');copy.textContent=st.textContent.replace(/(^|})\\s*(html|body)\\b/g,'$1 #htmlNoteContent');target.appendChild(copy);});
+  const source=parsed.body||parsed.documentElement;const content=document.createElement('div');content.innerHTML=source.innerHTML;content.querySelectorAll('style').forEach(n=>n.remove());target.appendChild(content);
+ }
  host.hidden=false;$('generalStudiesList').hidden=true;$('notesCategoryButtons').hidden=true;
 }
 function closeGeneralStudyResource(){$('notesContentView').hidden=true;$('notesContentView').classList.remove('notes-html-view');$('notesContentView').parentElement.classList.remove('notes-html-card');$('generalStudiesList').hidden=false;$('notesCategoryButtons').hidden=false;}
