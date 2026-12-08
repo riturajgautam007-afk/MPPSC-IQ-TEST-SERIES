@@ -1641,6 +1641,27 @@ Object.assign(window,{setUnit,setPYQs,showAnalysis,setLang,changePage,showWrong,
   root.appendChild(runner);
  }catch(error){nativeRevisionQuizReady=false;host.innerHTML='<div class="notice" role="alert"><strong>क्विज़ लोड नहीं हो सका।</strong><p>'+esc(error.message||'कृपया इंटरनेट कनेक्शन जाँचें।')+'</p><button type="button" class="quiz-load-retry" onclick="mountNativeRevisionQuiz()">↻ दोबारा प्रयास करें</button></div>';console.error('Native quiz build failed',error);}})();
 }
+// Defensive Notes loader: keep Notes working even if a later enhancement script fails.
+window.loadGeneralStudies = async function(){
+ const host=document.getElementById('generalStudiesList');
+ if(!host)return;
+ host.innerHTML='<div class="empty" role="status">अध्ययन सामग्री लोड हो रही है…</div>';
+ try{
+  const response=await fetch('/api/resources?refresh='+Date.now(),{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}});
+  if(!response.ok)throw new Error('सर्वर ने '+response.status+' त्रुटि दी। कृपया दोबारा लॉगिन करें।');
+  const data=await response.json();
+  if(!Array.isArray(data))throw new Error('सर्वर से सामग्री की सूची सही रूप में नहीं मिली।');
+  resources=data;
+  if(typeof window.renderGeneralStudies==='function'){window.renderGeneralStudies();return;}
+  const bar=document.getElementById('notesCategoryButtons');
+  const cats=[...new Set(data.map(x=>String(x.category||x.unit||'अन्य').trim()||'अन्य'))];
+  if(bar)bar.innerHTML=cats.map(c=>'<button class="pill" type="button" data-fallback-cat="'+esc(c)+'">'+esc(c)+'</button>').join('');
+  const draw=(cat)=>{const rows=data.filter(x=>(String(x.category||x.unit||'अन्य').trim()||'अन्य')===cat);host.innerHTML=rows.length?rows.map(x=>'<div class="listitem row between"><div><b>'+esc(x.title)+'</b><small>'+esc(String(x.resource_type||'PDF').toUpperCase())+'</small></div><button class="btn" type="button" data-fallback-open="'+Number(x.id)+'">खोलें</button></div>').join(''):'<div class="empty">इस विषय में सामग्री नहीं है।</div>';};
+  if(bar){bar.querySelectorAll('[data-fallback-cat]').forEach(b=>b.onclick=()=>draw(b.dataset.fallbackCat));}
+  if(cats.length)draw(cats[0]);else host.innerHTML='<div class="empty">अभी कोई प्रकाशित अध्ययन सामग्री उपलब्ध नहीं है।</div>';
+  host.onclick=ev=>{const b=ev.target.closest('[data-fallback-open]');if(!b)return;const x=data.find(v=>Number(v.id)===Number(b.dataset.fallbackOpen));if(!x)return;const view=document.getElementById('notesContentView');if(!view)return;view.hidden=false;host.hidden=true;view.innerHTML='<button class="btn dark" onclick="document.getElementById(\'notesContentView\').hidden=true;document.getElementById(\'generalStudiesList\').hidden=false">← वापस</button><h2>'+esc(x.title)+'</h2>'+(x.resource_type==='text'?'<pre style="white-space:pre-wrap">'+esc(x.content||'')+'</pre>':x.resource_type==='html'?'<div>'+String(x.content||'')+'</div>':'<iframe title="PDF" src="/uploads/'+encodeURIComponent(x.file_path||'')+'" style="width:100%;height:75vh;border:0"></iframe>');};
+ }catch(error){host.innerHTML='<div class="empty" role="alert">'+esc(error.message||'अध्ययन सामग्री लोड नहीं हो सकी।')+'<br><button class="btn" type="button" onclick="window.loadGeneralStudies()">↻ दोबारा प्रयास करें</button></div>';console.error('Notes loader:',error);}
+};
 function go(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$(id)?.classList.add('active');document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.nav===id));if(id==='generalstudies')loadGeneralStudies();if(id==='currentaffairs')loadCurrentAffairs();if(id==='tests'){openQuizUnitStep();}if(id==='history')loadHistory();if(id==='leaderboard')loadLeaderboard();if(id==='support')loadMySupport();if(id==='wrongbook')loadWrongQuestions();if(id==='bookmarks')loadBookmarks();if(id==='library')loadResources();if(id==='batches')renderBatch();if(id==='membership')renderMembership();window.scrollTo(0,0)}
 document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>go(b.dataset.nav));
 function syncExamHomeTile(){const tile=$('generalStudiesHomeTile');if(tile)tile.hidden=exam!=='Mains'}
