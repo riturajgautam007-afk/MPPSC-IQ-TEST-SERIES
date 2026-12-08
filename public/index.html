@@ -1776,14 +1776,18 @@ function openGeneralStudyResource(id){
   const duplicateHeading='mppsc-iq-मध्यप्रदेशकरेंटअफेयर्स';
   // Remove only presentation controls/repeated labels from uploaded note templates.
   const norm=t=>normalizeNoteHeading(t).toLowerCase().replace(/[^\\p{L}\\p{N}]+/gu,'');
-  parsed.querySelectorAll('button,input,select,textarea').forEach(el=>{
+  // Uploaded HTML may use links/divs instead of semantic buttons/headings.
+  const unwanted=new Set(['edit','darkmode','डार्कमोड','संपादितकरें','mppsciqमध्यप्रदेशकरेंटअफेयर्स','मध्यप्रदेशकरेंटअफेयर्स','यूनिट8','unit8']);
+  [...parsed.body.querySelectorAll('*')].reverse().forEach(el=>{
+   const label=norm(el.textContent||'');
+   if(!unwanted.has(label))return;
+   if(el.querySelector('table'))return;
+   // Remove the smallest matching node, not a parent containing the actual notes table.
+   if(el.children.length===0 || /^(BUTTON|A|INPUT|SELECT|TEXTAREA|H1|H2|H3|H4|P|SPAN|STRONG|B)$/.test(el.tagName))el.remove();
+  });
+  parsed.querySelectorAll('button,input,select,textarea,a').forEach(el=>{
    const label=norm(el.textContent||el.value||el.getAttribute('aria-label')||'');
    if(/^(edit|darkmode|डार्कमोड|संपादितकरें)$/.test(label))el.remove();
-  });
-  parsed.querySelectorAll('h1,h2,h3,h4,p,div,section,header,span,strong,b').forEach(el=>{
-   const label=norm(el.textContent||'');
-   if(!label||el.querySelector('table'))return;
-   if(label==='mppsciqमध्यप्रदेशकरेंटअफेयर्स'||label==='मध्यप्रदेशकरेंटअफेयर्स'||/^यूनिट\\d+$/.test(label)||/^unit\\d+$/.test(label))el.remove();
   });
   const source=parsed.body||parsed.documentElement;const content=document.createElement('div');content.innerHTML=source.innerHTML;
   content.style.cssText='width:100%;max-width:100%;min-width:0;box-sizing:border-box;background:transparent!important;color:var(--ink)!important;margin:0!important;padding:0!important;overflow-wrap:anywhere;';
