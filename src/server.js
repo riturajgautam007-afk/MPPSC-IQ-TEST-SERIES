@@ -228,7 +228,7 @@ app.post("/api/resources",requireAuth,requireAdmin,upload.single("file"),ar(asyn
  if((type==="pdf"||type==="html")&&!q.file)return s.status(400).json({error:type==="html"?"HTML फाइल चुनें":"PDF फाइल चुनें"});
  if(type==="text"&&q.file)return s.status(400).json({error:"Text Notes के लिए फाइल नहीं, Content बॉक्स भरें"});
  if(type==="text"&&!content.trim())return s.status(400).json({error:"Content खाली है"});
- if(type==="html"){if(!/\\.(html?|HTML?)$/i.test(q.file.originalname||""))return s.status(415).json({error:"केवल .html या .htm फाइल स्वीकार है"});content=q.file.buffer.toString("utf8");if(!content.trim())return s.status(400).json({error:"HTML फाइल खाली है"});}
+ if(type==="html"){if(!/\.(html?|htm)$/i.test(q.file.originalname||""))return s.status(415).json({error:"केवल .html या .htm फाइल स्वीकार है"});content=q.file.buffer.toString("utf8");if(!content.trim())return s.status(400).json({error:"HTML फाइल खाली है"});}
  if(content.length>1500000)return s.status(413).json({error:"Text/HTML सामग्री अधिकतम 1.5 MB तक रखें"});
  let filePath=null;
  if(type==="pdf"){
