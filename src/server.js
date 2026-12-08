@@ -222,12 +222,13 @@ app.delete("/api/admin/sureshot/:id",requireAuth,requireAdmin,ar(async(q,s)=>{co
 app.get("/api/resources",requireAuth,ar(async(_q,s)=>{const r=await db.query("SELECT id,title,unit,category,resource_type,content,file_path,published,created_at FROM resources WHERE published=TRUE ORDER BY category,id DESC");s.json(r.rows);}));
 app.get("/api/admin/resources",requireAuth,requireAdmin,ar(async(_q,s)=>{const r=await db.query("SELECT id,title,unit,category,resource_type,content,file_path,published,created_at FROM resources ORDER BY category,id DESC");s.json(r.rows);}));
 app.post("/api/resources",requireAuth,requireAdmin,upload.single("file"),ar(async(q,s)=>{
- const x=q.body||{},type=String(x.resource_type||"pdf").toLowerCase(),title=String(x.title||"").trim(),category=String(x.category||x.unit||"").trim(),content=String(x.content||"");
+ const x=q.body||{},type=String(x.resource_type||"pdf").toLowerCase(),title=String(x.title||"").trim(),category=String(x.category||x.unit||"").trim();let content=String(x.content||"");
  if(!["pdf","text","html"].includes(type))return s.status(400).json({error:"PDF, Text या HTML चुनें"});
  if(!title||!category)return s.status(400).json({error:"शीर्षक और Category दोनों आवश्यक हैं"});
- if(type==="pdf"&&!q.file)return s.status(400).json({error:"PDF फाइल चुनें"});
- if(type!=="pdf"&&q.file)return s.status(400).json({error:"Text/HTML के लिए फाइल नहीं, Content बॉक्स भरें"});
- if(type!=="pdf"&&!content.trim())return s.status(400).json({error:"Content खाली है"});
+ if((type==="pdf"||type==="html")&&!q.file)return s.status(400).json({error:type==="html"?"HTML फाइल चुनें":"PDF फाइल चुनें"});
+ if(type==="text"&&q.file)return s.status(400).json({error:"Text Notes के लिए फाइल नहीं, Content बॉक्स भरें"});
+ if(type==="text"&&!content.trim())return s.status(400).json({error:"Content खाली है"});
+ if(type==="html"){if(!/\\.(html?|HTML?)$/i.test(q.file.originalname||""))return s.status(415).json({error:"केवल .html या .htm फाइल स्वीकार है"});content=q.file.buffer.toString("utf8");if(!content.trim())return s.status(400).json({error:"HTML फाइल खाली है"});}
  if(content.length>1500000)return s.status(413).json({error:"Text/HTML सामग्री अधिकतम 1.5 MB तक रखें"});
  let filePath=null;
  if(type==="pdf"){
