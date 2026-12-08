@@ -1690,6 +1690,9 @@ function openGeneralStudyResource(id){
  else body='<div class="notice">PDF नोट्स देखने के लिए नीचे बटन दबाएँ।</div><a class="btn full" style="display:block;text-align:center;text-decoration:none;margin:12px 0" href="/uploads/'+encodeURIComponent(x.file_path||'')+'" target="_blank" rel="noopener">📕 PDF खोलें</a><iframe title="'+esc(x.title)+'" src="/uploads/'+encodeURIComponent(x.file_path||'')+'" style="width:100%;height:70vh;border:1px solid var(--line);border-radius:14px;background:#fff"></iframe>';
  host.innerHTML='<button class="btn dark" type="button" onclick="closeGeneralStudyResource()">← Category पर वापस</button>'+(type==='html'?'':'<h2 style="margin:14px 0 5px">'+esc(x.title)+'</h2><p class="muted">'+esc(x.category||x.unit||'Notes')+'</p>')+body;
  if(type==='html'){
+  host.classList.add('notes-html-view');
+  host.parentElement.classList.add('notes-html-card');
+  if(!$('notesHtmlResponsiveStyle')){const st=document.createElement('style');st.id='notesHtmlResponsiveStyle';st.textContent='.notes-html-card{padding:0!important;margin-left:0!important;margin-right:0!important;background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important}.notes-html-view{width:100%!important;max-width:100%!important;padding:0!important}.notes-html-view #htmlNoteContent{width:100%!important;max-width:100%!important;min-width:0!important;padding:0 0 18px!important;overflow-wrap:anywhere!important}.notes-html-view #htmlNoteContent table{width:100%!important;max-width:100%!important;table-layout:fixed!important;border-collapse:collapse!important}.notes-html-view #htmlNoteContent th,.notes-html-view #htmlNoteContent td{overflow-wrap:anywhere!important;word-break:normal!important}.notes-html-view #htmlNoteContent img,.notes-html-view #htmlNoteContent video{max-width:100%!important;height:auto!important}.notes-html-view #htmlNoteContent *{max-width:100%!important}';document.head.appendChild(st);}
   const parsed=new DOMParser().parseFromString(String(x.content||''),'text/html');
   const source=parsed.body||parsed.documentElement;
   const clean=document.createElement('div');clean.innerHTML=source.innerHTML;
@@ -1699,7 +1702,7 @@ function openGeneralStudyResource(id){
  }
  host.hidden=false;$('generalStudiesList').hidden=true;$('notesCategoryButtons').hidden=true;
 }
-function closeGeneralStudyResource(){$('notesContentView').hidden=true;$('generalStudiesList').hidden=false;$('notesCategoryButtons').hidden=false;}
+function closeGeneralStudyResource(){$('notesContentView').hidden=true;$('notesContentView').classList.remove('notes-html-view');$('notesContentView').parentElement.classList.remove('notes-html-card');$('generalStudiesList').hidden=false;$('notesCategoryButtons').hidden=false;}
 $('generalStudiesSearch').oninput=()=>{window.selectedNotesCategory="";closeGeneralStudyResource();renderGeneralStudies()};
 </script>
 
