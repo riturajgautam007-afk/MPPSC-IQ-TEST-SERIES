@@ -1735,7 +1735,10 @@ function openGeneralStudyResource(id){
   });
   parsed.querySelectorAll('button').forEach(n=>n.remove());
   parsed.querySelectorAll('th').forEach(th=>{if(/हटाएँ|हटाये|delete|remove/i.test(th.textContent||'')){const table=th.closest('table'),col=[...th.parentElement.children].indexOf(th);if(table)[...table.rows].forEach(row=>{if(row.cells[col])row.deleteCell(col);});}});
-  parsed.querySelectorAll('h1,h2,h3,h4').forEach(h=>{if(/MPPSC\\s*IQ\\s*[–-]\\s*मध्यप्रदेश\\s*करेंट\\s*अफेयर्स/i.test((h.textContent||'').replace(/\\s+/g,' ').trim()))h.remove();});
+  const normalizeNoteHeading=t=>String(t||'').replace(/[\\s\\u00a0]+/g,'').replace(/[–—-]/g,'-').trim();
+  const duplicateHeading='mppsc-iq-मध्यप्रदेशकरेंटअफेयर्स';
+  parsed.querySelectorAll('h1,h2,h3,h4').forEach(h=>{const t=normalizeNoteHeading(h.textContent);if(t.includes(duplicateHeading)||t.includes('मध्यप्रदेशकरेंटअफेयर्स'))h.remove();});
+  parsed.querySelectorAll('body > div,body > section,body > header').forEach(el=>{if(normalizeNoteHeading(el.textContent)===duplicateHeading)el.remove();});
   const source=parsed.body||parsed.documentElement;const content=document.createElement('div');content.innerHTML=source.innerHTML;
   content.querySelectorAll('*').forEach(el=>{if(!el.textContent.trim()&&!el.querySelector('table,img,svg,canvas,video,audio,hr')&&!el.children.length)el.remove();});
   content.querySelectorAll('div,section,header,footer,nav').forEach(el=>{if(!el.textContent.trim()&&!el.querySelector('table,img,svg,canvas,video,audio,hr')&&!el.children.length)el.remove();});
