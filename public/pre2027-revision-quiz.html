@@ -1863,11 +1863,12 @@ body{top:0!important}
 </style>
 <script id="mppsc-iq-google-translate-v5">
 (function(){
- let loading=false,ready=false,currentLanguage='en',pendingLanguage='hi',scriptFailed=false;
+ let loading=false,ready=false,currentLanguage='hi',pendingLanguage='en',scriptFailed=false;
+ document.addEventListener('DOMContentLoaded',function(){const b=document.getElementById('googleTranslateBtn');if(b){b.textContent='हि/H';b.title='अंग्रेज़ी में बदलें';b.setAttribute('aria-label','हिंदी सक्रिय · अगली बार English');}});
  function setButtonState(language){
   currentLanguage=language;
   const b=document.getElementById('googleTranslateBtn');
-  if(b)b.setAttribute('aria-label',language==='hi'?'हिंदी सक्रिय · अगली बार English':'English active · अगली बार हिंदी');
+  if(b){b.textContent=language==='hi'?'हि/H':'EN/H';b.setAttribute('aria-label',language==='hi'?'हिंदी सक्रिय · अगली बार English':'English सक्रिय · अगली बार हिंदी');b.title=language==='hi'?'अंग्रेज़ी में बदलें':'हिंदी में बदलें';}
  }
  function findSelect(){
   return document.querySelector('#google_translate_element select.goog-te-combo');
