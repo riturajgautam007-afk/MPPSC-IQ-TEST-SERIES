@@ -1671,7 +1671,7 @@ window.selectedNotesCategory=window.selectedNotesCategory||"";
 async function loadGeneralStudies(){const host=$('generalStudiesList');if(!paid()){host.innerHTML='<div class="notice">अध्ययन सामग्री देखने के लिए सक्रिय Paid Membership आवश्यक है।</div>';return}try{resources=await api('/resources');window.selectedNotesCategory="";renderGeneralStudies()}catch(e){host.textContent=e.message}}
 function renderGeneralStudies(){
  const q=($('generalStudiesSearch').value||'').trim().toLocaleLowerCase('hi');
- const rows=resources.filter(x=>!/current\s*affairs|करंट\s*अफेयर्स|समसामयिकी|समसामयिक|daily\s*news/i.test(String(x.title||'')+' '+String(x.category||'')+' '+String(x.unit||''))).filter(x=>(String(x.title||'')+' '+String(x.category||'')+' '+String(x.unit||'')).toLocaleLowerCase('hi').includes(q));
+ const rows=resources.filter(x=>(String(x.title||'')+' '+String(x.category||'')+' '+String(x.unit||'')).toLocaleLowerCase('hi').includes(q));
  const cats=[...new Set(rows.map(x=>String(x.category||x.unit||'अन्य').trim()||'अन्य'))].sort((a,b)=>a.localeCompare(b,'hi'));
  if(!cats.includes(window.selectedNotesCategory))window.selectedNotesCategory=cats[0]||"";
  const bar=$('notesCategoryButtons');
