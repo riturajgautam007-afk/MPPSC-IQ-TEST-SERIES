@@ -1739,22 +1739,22 @@ function openGeneralStudyResource(id){
  const host=$('notesContentView'),type=String(x.resource_type||'pdf').toLowerCase();
  let body='';
  if(type==='text'){
-  const raw=String(x.content||'').replace(/\\r/g,'').trim();
-  const lines=raw.split('\\n');
-  const numbered=lines.some(line=>/^\\s*(?:\\d{1,4}[.)、:-]|[•●▪*-])\\s*/.test(line));
+  const raw=String(x.content||'').replace(/\r/g,'').trim();
+  const lines=raw.split('\n');
+  const numbered=lines.some(line=>/^\s*(?:\d{1,4}[.)、:-]|[•●▪*-])\s*/.test(line));
   const facts=[];
   if(numbered){
    lines.forEach(line=>{
     const t=line.trim();if(!t){return;}
-    if(/^\\d{1,4}[.)、:-]\\s*/.test(t)||/^[•●▪*-]\\s*/.test(t)){
-     facts.push(t.replace(/^\\d{1,4}[.)、:-]\\s*/,'').replace(/^[•●▪*-]\\s*/,''));}
+    if(/^\d{1,4}[.)、:-]\s*/.test(t)||/^[•●▪*-]\s*/.test(t)){
+     facts.push(t.replace(/^\d{1,4}[.)、:-]\s*/,'').replace(/^[•●▪*-]\s*/,''));}
     else if(facts.length)facts[facts.length-1]+=' '+t;
     else facts.push(t);
    });
   }else{
-   raw.split(/\\n\\s*\\n/).map(v=>v.trim()).filter(Boolean).forEach(v=>facts.push(v.replace(/\\n/g,' ')));
+   raw.split(/\n\s*\n/).map(v=>v.trim()).filter(Boolean).forEach(v=>facts.push(v.replace(/\n/g,' ')));
   }
-  const fmt=t=>esc(t).replace(/\\*\\*(.+?)\\*\\*/g,'<strong>$1</strong>').replace(/__(.+?)__/g,'<strong>$1</strong>');
+  const fmt=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/__(.+?)__/g,'<strong>$1</strong>');
   const rows=facts.map((t,i)=>'<tr><td class="note-num">'+(i+1)+'</td><td>'+fmt(t)+'</td></tr>').join('');
   body='<div class="premium-text-note"><div class="premium-text-meta"><span>'+facts.length+' महत्वपूर्ण तथ्य</span><span>'+esc(x.category||x.unit||'Notes')+'</span></div><div class="premium-text-table-wrap"><table class="premium-text-table"><thead><tr><th>क्र.</th><th>महत्वपूर्ण तथ्य</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
  }
