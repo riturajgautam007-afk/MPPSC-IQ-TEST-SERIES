@@ -762,7 +762,34 @@ body{font-family:Inter,"Noto Sans Devanagari",system-ui,sans-serif;-webkit-font-
 /* Keep Notes table, editor toolbar and bold/gold formatting unchanged. */
 @media(max-width:480px){.tile{min-height:136px;padding:15px 13px}.card{padding:14px;border-radius:15px}.sectionhead h2,.viewtitle{font-size:20px}}
 </style>
-</head><body><div class="app">
+
+<style id="mppscIqVisibleRedesign">
+/* Clearly visible premium dashboard refresh; no structural or JS changes */
+:root{--bg:#080f1c!important;--panel:#111d2d!important;--panel2:#17263a!important;--line:#2a3c55!important;--gold:#f6d477!important;--gold2:#d8a83e!important;--ink:#f5f7fb!important;--muted:#aab7c9!important;--soft:#1a2a40!important}
+body{background:radial-gradient(ellipse at 50% -15%,#1b3555 0%,#0b1422 48%,#080f1c 100%)!important;color:#f5f7fb!important}
+.top{background:linear-gradient(110deg,rgba(13,27,45,.98),rgba(19,34,54,.96))!important;border-bottom:1px solid #3a506d!important;box-shadow:0 8px 26px #0005!important}
+.logo{border-color:#e5c46b!important;box-shadow:inset 0 0 0 3px #45536a,0 0 18px #e5bd5730!important}
+.brand{letter-spacing:.2px!important}
+.hero{background:linear-gradient(120deg,#142c49 0%,#1c3450 48%,#443719 100%)!important;border:1px solid #9b7d3f!important;border-radius:24px!important;box-shadow:0 12px 30px #0005,inset 0 1px #ffffff18!important}
+.hero h1{color:#fff!important}
+.hero .eyebrow{color:#ffdf83!important}
+.sectionhead h2,.viewtitle{color:#f7e2a2!important}
+.tile{background:linear-gradient(145deg,#1a2b42 0%,#101b2b 100%)!important;border:1px solid #344b68!important;border-radius:22px!important;box-shadow:0 8px 22px #0004,inset 0 1px #ffffff0c!important}
+.tile .ico{background:radial-gradient(circle at 35% 25%,#6a5b38,#27354a 72%)!important;border:1px solid #b99a53!important;color:#ffe18b!important;box-shadow:0 5px 15px #0005!important}
+.tile b{color:#f6f1e5!important}
+.tile small{color:#b4c0d0!important}
+.card,.noticebox,.plan-card,.module-card,.test-card,.question-card,.quiz-card{background:linear-gradient(145deg,#17263a,#101a29)!important;border:1px solid #30445f!important;border-radius:18px!important;box-shadow:0 8px 22px #0004!important}
+.btn:not(.dark),.install,.submit-btn,.start-btn{background:linear-gradient(135deg,#ffe08a,#d6a83d)!important;color:#171717!important;border:1px solid #f6d477!important;box-shadow:0 5px 15px #d6a83d30!important}
+.btn.dark,.topbtn,.pill{background:linear-gradient(145deg,#1c2d44,#121e2e)!important;border:1px solid #3a506d!important;color:#edf3fb!important}
+.pill.active,.seg button.active{border-color:#f6d477!important;color:#ffe39a!important;box-shadow:0 0 0 2px #f6d47722!important}
+.search,input,select,textarea{background:#111e30!important;border-color:#354a65!important;color:#f5f7fb!important}
+.bottom{background:rgba(12,22,36,.97)!important;border-top:1px solid #354a65!important;box-shadow:0 -8px 24px #0005!important}
+.nav.active{color:#ffe08a!important}
+@media(hover:hover){.tile:hover,.card:hover,.test-card:hover,.plan-card:hover,.module-card:hover{transform:translateY(-3px)!important;border-color:#b99a53!important;box-shadow:0 14px 28px #0006!important}}
+@media(max-width:480px){.hero{padding:19px!important}.tile{min-height:142px!important;padding:16px 14px!important}.ico{width:54px!important;height:54px!important}}
+/* Existing Notes tables/editor controls intentionally retain their own styles. */
+.text-note-premium,.text-note-premium table,.notes-html-view,.notes-html-view table,.tn-toolbar,.tn-toolbar button{isolation:isolate}
+</style></head><body><div class="app">
 <header class="top"><div class="logo" aria-label="IQ">IQ</div><div class="brand">MPPSC IQ<small>PRE 2027 · महाअभ्यास 2.0</small></div><button class="topbtn" id="themeBtn" title="Theme">☾</button><a class="topbtn" id="studentLogout" href="/api/auth/logout" onclick="try{sessionStorage.setItem('mppsc_iq_logged_out','1')}catch(e){}" style="text-decoration:none;font-size:13px">Logout</a></header>
 <main class="content">
 <section class="view active" id="home"><div class="hero"><div class="eyebrow">LET'S PREPARE · MPPSC IQ</div><h1>आपकी सफलता की तैयारी</h1><p>MPPSC PRE 2027 · महाअभ्यास 2.0</p></div>
