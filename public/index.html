@@ -1789,24 +1789,27 @@ function openGeneralStudyResource(id){
 @media(max-width:600px){.text-note-premium{font-size:14px}.text-note-premium td,.text-note-premium th{padding:10px 9px;font-size:14px}.text-note-premium th:first-child,.text-note-premium td:first-child{width:48px;min-width:48px}}
    `;document.head.appendChild(st);
   }
-  const root=$('textNoteContent');let raw=String(x.content||'').replace(/\\r/g,'');let tableHeaders=['क्र.','महत्वपूर्ण तथ्य / विवरण'];
-  const headerLine=raw.match(/^@@MPPSC_TABLE_HEADERS@@(.+)(?:\\n|$)/);if(headerLine){try{tableHeaders=JSON.parse(headerLine[1]);}catch(e){}raw=raw.slice(headerLine[0].length);}
-  const lines=raw.split('\\n');let rows=[],html='';
-  const flush=()=>{if(!rows.length)return;html+='<div class="tn-table-wrap"><table><thead><tr><th style="width:48px;text-align:center">'+esc(tableHeaders[0]||'क्र.')+'</th><th>'+esc(tableHeaders[1]||'महत्वपूर्ण तथ्य / विवरण')+'</th></tr></thead><tbody>'+rows.map((v,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(v).replace(/\\*\\*(.*?)\\*\\*/g,'<strong>$1</strong>')+'</td></tr>').join('')+'</tbody></table></div>';rows=[];};
+  const root=$('textNoteContent');let raw=String(x.content||'');
+  // Accept both real line breaks and escaped \n sequences from older saves.
+  raw=raw.replace(/\r\n?/g,'\n').replace(/\\r\\n|\\n/g,'\n');
+  let tableHeaders=['क्र.','महत्वपूर्ण तथ्य / विवरण'];
+  const headerLine=raw.match(/^@@MPPSC_TABLE_HEADERS@@([^\n]*)(?:\n|$)/);
+  if(headerLine){try{const h=JSON.parse(headerLine[1]);if(Array.isArray(h)&&h.length>=2)tableHeaders=h;}catch(e){}raw=raw.slice(headerLine[0].length);}
+  const lines=raw.split(/\n/);let rows=[],html='';
+  const flush=()=>{if(!rows.length)return;html+='<div class="tn-table-wrap"><table><thead><tr><th style="width:48px;text-align:center">'+esc(tableHeaders[0]||'क्र.')+'</th><th>'+esc(tableHeaders[1]||'महत्वपूर्ण तथ्य / विवरण')+'</th></tr></thead><tbody>'+rows.map((v,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(v).replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')+'</td></tr>').join('')+'</tbody></table></div>';rows=[];};
   const addHeading=t=>{flush();};
   lines.forEach(line=>{
    let t=line.trim();if(!t){flush();return;}
-   t=t.replace(/^[-•▪◦*]+\\s*/,'');
-   const heading=t.match(/^(?:#{1,4}\\s*)?(\\d+[.)、]\\s+)(.{2,100})$/);
+   t=t.replace(/^[-•▪◦*]+\s*/,'');
+   const heading=t.match(/^(?:#{1,4}\s*)?(\d+[.)、]\s+)(.{2,100})$/);
    if(heading&&!/[।.!?]$/.test(heading[2])){addHeading(heading[2].replace(/[：:]$/,''));return;}
-   if(/^#{1,4}\\s+/.test(t)){addHeading(t.replace(/^#{1,4}\\s+/,''));return;}
-   // Facts are separated by line breaks, spaced dashes, bullets, or Hindi sentence endings.
+   if(/^#{1,4}\s+/.test(t)){addHeading(t.replace(/^#{1,4}\s+/,''));return;}
    const parts=t.split(/\s+-\s+|\s*[•▪◦]\s*|(?<=।)\s+/u).map(v=>v.trim()).filter(Boolean);
    parts.forEach((part,index)=>{
-    part=part.replace(/^[-•▪◦*]+\\s*/,'').trim();
-    const sectionTitle=part.match(/^\\d+[.)、]\\s+(.{2,100})$/);
+    part=part.replace(/^[-•▪◦*]+\s*/,'').trim();
+    const sectionTitle=part.match(/^\d+[.)、]\s+(.{2,100})$/);
     if(index===0&&sectionTitle&&!/[।.!?]$/.test(sectionTitle[1]))return;
-    part=part.replace(/^\\d+[.)、-]\\s*/,'').trim();
+    part=part.replace(/^\d+[.)、-]\s*/,'').trim();
     if(part)rows.push(part);
    });
   });
@@ -1844,7 +1847,7 @@ function openGeneralStudyResource(id){
    const headers=[...root.querySelectorAll('thead th')].map(th=>th.innerText.trim());
    const rows=[...root.querySelectorAll('tbody tr')].map(tr=>(tr.cells[1]?.innerText||'').replace(/\\s+/g,' ').trim()).filter(Boolean);
    if(!rows.length)return;
-   const content='@@MPPSC_TABLE_HEADERS@@'+JSON.stringify(headers)+'\\n'+rows.join('\\n');
+   const content='@@MPPSC_TABLE_HEADERS@@'+JSON.stringify(headers)+'\n'+rows.join('\n');
    const saveBtn=document.querySelector('.tn-save-btn');if(saveBtn){saveBtn.disabled=true;saveBtn.textContent='SAVING…';}
    try{
     await api('/admin/resources/'+encodeURIComponent(id),{method:'PUT',body:JSON.stringify({title:item.title,category:item.category||item.unit||'Notes',resource_type:'text',content,published:item.published!==false})});
