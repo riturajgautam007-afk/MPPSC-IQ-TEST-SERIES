@@ -1738,10 +1738,32 @@ function openGeneralStudyResource(id){
  const x=resources.find(v=>Number(v.id)===Number(id));if(!x)return;
  const host=$('notesContentView'),type=String(x.resource_type||'pdf').toLowerCase();
  let body='';
- if(type==='text')body='<pre style="white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.85;color:var(--ink);font:inherit;margin:0">'+esc(x.content||'')+'</pre>';
+ if(type==='text'){
+  const raw=String(x.content||'').replace(/\\r/g,'').trim();
+  const lines=raw.split('\\n');
+  const numbered=lines.some(line=>/^\\s*(?:\\d{1,4}[.)、:-]|[•●▪*-])\\s*/.test(line));
+  const facts=[];
+  if(numbered){
+   lines.forEach(line=>{
+    const t=line.trim();if(!t){return;}
+    if(/^\\d{1,4}[.)、:-]\\s*/.test(t)||/^[•●▪*-]\\s*/.test(t)){
+     facts.push(t.replace(/^\\d{1,4}[.)、:-]\\s*/,'').replace(/^[•●▪*-]\\s*/,''));}
+    else if(facts.length)facts[facts.length-1]+=' '+t;
+    else facts.push(t);
+   });
+  }else{
+   raw.split(/\\n\\s*\\n/).map(v=>v.trim()).filter(Boolean).forEach(v=>facts.push(v.replace(/\\n/g,' ')));
+  }
+  const fmt=t=>esc(t).replace(/\\*\\*(.+?)\\*\\*/g,'<strong>$1</strong>').replace(/__(.+?)__/g,'<strong>$1</strong>');
+  const rows=facts.map((t,i)=>'<tr><td class="note-num">'+(i+1)+'</td><td>'+fmt(t)+'</td></tr>').join('');
+  body='<div class="premium-text-note"><div class="premium-text-meta"><span>'+facts.length+' महत्वपूर्ण तथ्य</span><span>'+esc(x.category||x.unit||'Notes')+'</span></div><div class="premium-text-table-wrap"><table class="premium-text-table"><thead><tr><th>क्र.</th><th>महत्वपूर्ण तथ्य</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+ }
  else if(type==='html'){body='<div id="htmlNoteContent" style="width:100%;max-width:100%;min-width:0;overflow:visible"></div>';}
 
  else body='<div class="notice">PDF नोट्स देखने के लिए नीचे बटन दबाएँ।</div><a class="btn full" style="display:block;text-align:center;text-decoration:none;margin:12px 0" href="/uploads/'+encodeURIComponent(x.file_path||'')+'" target="_blank" rel="noopener">📕 PDF खोलें</a><iframe title="'+esc(x.title)+'" src="/uploads/'+encodeURIComponent(x.file_path||'')+'" style="width:100%;height:70vh;border:1px solid var(--line);border-radius:14px;background:#fff"></iframe>';
+ if(type==='text'&&!$('premiumTextNoteStyle')){
+  const st=document.createElement('style');st.id='premiumTextNoteStyle';st.textContent='.premium-text-note{width:100%;max-width:100%;color:var(--ink)}.premium-text-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0 12px;color:var(--muted);font-size:13px}.premium-text-meta span:first-child{background:rgba(224,178,65,.14);color:#d7a936;border:1px solid rgba(224,178,65,.3);border-radius:20px;padding:5px 10px;font-weight:700}.premium-text-table-wrap{width:100%;overflow:hidden;border:1px solid #344b66;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.12)}.premium-text-table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;background:#172a40;color:#edf3fb;font-size:15px;line-height:1.7}.premium-text-table th{background:linear-gradient(120deg,#173b63,#102b4b);color:#ffd36a;text-align:left;padding:13px 12px;border-bottom:1px solid #45617f}.premium-text-table th:first-child,.premium-text-table td.note-num{width:54px;text-align:center}.premium-text-table td{padding:12px;border-bottom:1px solid #344a63;vertical-align:top;overflow-wrap:anywhere}.premium-text-table tr:nth-child(even) td{background:#20364f}.premium-text-table tr:last-child td{border-bottom:0}.premium-text-table td.note-num{color:#ffd36a;font-weight:800;border-right:1px solid #344a63}.premium-text-table strong{color:#ffd36a;font-weight:800}@media(max-width:600px){.premium-text-table{font-size:14px}.premium-text-table th,.premium-text-table td{padding:10px 9px;line-height:1.65}.premium-text-table th:first-child,.premium-text-table td.note-num{width:43px}}';document.head.appendChild(st);
+ }
  host.innerHTML='<button class="btn dark" type="button" onclick="closeGeneralStudyResource()">← Category पर वापस</button>'+(type==='html'?'':'<h2 style="margin:14px 0 5px">'+esc(x.title)+'</h2><p class="muted">'+esc(x.category||x.unit||'Notes')+'</p>')+body;
 
  if(type==='html'){
