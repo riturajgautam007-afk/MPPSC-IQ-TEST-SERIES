@@ -1910,6 +1910,25 @@ function openGeneralStudyResource(id){
  host.hidden=false;host.style.display='block';host.style.visibility='visible';host.scrollIntoView({behavior:'auto',block:'start'});$('generalStudiesList').hidden=true;$('notesCategoryButtons').hidden=true;
 }
 window.openGeneralStudyResource=openGeneralStudyResource;
+// Reliable delegated handler: works even when inline onclick is blocked by the WebView.
+if(!window.__mppscNotesClickBound){
+ window.__mppscNotesClickBound=true;
+ document.addEventListener('click',function(event){
+  const button=event.target&&event.target.closest?event.target.closest('#generalStudiesList [data-resource-key]'):null;
+  if(!button)return;
+  event.preventDefault();event.stopPropagation();
+  const id=button.getAttribute('data-resource-key');
+  const view=document.getElementById('notesContentView');
+  try{
+   if(typeof window.openGeneralStudyResource!=='function')throw new Error('Notes open function load नहीं हुआ। पेज को पूरी तरह Refresh करें।');
+   window.openGeneralStudyResource(id);
+   if(view){view.hidden=false;view.style.display='block';view.style.visibility='visible';}
+  }catch(error){
+   console.error('MPPSC delegated notes click failed:',error);
+   if(view){view.hidden=false;view.style.display='block';view.innerHTML='<div class="notice" style="padding:16px">नोट्स खोलने में त्रुटि: '+String(error&&error.message||error).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</div>';}
+  }
+ },true);
+}
 window.__openMppscNote=function(id){
  const view=document.getElementById('notesContentView');
  try{
