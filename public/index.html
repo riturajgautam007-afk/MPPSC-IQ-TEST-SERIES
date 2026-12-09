@@ -1767,17 +1767,15 @@ function openGeneralStudyResource(id){
   lines.forEach(line=>{
    let t=line.trim();if(!t){flush();return;}
    t=t.replace(/^[-•▪◦*]+\\s*/,'');
-   const parts=t.split(/\\s+-\\s+/).map(v=>v.trim()).filter(Boolean);
-   const first=parts.shift()||'';
-   const numberedHeading=first.match(/^(?:#{1,4}\\s*)?(\\d+[.)、]\\s+)(.{2,100})$/);
-   if(numberedHeading&&(parts.length||/[：:]$/.test(first))){
-    addHeading(numberedHeading[2].replace(/[：:]$/,''));
-   }else if(/^#{1,4}\\s+/.test(first)){
-    addHeading(first.replace(/^#{1,4}\\s+/,'')); 
-   }else if(parts.length===0&&/^.{2,90}[：:]$/.test(first)){
-    addHeading(first.replace(/[：:]$/,''));
-   }else if(first){rows.push(first.replace(/^\\d+[.)、-]\\s*/,''));}
-   parts.forEach(part=>{if(part)rows.push(part.replace(/^[-•▪◦*]+\\s*/,'').replace(/^\\d+[.)、-]\\s*/,''));});
+   const heading=t.match(/^(?:#{1,4}\\s*)?(\\d+[.)、]\\s+)(.{2,100})$/);
+   if(heading&&!/[।.!?]$/.test(heading[2])){addHeading(heading[2].replace(/[：:]$/,''));return;}
+   if(/^#{1,4}\\s+/.test(t)){addHeading(t.replace(/^#{1,4}\\s+/,''));return;}
+   // Facts are separated by line breaks, spaced dashes, bullets, or Hindi sentence endings.
+   const parts=t.split(/\\s+-\\s+|\\s*[•▪◦]\\s*|(?<=।)\\s+/u).map(v=>v.trim()).filter(Boolean);
+   parts.forEach(part=>{
+    part=part.replace(/^[-•▪◦*]+\\s*/,'').replace(/^\\d+[.)、-]\\s*/,'').trim();
+    if(part)rows.push(part);
+   });
   });
   flush();root.innerHTML=html||'<p>इस नोट में प्रदर्शित करने योग्य सामग्री नहीं मिली।</p>';
  }
