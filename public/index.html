@@ -1738,12 +1738,39 @@ function openGeneralStudyResource(id){
  const x=resources.find(v=>Number(v.id)===Number(id));if(!x)return;
  const host=$('notesContentView'),type=String(x.resource_type||'pdf').toLowerCase();
  let body='';
- if(type==='text')body='<pre style="white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.85;color:var(--ink);font:inherit;margin:0">'+esc(x.content||'')+'</pre>';
+ if(type==='text')body='<div id="textNoteContent" class="text-note-premium"></div>';
  else if(type==='html'){body='<div id="htmlNoteContent" style="width:100%;max-width:100%;min-width:0;overflow:visible"></div>';}
 
  else body='<div class="notice">PDF नोट्स देखने के लिए नीचे बटन दबाएँ।</div><a class="btn full" style="display:block;text-align:center;text-decoration:none;margin:12px 0" href="/uploads/'+encodeURIComponent(x.file_path||'')+'" target="_blank" rel="noopener">📕 PDF खोलें</a><iframe title="'+esc(x.title)+'" src="/uploads/'+encodeURIComponent(x.file_path||'')+'" style="width:100%;height:70vh;border:1px solid var(--line);border-radius:14px;background:#fff"></iframe>';
  host.innerHTML='<button class="btn dark" type="button" onclick="closeGeneralStudyResource()">← Category पर वापस</button>'+(type==='html'?'':'<h2 style="margin:14px 0 5px">'+esc(x.title)+'</h2><p class="muted">'+esc(x.category||x.unit||'Notes')+'</p>')+body;
 
+ if(type==='text'){
+  if(!$('textNotesPremiumStyle')){
+   const st=document.createElement('style');st.id='textNotesPremiumStyle';st.textContent=`
+    .text-note-premium{width:100%;max-width:100%;color:var(--ink);font-size:15px;line-height:1.75}
+    .text-note-premium .tn-section{margin:16px 0 9px;padding:10px 13px;border-left:4px solid #d9b85c;border-radius:8px;background:linear-gradient(110deg,#173b63,#102b4b);color:#ffe08a;font-weight:800}
+    .text-note-premium .tn-table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0 17px;border:1px solid #3b526e;border-radius:13px;background:#142338;box-shadow:0 7px 18px rgba(0,0,0,.16)}
+    .text-note-premium table{width:100%;border-collapse:separate;border-spacing:0;background:#172a40;color:#edf3fb}
+    .text-note-premium th{padding:10px;background:linear-gradient(135deg,#1d4772,#102b4b);color:#ffe08a;text-align:left;font-weight:800;border-bottom:1px solid #58718d}
+    .text-note-premium td{padding:10px 11px;vertical-align:top;border-bottom:1px solid #304760}
+    .text-note-premium tr:nth-child(even) td{background:#1d344d}
+    .text-note-premium tr:last-child td{border-bottom:0}
+    .text-note-premium td:first-child{width:48px;min-width:48px;text-align:center;color:#ffd56d;font-weight:800;font-variant-numeric:tabular-nums}
+    .text-note-premium .tn-empty{height:5px}
+    @media(max-width:600px){.text-note-premium{font-size:14px}.text-note-premium td,.text-note-premium th{padding:9px 8px}}
+   `;document.head.appendChild(st);
+  }
+  const root=$('textNoteContent'),raw=String(x.content||'').replace(/\\r/g,'');
+  const lines=raw.split('\\n');let rows=[],html='';
+  const flush=()=>{if(!rows.length)return;html+='<div class="tn-table-wrap"><table><thead><tr><th style="width:48px;text-align:center">क्र.</th><th>महत्वपूर्ण तथ्य / विवरण</th></tr></thead><tbody>'+rows.map((v,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(v).replace(/\\*\\*(.*?)\\*\\*/g,'<strong>$1</strong>')+'</td></tr>').join('')+'</tbody></table></div>';rows=[];};
+  lines.forEach(line=>{
+   const t=line.trim();if(!t){flush();return;}
+   const heading=/^#{1,4}\\s+/.test(t)||(/^.{2,90}$/.test(t)&&!/[.!?।]$/.test(t)&&/:$/.test(t));
+   if(heading){flush();html+='<div class="tn-section">'+esc(t.replace(/^#{1,4}\\s+/,''))+'</div>';return;}
+   rows.push(t.replace(/^[-•▪◦*]+\\s*/, '').replace(/^\\d+[.)、-]\\s*/, ''));
+  });
+  flush();root.innerHTML=html||'<p>इस नोट में प्रदर्शित करने योग्य सामग्री नहीं मिली।</p>';
+ }
  if(type==='html'){
   host.parentElement.classList.add('notes-html-card');host.classList.add('notes-html-view');
   if(!$('notesHtmlViewStyle')){const st=document.createElement('style');st.id='notesHtmlViewStyle';st.textContent='.notes-html-card{padding:0!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important}.notes-html-view{width:100%!important;max-width:100%!important;padding:0!important;margin:0!important}.notes-html-view #htmlNoteContent{width:100%!important;max-width:100%!important;min-width:0!important;overflow-wrap:anywhere!important;color:var(--ink)!important;background:transparent!important;font-family:inherit!important;font-size:16px!important;line-height:1.7!important}
