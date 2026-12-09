@@ -739,6 +739,29 @@ html body #revisionQuizRoot.analysis-mode .bottom.native-quiz-actions{display:no
 }
 </style>
 
+
+<style id="mppscIqPremiumTheme">
+/* MPPSC IQ premium refresh — scoped visual layer; preserves existing logic and Notes editor */
+:root{--iq-primary:#2563eb;--iq-primary-hover:#1d4ed8;--iq-primary-soft:#172b49;--iq-accent:#f4c95d;--iq-success:#10b981;--iq-danger:#ef4444;--iq-bg:#0b0d10;--iq-surface:#141b27;--iq-text:#f4f2ec;--iq-muted:#a5adba;--iq-border:#2d3748;--iq-radius-sm:11px;--iq-radius-md:17px;--iq-radius-lg:23px;--iq-shadow-sm:0 3px 12px rgba(0,0,0,.22);--iq-shadow-md:0 10px 26px rgba(0,0,0,.30);--iq-transition:all .2s cubic-bezier(.4,0,.2,1)}
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+body{font-family:Inter,"Noto Sans Devanagari",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.top{background:rgba(16,20,27,.94);border-bottom:1px solid var(--iq-border);box-shadow:var(--iq-shadow-sm)}
+.tile,.card,.noticebox,.hero,.plan-card,.module-card,.test-card,.question-card,.quiz-card{transition:var(--iq-transition);box-shadow:var(--iq-shadow-sm)}
+.tile,.card,.plan-card,.module-card,.test-card,.question-card,.quiz-card{border-color:var(--iq-border)}
+.tile{background:linear-gradient(145deg,#1a2230,#121821);border-radius:var(--iq-radius-lg)}
+.card{background:linear-gradient(145deg,#182130,#121821);border-radius:var(--iq-radius-md)}
+.tile:active,.card:active,.btn:active{transform:scale(.985)}
+@media(hover:hover){.tile:hover,.card:hover,.plan-card:hover,.module-card:hover,.test-card:hover{transform:translateY(-2px);border-color:#52627a;box-shadow:var(--iq-shadow-md)}}
+.btn:not(.dark),.install,.submit-btn,.start-btn{background:linear-gradient(135deg,#f6d477,#d9a832);color:#171717;box-shadow:0 4px 13px rgba(218,170,54,.18);transition:var(--iq-transition)}
+.btn.dark,.topbtn,.pill{transition:var(--iq-transition)}
+.btn.dark:hover,.topbtn:hover,.pill:hover{border-color:#66758d}
+.search,input[type=text],input[type=email],input[type=password],input[type=tel],input[type=number],input[type=search],select,textarea{border-color:var(--iq-border);border-radius:var(--iq-radius-sm)}
+.search:focus,input:focus,select:focus,textarea:focus{outline:none;border-color:#4c83df;box-shadow:0 0 0 3px rgba(37,99,235,.18)}
+.seg{border-radius:var(--iq-radius-lg)}
+.seg button.active{background:linear-gradient(135deg,#263c5b,#17283f);outline-color:var(--iq-accent)}
+/* Keep Notes table, editor toolbar and bold/gold formatting unchanged. */
+@media(max-width:480px){.tile{min-height:136px;padding:15px 13px}.card{padding:14px;border-radius:15px}.sectionhead h2,.viewtitle{font-size:20px}}
+</style>
 </head><body><div class="app">
 <header class="top"><div class="logo" aria-label="IQ">IQ</div><div class="brand">MPPSC IQ<small>PRE 2027 · महाअभ्यास 2.0</small></div><button class="topbtn" id="themeBtn" title="Theme">☾</button><a class="topbtn" id="studentLogout" href="/api/auth/logout" onclick="try{sessionStorage.setItem('mppsc_iq_logged_out','1')}catch(e){}" style="text-decoration:none;font-size:13px">Logout</a></header>
 <main class="content">
