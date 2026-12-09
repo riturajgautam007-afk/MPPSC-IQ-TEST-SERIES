@@ -1645,11 +1645,6 @@ Object.assign(window,{setUnit,setPYQs,showAnalysis,setLang,changePage,showWrong,
 window.loadGeneralStudies = async function(){
  const host=document.getElementById('generalStudiesList');
  if(!host)return;
- const notesView=document.getElementById('notesContentView');
- host.hidden=false;
- if(notesView)notesView.hidden=true;
- host.style.display='block';
- host.style.visibility='visible';
  host.innerHTML='<div class="empty" role="status">अध्ययन सामग्री लोड हो रही है…</div>';
  try{
   const response=await fetch('/api/resources?refresh='+Date.now(),{credentials:'same-origin',cache:'no-store',headers:{'Accept':'application/json'}});
@@ -1661,10 +1656,10 @@ window.loadGeneralStudies = async function(){
   const bar=document.getElementById('notesCategoryButtons');
   const cats=[...new Set(data.map(x=>String(x.category||x.unit||'अन्य').trim()||'अन्य'))];
   if(bar)bar.innerHTML=cats.map(c=>'<button class="pill" type="button" data-fallback-cat="'+esc(c)+'">'+esc(c)+'</button>').join('');
-  const draw=(cat)=>{host.hidden=false;host.style.display='block';host.style.visibility='visible';if(notesView)notesView.hidden=true;const rows=data.filter(x=>(String(x.category||x.unit||'अन्य').trim()||'अन्य')===cat);host.innerHTML=rows.length?rows.map(x=>'<div class="listitem row between"><div><b>'+esc(x.title)+'</b><small>'+esc(String(x.resource_type||'PDF').toUpperCase())+'</small></div><button class="btn" type="button" data-fallback-open="'+Number(x.id)+'">खोलें</button></div>').join(''):'<div class="empty">इस विषय में सामग्री नहीं है।</div>';};
+  const draw=(cat)=>{const rows=data.filter(x=>(String(x.category||x.unit||'अन्य').trim()||'अन्य')===cat);host.innerHTML=rows.length?rows.map(x=>'<div class="listitem row between"><div><b>'+esc(x.title)+'</b><small>'+esc(String(x.resource_type||'PDF').toUpperCase())+'</small></div><button class="btn" type="button" data-fallback-open="'+Number(x.id)+'">खोलें</button></div>').join(''):'<div class="empty">इस विषय में सामग्री नहीं है।</div>';};
   if(bar){bar.querySelectorAll('[data-fallback-cat]').forEach(b=>b.onclick=()=>draw(b.dataset.fallbackCat));}
   if(cats.length)draw(cats[0]);else host.innerHTML='<div class="empty">अभी कोई प्रकाशित अध्ययन सामग्री उपलब्ध नहीं है।</div>';
-  host.onclick=ev=>{const b=ev.target.closest('[data-fallback-open]');if(!b)return;const x=data.find(v=>Number(v.id)===Number(b.dataset.fallbackOpen));if(!x)return;const view=document.getElementById('notesContentView');if(!view)return;view.hidden=false;host.hidden=true;view.innerHTML='<button class="btn dark" onclick="document.getElementById(\'notesContentView\').hidden=true;document.getElementById(\'generalStudiesList\').hidden=false">← वापस</button><h2>'+esc(x.title)+'</h2>'+(x.resource_type==='text'?renderFallbackTextTable(x):x.resource_type==='html'?'<div>'+String(x.content||'')+'</div>':'<iframe title="PDF" src="/uploads/'+encodeURIComponent(x.file_path||'')+'" style="width:100%;height:75vh;border:0"></iframe>');};
+  host.onclick=ev=>{const b=ev.target.closest('[data-fallback-open]');if(!b)return;const x=data.find(v=>Number(v.id)===Number(b.dataset.fallbackOpen));if(!x)return;const view=document.getElementById('notesContentView');if(!view)return;view.hidden=false;host.hidden=true;view.innerHTML='<button class="btn dark" onclick="document.getElementById(\'notesContentView\').hidden=true;document.getElementById(\'generalStudiesList\').hidden=false">← वापस</button><h2>'+esc(x.title)+'</h2>'+(x.resource_type==='text'?'<pre style="white-space:pre-wrap">'+esc(x.content||'')+'</pre>':x.resource_type==='html'?'<div>'+String(x.content||'')+'</div>':'<iframe title="PDF" src="/uploads/'+encodeURIComponent(x.file_path||'')+'" style="width:100%;height:75vh;border:0"></iframe>');};
  }catch(error){host.innerHTML='<div class="empty" role="alert">'+esc(error.message||'अध्ययन सामग्री लोड नहीं हो सकी।')+'<br><button class="btn" type="button" onclick="window.loadGeneralStudies()">↻ दोबारा प्रयास करें</button></div>';console.error('Notes loader:',error);}
 };
 function go(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$(id)?.classList.add('active');document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.nav===id));if(id==='generalstudies')loadGeneralStudies();if(id==='currentaffairs')loadCurrentAffairs();if(id==='tests'){openQuizUnitStep();}if(id==='history')loadHistory();if(id==='leaderboard')loadLeaderboard();if(id==='support')loadMySupport();if(id==='wrongbook')loadWrongQuestions();if(id==='bookmarks')loadBookmarks();if(id==='library')loadResources();if(id==='batches')renderBatch();if(id==='membership')renderMembership();window.scrollTo(0,0)}
@@ -1721,16 +1716,14 @@ document.querySelectorAll('[data-lib]').forEach(b=>b.onclick=()=>{libTab=b.datas
 function sendSuggestion(){const n=$('suggestName').value.trim(),s=$('suggestText').value.trim();if(!n||!s)return alert('नाम और सुझाव दोनों लिखें।');$('suggestStatus').textContent='धन्यवाद! सुझाव दर्ज हुआ। सुझाव भेजने की server सुविधा अभी configure नहीं है।'}
 function countdown(){const el=$('countdown');if(!el)return;const target=new Date('2027-01-24T00:00:00+05:30');const now=new Date();const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());const examDay=new Date(target.getFullYear(),target.getMonth(),target.getDate());const days=Math.max(0,Math.ceil((examDay-today)/86400000));el.textContent=String(days)}
 async function loadNoticeBoard(){try{const rows=await api('/announcements');const box=$('noticeBox');if(!box)return;box.innerHTML=rows.length?rows.map(x=>'<div style="padding:9px 0;border-bottom:1px solid var(--line)"><b style="display:block;color:var(--gold)">'+esc(x.title)+'</b><span>'+esc(x.body).replace(/\\n/g,'<br>')+'</span><small style="display:block;color:var(--muted);margin-top:5px">'+new Date(x.created_at).toLocaleString('hi-IN')+'</small></div>').join(''):'अभी कोई नई सूचना नहीं है।'}catch(e){const box=$('noticeBox');if(box)box.textContent='सूचनाएँ लोड नहीं हो सकीं।'}}
-async function init(){countdown();try{if(window.__MPPSC_TG_AUTH_PROMISE)await window.__MPPSC_TG_AUTH_PROMISE;}catch(e){console.warn('Telegram Mini App login failed:',e);$('homeMembership').textContent=e.message||'Telegram लॉगिन नहीं हो सका।';$('testList').innerHTML='<div class="notice">'+esc(e.message||'Telegram लॉगिन नहीं हो सका।')+'</div>';return}const noticeTask=loadNoticeBoard();try{me=await api('/me');window.__MPPSC_MAIN_USER_ROLE=me.role||'student';if($('homeStudentName'))$('homeStudentName').textContent=me.name||'विद्यार्थी';await Promise.all([loadMembership(),noticeTask]);$('homeMembership').innerHTML=(me.role==='admin'?'Admin Access · <a href="/admin.html">Admin Panel</a> · <a href="/memberships.html">Membership Manager</a>':'Student Access')+' · <a href="/api/auth/logout">Logout</a>';if(paid())await loadTests();if(new URLSearchParams(location.search).get('view')==='quiz'){go('tests')}else if(new URLSearchParams(location.search).get('view')==='notes'){go('generalstudies')}}catch(e){$('homeMembership').innerHTML='Login आवश्यक · <a href="/api/auth/telegram/start">Telegram से Login करें</a>';$('testList').innerHTML='<div class="notice">कृपया Telegram से लॉगिन करें।</div>';$('dashboardTests').innerHTML='<div class="notice">कृपया Telegram से लॉगिन करें।</div>'}}
+async function init(){countdown();try{if(window.__MPPSC_TG_AUTH_PROMISE)await window.__MPPSC_TG_AUTH_PROMISE;}catch(e){console.warn('Telegram Mini App login failed:',e);$('homeMembership').textContent=e.message||'Telegram लॉगिन नहीं हो सका।';$('testList').innerHTML='<div class="notice">'+esc(e.message||'Telegram लॉगिन नहीं हो सका।')+'</div>';return}const noticeTask=loadNoticeBoard();try{me=await api('/me');window.__MPPSC_MAIN_USER_ROLE=me.role||'student';if($('homeStudentName'))$('homeStudentName').textContent=me.name||'विद्यार्थी';await Promise.all([loadMembership(),noticeTask]);$('homeMembership').innerHTML=(me.role==='admin'?'Admin Access · <a href="/admin.html">Admin Panel</a> · <a href="/memberships.html">Membership Manager</a>':'Student Access')+' · <a href="/api/auth/logout">Logout</a>';if(paid())await loadTests();if(new URLSearchParams(location.search).get('view')==='quiz'){go('tests')}}catch(e){$('homeMembership').innerHTML='Login आवश्यक · <a href="/api/auth/telegram/start">Telegram से Login करें</a>';$('testList').innerHTML='<div class="notice">कृपया Telegram से लॉगिन करें।</div>';$('dashboardTests').innerHTML='<div class="notice">कृपया Telegram से लॉगिन करें।</div>'}}
 if(window.Telegram?.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand();try{Telegram.WebApp.setHeaderColor('#101216');Telegram.WebApp.setBackgroundColor('#0b0d10')}catch(e){}}
 init();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).catch(e=>console.warn('PWA update:',e)));}
 </script><script>
 window.selectedNotesCategory=window.selectedNotesCategory||"";
-async function loadGeneralStudies(){const host=$('generalStudiesList');if(!paid()){host.innerHTML='<div class="notice">अध्ययन सामग्री देखने के लिए सक्रिय Paid Membership आवश्यक है।</div>';return}host.innerHTML='<div class="empty" role="status">अध्ययन सामग्री लोड हो रही है…</div>';const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),15000);try{resources=await api('/resources?refresh='+Date.now(),{signal:controller.signal,cache:'no-store'});window.selectedNotesCategory="";renderGeneralStudies();const noteId=new URLSearchParams(location.search).get('note');if(noteId){const note=resources.find(v=>String(v.id??v.resource_id??'')===String(noteId));if(note)openGeneralStudyResource(noteId);else{$('notesContentView').hidden=false;$('notesContentView').innerHTML='<div class="notice">यह नोट उपलब्ध नहीं है। Notes सूची से दोबारा चुनें।</div>';}}}catch(e){const msg=e.name==='AbortError'?'सर्वर से जवाब मिलने में अधिक समय लग रहा है। इंटरनेट जाँचकर दोबारा प्रयास करें।':(e.message||'अध्ययन सामग्री लोड नहीं हो सकी।');host.innerHTML='<div class="empty" style="padding:20px;text-align:center"><div style="margin-bottom:10px">'+esc(msg)+'</div><button class="btn" type="button" onclick="loadGeneralStudies()">↻ दोबारा लोड करें</button></div>';console.error('Notes resources load failed',e)}finally{clearTimeout(timer)}}
+async function loadGeneralStudies(){const host=$('generalStudiesList');if(!paid()){host.innerHTML='<div class="notice">अध्ययन सामग्री देखने के लिए सक्रिय Paid Membership आवश्यक है।</div>';return}host.innerHTML='<div class="empty" role="status">अध्ययन सामग्री लोड हो रही है…</div>';const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),15000);try{resources=await api('/resources?refresh='+Date.now(),{signal:controller.signal,cache:'no-store'});window.selectedNotesCategory="";renderGeneralStudies()}catch(e){const msg=e.name==='AbortError'?'सर्वर से जवाब मिलने में अधिक समय लग रहा है। इंटरनेट जाँचकर दोबारा प्रयास करें।':(e.message||'अध्ययन सामग्री लोड नहीं हो सकी।');host.innerHTML='<div class="empty" style="padding:20px;text-align:center"><div style="margin-bottom:10px">'+esc(msg)+'</div><button class="btn" type="button" onclick="loadGeneralStudies()">↻ दोबारा लोड करें</button></div>';console.error('Notes resources load failed',e)}finally{clearTimeout(timer)}}
 function renderGeneralStudies(){
- $('generalStudiesList').hidden=false;
- $('notesContentView').hidden=true;
  const q=($('generalStudiesSearch').value||'').trim().toLocaleLowerCase('hi');
  const rows=resources.filter(x=>(String(x.title||'')+' '+String(x.category||'')+' '+String(x.unit||'')).toLocaleLowerCase('hi').includes(q));
  const cats=[...new Set(rows.map(x=>String(x.category||x.unit||'अन्य').trim()||'अन्य'))].sort((a,b)=>a.localeCompare(b,'hi'));
@@ -1739,69 +1732,22 @@ function renderGeneralStudies(){
  bar.innerHTML=cats.map(c=>'<button type="button" class="pill '+(c===window.selectedNotesCategory?'active':'')+'" data-notes-category="'+esc(c)+'">'+esc(c)+'</button>').join('');
  bar.querySelectorAll('[data-notes-category]').forEach(b=>b.addEventListener('click',()=>{window.selectedNotesCategory=b.dataset.notesCategory;$('notesContentView').hidden=true;renderGeneralStudies()}));
  const selected=rows.filter(x=>(String(x.category||x.unit||'अन्य').trim()||'अन्य')===window.selectedNotesCategory);
- $('generalStudiesList').innerHTML=selected.length?'<div class="notes-list-heading"><b>'+esc(window.selectedNotesCategory)+'</b><span>'+selected.length+' सामग्री</span></div>'+selected.map(x=>'<div class="listitem row between"><div><b>'+esc(x.title)+'</b><small>'+esc(String(x.resource_type||'pdf').toUpperCase())+' · '+esc(x.category||x.unit||'अन्य')+'</small></div><a class="btn" href="/?view=notes&note='+encodeURIComponent(String(x.id??x.resource_id??''))+'">खोलें</a></div>').join(''):cats.length?'<div class="empty">इस Category में अभी सामग्री नहीं है।</div>':'<div class="empty">अभी Notes उपलब्ध नहीं हैं। Admin Panel से PDF, Text या HTML Notes Publish करें।</div>';
- $('generalStudiesList').querySelectorAll('a.btn[href*="note="]').forEach(link=>{
-  link.addEventListener('click',function(event){
-   event.preventDefault();
-   event.stopPropagation();
-   const noteId=new URL(this.href,location.href).searchParams.get('note');
-   try{openGeneralStudyResource(noteId);}
-   catch(error){console.error('Open note click failed:',error);const view=$('notesContentView');view.hidden=false;view.style.display='block';view.innerHTML='<div class="notice">नोट्स खोलने में त्रुटि: '+esc(error.message||String(error))+'</div>';}
-  });
- });
-
-
-}
-function renderFallbackTextTable(x){
- const raw=String(x.content||'').replace(/\r/g,'').trim(),lines=raw.split('\n'),facts=[];
- const starts=line=>/^\s*(?:\d{1,4}[.)、:-]|[•●▪*-])\s*/.test(line);
- if(lines.some(starts)){
-  lines.forEach(line=>{const t=line.trim();if(!t)return;if(starts(t)){facts.push(t.replace(/^\d{1,4}[.)、:-]\s*/,'').replace(/^[•●▪*-]\s*/,''));}else if(facts.length)facts[facts.length-1]+=' '+t;else facts.push(t);});
- }else raw.split(/\n\s*\n/).map(v=>v.trim()).filter(Boolean).forEach(v=>facts.push(v.replace(/\n/g,' ')));
- const escText=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/__(.+?)__/g,'<strong>$1</strong>');
- const rows=facts.map((t,i)=>'<tr><td class="note-num">'+(i+1)+'</td><td>'+escText(t)+'</td></tr>').join('');
- return '<div class="premium-text-note"><div class="premium-text-meta"><span>'+facts.length+' महत्वपूर्ण तथ्य</span><span>'+esc(x.category||x.unit||'Notes')+'</span></div><div class="premium-text-table-wrap"><table class="premium-text-table"><thead><tr><th>क्र.</th><th>महत्वपूर्ण तथ्य</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+ $('generalStudiesList').innerHTML=selected.length?'<div class="notes-list-heading"><b>'+esc(window.selectedNotesCategory)+'</b><span>'+selected.length+' सामग्री</span></div>'+selected.map(x=>'<div class="listitem row between"><div><b>'+esc(x.title)+'</b><small>'+esc(String(x.resource_type||'pdf').toUpperCase())+' · '+esc(x.category||x.unit||'अन्य')+'</small></div><button class="btn" type="button" onclick="openGeneralStudyResource('+Number(x.id)+')">खोलें</button></div>').join(''):cats.length?'<div class="empty">इस Category में अभी सामग्री नहीं है।</div>':'<div class="empty">अभी Notes उपलब्ध नहीं हैं। Admin Panel से PDF, Text या HTML Notes Publish करें।</div>';
 }
 function openGeneralStudyResource(id){
- const source=Array.isArray(resources)?resources:[];
- const x=source.find(v=>String(v.id??v.resource_id??'')===String(id))||source.find(v=>Number(v.id)===Number(id));
- if(!x){const missing=$('notesContentView');missing.hidden=false;missing.style.display='block';missing.innerHTML='<div class="notice">नोट्स रिकॉर्ड नहीं मिला (ID: '+esc(String(id))+'). सूची Refresh करके फिर प्रयास करें।</div>';return;}
-
+ const x=resources.find(v=>Number(v.id)===Number(id));if(!x)return;
  const host=$('notesContentView'),type=String(x.resource_type||'pdf').toLowerCase();
  let body='';
- if(type==='text'){
-  const raw=String(x.content||'').replace(/\r/g,'').trim();
-  const lines=raw.split('\n');
-  const numbered=lines.some(line=>/^\s*(?:\d{1,4}[.)、:-]|[•●▪*-])\s*/.test(line));
-  const facts=[];
-  if(numbered){
-   lines.forEach(line=>{
-    const t=line.trim();if(!t){return;}
-    if(/^\d{1,4}[.)、:-]\s*/.test(t)||/^[•●▪*-]\s*/.test(t)){
-     facts.push(t.replace(/^\d{1,4}[.)、:-]\s*/,'').replace(/^[•●▪*-]\s*/,''));}
-    else if(facts.length)facts[facts.length-1]+=' '+t;
-    else facts.push(t);
-   });
-  }else{
-   raw.split(/\n\s*\n/).map(v=>v.trim()).filter(Boolean).forEach(v=>facts.push(v.replace(/\n/g,' ')));
-  }
-  const fmt=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/__(.+?)__/g,'<strong>$1</strong>');
-  const rows=facts.map((t,i)=>'<tr><td class="note-num">'+(i+1)+'</td><td class="note-fact">'+fmt(t)+'</td><td class="note-delete-cell"><button type="button" class="note-delete" aria-label="पंक्ति हटाएँ" onclick="deletePremiumNoteRow(this)" title="पंक्ति हटाएँ">×</button></td></tr>').join('');
-  const adminCanEdit=window.__MPPSC_MAIN_USER_ROLE==='admin';
-  body='<div class="premium-text-note" data-resource-id="'+Number(x.id)+'"><div class="premium-text-meta"><span>'+facts.length+' महत्वपूर्ण तथ्य</span><span>'+esc(x.category||x.unit||'Notes')+'</span>'+(adminCanEdit?'<div class="premium-note-actions"><button type="button" class="btn dark premium-note-edit" onclick="togglePremiumNoteEdit(this)">✎ Edit</button><button type="button" class="btn premium-note-save" onclick="savePremiumNote(this)" hidden>Save</button></div>':'')+'</div><div class="premium-text-table-wrap"><table class="premium-text-table"><thead><tr><th>क्र.</th><th>महत्वपूर्ण तथ्य</th><th class="note-delete-head"></th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
- }
+ if(type==='text')body='<pre style="white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.85;color:var(--ink);font:inherit;margin:0">'+esc(x.content||'')+'</pre>';
  else if(type==='html'){body='<div id="htmlNoteContent" style="width:100%;max-width:100%;min-width:0;overflow:visible"></div>';}
 
  else body='<div class="notice">PDF नोट्स देखने के लिए नीचे बटन दबाएँ।</div><a class="btn full" style="display:block;text-align:center;text-decoration:none;margin:12px 0" href="/uploads/'+encodeURIComponent(x.file_path||'')+'" target="_blank" rel="noopener">📕 PDF खोलें</a><iframe title="'+esc(x.title)+'" src="/uploads/'+encodeURIComponent(x.file_path||'')+'" style="width:100%;height:70vh;border:1px solid var(--line);border-radius:14px;background:#fff"></iframe>';
- if(type==='text'&&!$('premiumTextNoteStyle')){
-  const st=document.createElement('style');st.id='premiumTextNoteStyle';st.textContent='.premium-text-note{width:100%;max-width:100%;color:var(--ink)}.premium-text-meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0 12px;color:var(--muted);font-size:13px}.premium-text-meta span:first-child{background:rgba(224,178,65,.14);color:#d7a936;border:1px solid rgba(224,178,65,.3);border-radius:20px;padding:5px 10px;font-weight:700}.premium-text-table-wrap{width:100%;overflow:hidden;border:1px solid #344b66;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.12)}.premium-text-table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;background:#172a40;color:#edf3fb;font-size:15px;line-height:1.7}.premium-text-table th{background:linear-gradient(120deg,#173b63,#102b4b);color:#ffd36a;text-align:left;padding:13px 12px;border-bottom:1px solid #45617f}.premium-text-table th:first-child,.premium-text-table td.note-num{width:54px;text-align:center}.premium-text-table td{padding:12px;border-bottom:1px solid #344a63;vertical-align:top;overflow-wrap:anywhere}.premium-text-table tr:nth-child(even) td{background:#20364f}.premium-text-table tr:last-child td{border-bottom:0}.premium-text-table td.note-num{color:#ffd36a;font-weight:800;border-right:1px solid #344a63}.premium-text-table strong{color:#ffd36a;font-weight:800}.premium-note-actions{display:flex;gap:7px;margin-left:auto}.premium-note-actions .btn{min-height:34px;padding:7px 12px;font-size:12px;border-radius:9px}.premium-text-table .note-delete-head,.premium-text-table .note-delete-cell{display:none;width:42px;text-align:center}.premium-text-note.is-editing .note-delete-head,.premium-text-note.is-editing .note-delete-cell{display:table-cell}.premium-text-note.is-editing .note-fact{outline:1px dashed #e0b64c;outline-offset:-4px;border-radius:7px;background:#233c59!important}.premium-text-note.is-editing .note-delete{width:30px;height:30px;border:1px solid #a94b4b;border-radius:9px;background:#4b2026;color:#fff;font-size:21px;line-height:1;cursor:pointer}.premium-text-note.is-editing .note-fact[contenteditable=true]:focus{outline:2px solid #ffd36a;background:#294969!important}.premium-text-note.is-editing .premium-note-edit{display:none}@media(max-width:600px){.premium-text-table{font-size:14px}.premium-text-table th,.premium-text-table td{padding:10px 9px;line-height:1.65}.premium-text-table th:first-child,.premium-text-table td.note-num{width:43px}}';document.head.appendChild(st);
- }
  host.innerHTML='<button class="btn dark" type="button" onclick="closeGeneralStudyResource()">← Category पर वापस</button>'+(type==='html'?'':'<h2 style="margin:14px 0 5px">'+esc(x.title)+'</h2><p class="muted">'+esc(x.category||x.unit||'Notes')+'</p>')+body;
 
  if(type==='html'){
   host.parentElement.classList.add('notes-html-card');host.classList.add('notes-html-view');
   if(!$('notesHtmlViewStyle')){const st=document.createElement('style');st.id='notesHtmlViewStyle';st.textContent='.notes-html-card{padding:0!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important}.notes-html-view{width:100%!important;max-width:100%!important;padding:0!important;margin:0!important}.notes-html-view #htmlNoteContent{width:100%!important;max-width:100%!important;min-width:0!important;overflow-wrap:anywhere!important;color:var(--ink)!important;background:transparent!important;font-family:inherit!important;font-size:16px!important;line-height:1.7!important}
-.notes-html-view #htmlNoteContent table{width:100%!important;max-width:100%!important;table-layout:fixed!important;border-collapse:separate!important;border-spacing:0!important;background:#142338!important;color:#edf3fb!important;margin:10px 0 18px!important;font-size:15px!important;line-height:1.7!important;border:1px solid #38516d!important;border-radius:14px!important;overflow:hidden!important;box-shadow:0 8px 22px rgba(0,0,0,.18)!important}.notes-html-view #htmlNoteContent table.converted-note-table{margin:8px 0 16px!important;border-radius:12px!important}.notes-html-view #htmlNoteContent table.converted-note-table th:first-child,.notes-html-view #htmlNoteContent table.converted-note-table td:first-child{width:48px!important;text-align:center!important}.notes-html-view #htmlNoteContent table.converted-note-table th:nth-child(2),.notes-html-view #htmlNoteContent table.converted-note-table td:nth-child(2){width:auto!important}.notes-html-view #htmlNoteContent table.converted-note-table td.converted-note-num{color:#ffd36a!important;font-weight:800!important}.notes-html-view #htmlNoteContent table.converted-note-table td{padding:10px 11px!important}.notes-html-view #htmlNoteContent table.converted-note-table tr:nth-child(even) td{background:#20364f!important}
+.notes-html-view #htmlNoteContent table{width:100%!important;max-width:100%!important;table-layout:fixed!important;border-collapse:separate!important;border-spacing:0!important;background:#142338!important;color:#edf3fb!important;margin:10px 0 18px!important;font-size:15px!important;line-height:1.7!important;border:1px solid #38516d!important;border-radius:14px!important;overflow:hidden!important;box-shadow:0 8px 22px rgba(0,0,0,.18)!important}
 .notes-html-view #htmlNoteContent th:first-child,.notes-html-view #htmlNoteContent td:first-child{width:13%!important;text-align:center!important}
 .notes-html-view #htmlNoteContent th:nth-child(2),.notes-html-view #htmlNoteContent td:nth-child(2){width:87%!important}
 .notes-html-view #htmlNoteContent th{background:linear-gradient(135deg,#173b63,#102b4b)!important;color:#ffd36a!important;border:0!important;border-bottom:1px solid #45617f!important;padding:13px 11px!important;font-weight:800!important;letter-spacing:.1px!important}
@@ -1816,17 +1762,7 @@ function openGeneralStudyResource(id){
 .notes-html-view #htmlNoteContent p,.notes-html-view #htmlNoteContent li{color:var(--ink)!important;line-height:1.75!important;margin:8px 0!important}
 .notes-html-view #htmlNoteContent th,.notes-html-view #htmlNoteContent td{font-size:15px!important;line-height:1.7!important}
 @media(max-width:600px){.notes-html-view #htmlNoteContent table{font-size:14px!important;border-radius:11px!important}.notes-html-view #htmlNoteContent th,.notes-html-view #htmlNoteContent td{font-size:14px!important;padding:11px 9px!important;line-height:1.65!important}.notes-html-view #htmlNoteContent th:first-child,.notes-html-view #htmlNoteContent td:first-child{width:12%!important}.notes-html-view #htmlNoteContent th:nth-child(2),.notes-html-view #htmlNoteContent td:nth-child(2){width:88%!important}}
-.notes-html-view #htmlNoteContent>div:empty,.notes-html-view #htmlNoteContent>p:empty{display:none!important}
-.notes-html-view #htmlNoteContent>*:first-child{margin-top:0!important;padding-top:0!important}
-.notes-html-view #htmlNoteContent>div,.notes-html-view #htmlNoteContent>section,.notes-html-view #htmlNoteContent>header{margin-top:0!important;padding-top:0!important}
-.notes-html-view #htmlNoteContent table{margin-top:4px!important}
-.notes-html-view #htmlNoteContent .toolbar,.notes-html-view #htmlNoteContent .actionbar,.notes-html-view #htmlNoteContent .top-actions,.notes-html-view #htmlNoteContent .button-bar,.notes-html-view #htmlNoteContent .controls,.notes-html-view #htmlNoteContent .actions{display:none!important}
-.notes-html-view #htmlNoteContent button,.notes-html-view #htmlNoteContent a[role=button],.notes-html-view #htmlNoteContent [role=button]{display:inline-flex!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;min-height:30px!important;padding:5px 9px!important;margin:2px!important;font-size:12px!important;line-height:1.2!important;border-radius:8px!important}
-.notes-html-view #htmlNoteContent .premium-text-note{margin-top:0!important}
-.notes-html-view #htmlNoteContent .premium-note-actions{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-end!important;gap:6px!important;width:100%!important;margin:0 0 8px!important}
-.notes-html-view #htmlNoteContent .premium-note-actions button{white-space:nowrap!important}
-.notes-html-view #htmlNoteContent button,.notes-html-view #htmlNoteContent [role=button],.notes-html-view #htmlNoteContent input[type=button]{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:30px!important;width:auto!important;padding:5px 10px!important;margin:3px!important;border-radius:8px!important;font-size:12px!important;line-height:1.2!important}
-.notes-html-view #htmlNoteContent .toolbar,.notes-html-view #htmlNoteContent .actions,.notes-html-view #htmlNoteContent .controls{display:none!important}';document.head.appendChild(st);}
+.notes-html-view #htmlNoteContent>div:empty,.notes-html-view #htmlNoteContent>p:empty{display:none!important}';document.head.appendChild(st);}
   const parsed=new DOMParser().parseFromString(String(x.content||''),'text/html'),target=$('htmlNoteContent');
   parsed.querySelectorAll('script,style,link,iframe,object,embed,base,meta').forEach(n=>n.remove());
   parsed.querySelectorAll('*').forEach(el=>{
@@ -1857,57 +1793,8 @@ function openGeneralStudyResource(id){
    const label=String(el.textContent||'').replace(/[\\s\\u00a0]+/g,'').toLowerCase();
    if(/mppsciq|मध्यप्रदेशकरेंटअफेयर्स|यूनिट\\d+|unit\\d+/i.test(label))el.remove();
   });
-  // Remove the uploaded HTML's own toolbar (Edit / Dark Mode / Save) and its empty wrapper.
-  const compactLabel=t=>String(t||'').replace(/[\\s\\u00a0]+/g,'').toLowerCase();
-  parsed.querySelectorAll('button,a,[role="button"],input[type="button"],input[type="submit"]').forEach(control=>{
-   const label=compactLabel(control.innerText||control.value||control.textContent);
-   if(/^(edit|save|darkmode|lightmode|डार्कमोड|एडिट|सेव|संपादितकरें|सहेजें)$/.test(label)){
-    let parent=control.parentElement;
-    control.remove();
-    if(parent&&!parent.querySelector('table')&&!parent.textContent.trim()&&!parent.querySelector('button,a,[role="button"],input'))parent.remove();
-   }
-  });
-  parsed.querySelectorAll('body *').forEach(el=>{
-   if(el.querySelector('table'))return;
-   const label=compactLabel(el.innerText||el.textContent);
-   if(/^(editdarkmode|darkmodeedit|editsave|saveedit|editdarkmodesave|डार्कमोडएडिट)$/.test(label))el.remove();
-  });
-  // Drop empty top spacers and toolbar containers before the first content table.
-  const firstContentTable=parsed.body.querySelector('table');
-  if(firstContentTable){
-   let ancestor=firstContentTable.parentElement;
-   while(ancestor&&ancestor!==parsed.body){
-    [...ancestor.children].forEach(sibling=>{
-     if(sibling===firstContentTable||sibling.contains(firstContentTable))return;
-     if(!sibling.textContent.trim()&&!sibling.querySelector('img,svg,canvas,video,table'))sibling.remove();
-    });
-    ancestor=ancestor.parentElement;
-   }
-  }
   const source=parsed.body||parsed.documentElement;const content=document.createElement('div');content.innerHTML=source.innerHTML;
   content.style.cssText='width:100%;max-width:100%;min-width:0;box-sizing:border-box;background:transparent!important;color:var(--ink)!important;margin:0!important;padding:0!important;overflow-wrap:anywhere;';
-  // Convert consecutive bullet/numbered fact paragraphs into a compact numbered table.
-  const factPattern=/^(?:[-–—•●▪]\s*|\d{1,4}[.)、:-]\s*)/;
-  content.querySelectorAll('p,li').forEach(node=>{
-   if(node.dataset.tableDone)return;
-   const parent=node.parentElement;if(!parent||parent.closest('table'))return;
-   const run=[];let cursor=node;
-   while(cursor&&/^(P|LI)$/.test(cursor.tagName)&&factPattern.test(String(cursor.innerText||cursor.textContent||'').trim())){
-    run.push(cursor);cursor=cursor.nextElementSibling;
-   }
-   if(run.length<2)return;
-   const table=document.createElement('table');table.className='converted-note-table';
-   const thead=document.createElement('thead');thead.innerHTML='<tr><th>क्र.</th><th>महत्वपूर्ण तथ्य</th></tr>';table.appendChild(thead);
-   const tbody=document.createElement('tbody');
-   run.forEach((item,index)=>{
-    const tr=document.createElement('tr'),num=document.createElement('td'),fact=document.createElement('td');
-    num.className='converted-note-num';num.textContent=String(index+1);
-    fact.innerHTML=item.innerHTML.replace(/^\\s*(?:[-–—•●▪]\\s*|\\d{1,4}[.)、:-]\\s*)/,'');
-    tr.append(num,fact);tbody.appendChild(tr);
-   });
-   table.appendChild(tbody);parent.insertBefore(table,run[0]);run.forEach(item=>item.remove());
-  });
-  content.querySelectorAll('h1,h2,h3,h4').forEach(h=>{h.style.display='block';h.style.fontWeight='800';h.style.color='#173b63';h.style.margin='14px 0 8px';h.style.lineHeight='1.35';});
   content.querySelectorAll('*').forEach(el=>{
    if(!el.textContent.trim()&&!el.querySelector('table,img,svg,canvas,video,audio,hr')&&!el.children.length)el.remove();
    el.style.maxWidth='100%';el.style.boxSizing='border-box';
@@ -1917,86 +1804,7 @@ function openGeneralStudyResource(id){
   content.querySelectorAll('div,section,header,footer,nav').forEach(el=>{if(!el.textContent.trim()&&!el.querySelector('table,img,svg,canvas,video,audio,hr')&&!el.children.length)el.remove();});
   target.appendChild(content);
  }
- host.hidden=false;host.style.display='block';host.style.visibility='visible';host.scrollIntoView({behavior:'auto',block:'start'});$('generalStudiesList').hidden=true;$('notesCategoryButtons').hidden=true;
-}
-window.openGeneralStudyResource=openGeneralStudyResource;
-// Reliable delegated handler: works even when inline onclick is blocked by the WebView.
-if(!window.__mppscNotesClickBound){
- window.__mppscNotesClickBound=true;
- document.addEventListener('click',function(event){
-  const button=event.target&&event.target.closest?event.target.closest('#generalStudiesList [data-resource-key]'):null;
-  if(!button)return;
-  event.preventDefault();event.stopPropagation();
-  const id=button.getAttribute('data-resource-key');
-  const view=document.getElementById('notesContentView');
-  try{
-   if(typeof window.openGeneralStudyResource!=='function')throw new Error('Notes open function load नहीं हुआ। पेज को पूरी तरह Refresh करें।');
-   window.openGeneralStudyResource(id);
-   if(view){view.hidden=false;view.style.display='block';view.style.visibility='visible';}
-  }catch(error){
-   console.error('MPPSC delegated notes click failed:',error);
-   if(view){view.hidden=false;view.style.display='block';view.innerHTML='<div class="notice" style="padding:16px">नोट्स खोलने में त्रुटि: '+String(error&&error.message||error).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</div>';}
-  }
- },true);
-}
-window.__openMppscNote=function(id){
- const view=document.getElementById('notesContentView');
- try{
-  openGeneralStudyResource(id);
-  if(view&&view.hidden)throw new Error('नोट व्यू नहीं खुला');
-  return false;
- }catch(error){
-  console.error('MPPSC Notes open error:',error);
-  if(view){view.hidden=false;view.style.display='block';view.innerHTML='<div class="notice" style="padding:16px">नोट्स खोलने में त्रुटि: '+String(error&&error.message||error).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</div><button type="button" class="btn" onclick="loadGeneralStudies()">↻ सूची दोबारा लोड करें</button>';}
-  return false;
- }
-};
-
-function togglePremiumNoteEdit(button){
- const note=button.closest('.premium-text-note');if(!note)return;
- note.classList.add('is-editing');
- note.querySelectorAll('.note-fact').forEach(cell=>{cell.contentEditable='true';cell.spellcheck=true;});
- const save=note.querySelector('.premium-note-save');if(save)save.hidden=false;
-}
-function deletePremiumNoteRow(button){
- const row=button.closest('tr');if(!row)return;
- if(!confirm('इस पंक्ति को हटाना चाहते हैं?'))return;
- row.remove();
- const note=button.closest('.premium-text-note');if(note)renumberPremiumNoteRows(note);
-}
-function renumberPremiumNoteRows(note){
- note.querySelectorAll('tbody tr').forEach((row,index)=>{const n=row.querySelector('.note-num');if(n)n.textContent=String(index+1);});
-}
-function premiumCellText(cell){
- let out='';
- cell.childNodes.forEach(node=>{
-  if(node.nodeType===Node.TEXT_NODE)out+=node.nodeValue;
-  else if(node.nodeType===Node.ELEMENT_NODE){
-   const tag=node.tagName.toLowerCase();
-   const value=node.innerText||node.textContent||'';
-   out+=(tag==='strong'||tag==='b'?'**'+value+'**':value);
-  }
- });
- return out.replace(/\\u00a0/g,' ').trim();
-}
-async function savePremiumNote(button){
- const note=button.closest('.premium-text-note');if(!note)return;
- const id=Number(note.dataset.resourceId),x=resources.find(v=>Number(v.id)===id);
- if(!x){alert('Notes रिकॉर्ड नहीं मिला।');return;}
- const facts=Array.from(note.querySelectorAll('tbody .note-fact')).map(premiumCellText).filter(Boolean);
- if(!facts.length){alert('कम से कम एक पंक्ति रखें।');return;}
- const content=facts.map((fact,index)=>(index+1)+'. '+fact).join('\\n');
- button.disabled=true;button.textContent='Saving…';
- try{
-  await api('/admin/resources/'+id,{method:'PUT',body:JSON.stringify({title:x.title,category:x.category||x.unit||'Notes',resource_type:'text',content,published:x.published!==false})});
-  x.content=content;note.classList.remove('is-editing');
-  note.querySelectorAll('.note-fact').forEach(cell=>{cell.contentEditable='false';cell.removeAttribute('spellcheck');});
-  renumberPremiumNoteRows(note);button.hidden=true;button.textContent='Save';
-  const count=note.querySelector('.premium-text-meta span:first-child');if(count)count.textContent=facts.length+' महत्वपूर्ण तथ्य';
-  const edit=note.querySelector('.premium-note-edit');if(edit)edit.textContent='✎ Edit';
-  alert('टेबल सफलतापूर्वक सेव हो गई।');
- }catch(error){alert('Save नहीं हुआ: '+error.message);}
- finally{button.disabled=false;if(button.textContent==='Saving…')button.textContent='Save';}
+ host.hidden=false;$('generalStudiesList').hidden=true;$('notesCategoryButtons').hidden=true;
 }
 function closeGeneralStudyResource(){$('notesContentView').hidden=true;$('notesContentView').classList.remove('notes-html-view');$('notesContentView').parentElement.classList.remove('notes-html-card');$('generalStudiesList').hidden=false;$('notesCategoryButtons').hidden=false;}
 $('generalStudiesSearch').oninput=()=>{window.selectedNotesCategory="";closeGeneralStudyResource();renderGeneralStudies()};
