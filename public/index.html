@@ -1672,7 +1672,7 @@ window.loadGeneralStudies = async function(){
 .tn-toolbar{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;margin:0 0 10px;overflow-x:auto;scrollbar-width:none}
 .tn-toolbar::-webkit-scrollbar{display:none}
 .tn-toolbar .tn-tool-back{flex:0 0 auto;min-height:34px!important;padding:6px 11px!important;font-size:12px!important;border-radius:9px!important}
-.tn-tool-btn{flex:0 0 auto;min-height:34px;padding:6px 10px;border:1px solid #a98743;border-radius:9px;background:linear-gradient(135deg,#1b2a3e,#111b2a);color:#f2cd73;font-size:11px;font-weight:900;letter-spacing:.35px;box-shadow:0 3px 10px #0005}
+.tn-tool-btn{flex:0 0 auto!important;min-height:38px!important;padding:9px 15px!important;border:1px solid #56708f!important;border-radius:10px!important;background:linear-gradient(135deg,#244a70,#142a43)!important;color:#eaf4ff!important;font-size:13px!important;font-weight:900!important;letter-spacing:.4px!important;box-shadow:0 4px 12px #0006!important}.tn-toolbar .tn-tool-btn:nth-of-type(3){background:linear-gradient(135deg,#9b3e46,#54212c)!important;border-color:#e07878!important;color:#fff!important}.tn-toolbar .tn-save-btn{background:linear-gradient(135deg,#b88b32,#6e4c12)!important;border-color:#f1ca69!important;color:#fff8df!important}
 .tn-tool-btn:active{transform:scale(.97)}
 .tn-save-btn{background:linear-gradient(135deg,#735b28,#3a2d16);border-color:#d5ad55;color:#ffe29a}
 .text-note-premium .tn-editable{outline:1px dashed #d3ad59;outline-offset:-3px;border-radius:5px;background:#25334a!important;color:#f0f2f5!important}
@@ -1789,9 +1789,10 @@ function openGeneralStudyResource(id){
 @media(max-width:600px){.text-note-premium{font-size:14px}.text-note-premium td,.text-note-premium th{padding:10px 9px;font-size:14px}.text-note-premium th:first-child,.text-note-premium td:first-child{width:48px;min-width:48px}}
    `;document.head.appendChild(st);
   }
-  const root=$('textNoteContent'),raw=String(x.content||'').replace(/\\r/g,'');
+  const root=$('textNoteContent');let raw=String(x.content||'').replace(/\\r/g,'');let tableHeaders=['क्र.','महत्वपूर्ण तथ्य / विवरण'];
+  const headerLine=raw.match(/^@@MPPSC_TABLE_HEADERS@@(.+)(?:\\n|$)/);if(headerLine){try{tableHeaders=JSON.parse(headerLine[1]);}catch(e){}raw=raw.slice(headerLine[0].length);}
   const lines=raw.split('\\n');let rows=[],html='';
-  const flush=()=>{if(!rows.length)return;html+='<div class="tn-table-wrap"><table><thead><tr><th style="width:48px;text-align:center">क्र.</th><th>महत्वपूर्ण तथ्य / विवरण</th></tr></thead><tbody>'+rows.map((v,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(v).replace(/\\*\\*(.*?)\\*\\*/g,'<strong>$1</strong>')+'</td></tr>').join('')+'</tbody></table></div>';rows=[];};
+  const flush=()=>{if(!rows.length)return;html+='<div class="tn-table-wrap"><table><thead><tr><th style="width:48px;text-align:center">'+esc(tableHeaders[0]||'क्र.')+'</th><th>'+esc(tableHeaders[1]||'महत्वपूर्ण तथ्य / विवरण')+'</th></tr></thead><tbody>'+rows.map((v,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(v).replace(/\\*\\*(.*?)\\*\\*/g,'<strong>$1</strong>')+'</td></tr>').join('')+'</tbody></table></div>';rows=[];};
   const addHeading=t=>{flush();};
   lines.forEach(line=>{
    let t=line.trim();if(!t){flush();return;}
@@ -1811,16 +1812,13 @@ function openGeneralStudyResource(id){
   });
   flush();root.innerHTML=html||'<p>इस नोट में प्रदर्शित करने योग्य सामग्री नहीं मिली।</p>';
   if(canEditText){
-   root.insertAdjacentHTML('beforebegin','<div class="tn-edit-status" id="tnEditStatus">बदलाव करने के लिए EDIT दबाएँ।</div>');
    root.querySelectorAll('tbody tr').forEach((tr,i)=>{tr.dataset.noteRow='1';tr.cells[0].textContent=String(i+1);});
   }
  }
  if(type==='text'&&canEditText){
   window.toggleNotesEditMode=function(){
    const root=document.getElementById('textNoteContent');if(!root)return;
-   root.querySelectorAll('tbody tr').forEach(tr=>{const cell=tr.cells[1];if(cell)cell.contentEditable=cell.contentEditable!=='true'?'true':'false';if(cell)cell.classList.toggle('tn-editable',cell.contentEditable==='true');});
-   const on=!!root.querySelector('td[contenteditable="true"]');
-   const status=document.getElementById('tnEditStatus');if(status)status.textContent=on?'EDIT मोड चालू — किसी तथ्य पर टच करके बदलें।':'EDIT मोड बंद।';
+   root.querySelectorAll('thead th,tbody td:not(.tn-delete-cell)').forEach(cell=>{cell.contentEditable=cell.contentEditable!=='true'?'true':'false';cell.classList.toggle('tn-editable',cell.contentEditable==='true');});
    const del=root.querySelector('.tn-delete-mode');if(del)window.toggleNotesDeleteMode(false);
   };
   window.toggleNotesDeleteMode=function(force){
@@ -1833,7 +1831,7 @@ function openGeneralStudyResource(id){
     if(on&&!cell){cell=tr.insertCell(-1);cell.className='tn-delete-cell';cell.innerHTML='<button type="button" class="tn-row-delete" aria-label="यह Row हटाएँ" onclick="window.deleteTextNoteRow(this)">×</button>';}
     if(!on&&cell)cell.remove();
    });
-   const status=document.getElementById('tnEditStatus');if(status)status.textContent=on?'DELETE मोड — जिस Row को हटाना है उसका × दबाएँ।':'DELETE मोड बंद।';
+
   };
   window.deleteTextNoteRow=function(btn){
    const tr=btn&&btn.closest('tr');if(!tr)return;tr.remove();
@@ -1841,20 +1839,19 @@ function openGeneralStudyResource(id){
    const status=document.getElementById('tnEditStatus');if(status)status.textContent='Row हटाई गई — बदलाव सुरक्षित करने के लिए SAVE दबाएँ।';
   };
   window.saveTextNote=async function(){
-   const root=document.getElementById('textNoteContent'),status=document.getElementById('tnEditStatus'),id=window.activeTextNoteId;
+   const root=document.getElementById('textNoteContent'),id=window.activeTextNoteId;
    const item=resources.find(v=>Number(v.id)===Number(id));if(!root||!item)return;
+   const headers=[...root.querySelectorAll('thead th')].map(th=>th.innerText.trim());
    const rows=[...root.querySelectorAll('tbody tr')].map(tr=>(tr.cells[1]?.innerText||'').replace(/\\s+/g,' ').trim()).filter(Boolean);
-   if(!rows.length){if(status)status.textContent='कम-से-कम एक तथ्य रखें।';return;}
-   const content=rows.join('\\n');
+   if(!rows.length)return;
+   const content='@@MPPSC_TABLE_HEADERS@@'+JSON.stringify(headers)+'\\n'+rows.join('\\n');
    const saveBtn=document.querySelector('.tn-save-btn');if(saveBtn){saveBtn.disabled=true;saveBtn.textContent='SAVING…';}
-   if(status)status.textContent='बदलाव सुरक्षित हो रहे हैं…';
    try{
     await api('/admin/resources/'+encodeURIComponent(id),{method:'PUT',body:JSON.stringify({title:item.title,category:item.category||item.unit||'Notes',resource_type:'text',content,published:item.published!==false})});
     item.content=content;
     root.querySelectorAll('tbody tr').forEach((tr,i)=>{tr.cells[0].textContent=String(i+1);const cell=tr.cells[1];if(cell){cell.contentEditable='false';cell.classList.remove('tn-editable');}});
     root.classList.remove('tn-delete-mode');root.querySelectorAll('.tn-delete-cell').forEach(c=>c.remove());
-    if(status)status.textContent='✓ बदलाव सुरक्षित हो गए।';
-   }catch(e){if(status)status.textContent='सेव नहीं हुआ: '+(e.message||'कृपया दोबारा प्रयास करें');}
+   }catch(e){alert('सेव नहीं हुआ: '+(e.message||'कृपया दोबारा प्रयास करें'));}
    finally{if(saveBtn){saveBtn.disabled=false;saveBtn.textContent='SAVE';}}
   };
  }
