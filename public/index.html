@@ -1787,7 +1787,13 @@ function openGeneralStudyResource(id){
 @media(max-width:600px){.notes-html-view #htmlNoteContent table{font-size:14px!important;border-radius:11px!important}.notes-html-view #htmlNoteContent th,.notes-html-view #htmlNoteContent td{font-size:14px!important;padding:11px 9px!important;line-height:1.65!important}.notes-html-view #htmlNoteContent th:first-child,.notes-html-view #htmlNoteContent td:first-child{width:12%!important}.notes-html-view #htmlNoteContent th:nth-child(2),.notes-html-view #htmlNoteContent td:nth-child(2){width:88%!important}}
 .notes-html-view #htmlNoteContent>div:empty,.notes-html-view #htmlNoteContent>p:empty{display:none!important}
 .notes-html-view #htmlNoteContent>*:first-child{margin-top:0!important;padding-top:0!important}
+.notes-html-view #htmlNoteContent>div,.notes-html-view #htmlNoteContent>section,.notes-html-view #htmlNoteContent>header{margin-top:0!important;padding-top:0!important}
 .notes-html-view #htmlNoteContent table{margin-top:4px!important}
+.notes-html-view #htmlNoteContent .toolbar,.notes-html-view #htmlNoteContent .actionbar,.notes-html-view #htmlNoteContent .top-actions,.notes-html-view #htmlNoteContent .button-bar,.notes-html-view #htmlNoteContent .controls,.notes-html-view #htmlNoteContent .actions{display:none!important}
+.notes-html-view #htmlNoteContent button,.notes-html-view #htmlNoteContent a[role=button],.notes-html-view #htmlNoteContent [role=button]{display:inline-flex!important;flex:0 0 auto!important;width:auto!important;min-width:0!important;min-height:30px!important;padding:5px 9px!important;margin:2px!important;font-size:12px!important;line-height:1.2!important;border-radius:8px!important}
+.notes-html-view #htmlNoteContent .premium-text-note{margin-top:0!important}
+.notes-html-view #htmlNoteContent .premium-note-actions{display:flex!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:flex-end!important;gap:6px!important;width:100%!important;margin:0 0 8px!important}
+.notes-html-view #htmlNoteContent .premium-note-actions button{white-space:nowrap!important}
 .notes-html-view #htmlNoteContent button,.notes-html-view #htmlNoteContent [role=button],.notes-html-view #htmlNoteContent input[type=button]{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:30px!important;width:auto!important;padding:5px 10px!important;margin:3px!important;border-radius:8px!important;font-size:12px!important;line-height:1.2!important}
 .notes-html-view #htmlNoteContent .toolbar,.notes-html-view #htmlNoteContent .actions,.notes-html-view #htmlNoteContent .controls{display:none!important}';document.head.appendChild(st);}
   const parsed=new DOMParser().parseFromString(String(x.content||''),'text/html'),target=$('htmlNoteContent');
@@ -1820,12 +1826,33 @@ function openGeneralStudyResource(id){
    const label=String(el.textContent||'').replace(/[\\s\\u00a0]+/g,'').toLowerCase();
    if(/mppsciq|मध्यप्रदेशकरेंटअफेयर्स|यूनिट\\d+|unit\\d+/i.test(label))el.remove();
   });
-  // Remove template-only action bars such as the large Edit / Dark Mode strip.
+  // Remove the uploaded HTML's own toolbar (Edit / Dark Mode / Save) and its empty wrapper.
+  const compactLabel=t=>String(t||'').replace(/[\\s\\u00a0]+/g,'').toLowerCase();
+  parsed.querySelectorAll('button,a,[role="button"],input[type="button"],input[type="submit"]').forEach(control=>{
+   const label=compactLabel(control.innerText||control.value||control.textContent);
+   if(/^(edit|save|darkmode|lightmode|डार्कमोड|एडिट|सेव|संपादितकरें|सहेजें)$/.test(label)){
+    let parent=control.parentElement;
+    control.remove();
+    if(parent&&!parent.querySelector('table')&&!parent.textContent.trim()&&!parent.querySelector('button,a,[role="button"],input'))parent.remove();
+   }
+  });
   parsed.querySelectorAll('body *').forEach(el=>{
    if(el.querySelector('table'))return;
-   const label=String(el.innerText||el.textContent||'').replace(/[\\s\\u00a0]+/g,'').toLowerCase();
-   if(label==='editdarkmode'||label==='darkmodeedit'||label==='edit'&&el.children.length>0){el.remove();}
+   const label=compactLabel(el.innerText||el.textContent);
+   if(/^(editdarkmode|darkmodeedit|editsave|saveedit|editdarkmodesave|डार्कमोडएडिट)$/.test(label))el.remove();
   });
+  // Drop empty top spacers and toolbar containers before the first content table.
+  const firstContentTable=parsed.body.querySelector('table');
+  if(firstContentTable){
+   let ancestor=firstContentTable.parentElement;
+   while(ancestor&&ancestor!==parsed.body){
+    [...ancestor.children].forEach(sibling=>{
+     if(sibling===firstContentTable||sibling.contains(firstContentTable))return;
+     if(!sibling.textContent.trim()&&!sibling.querySelector('img,svg,canvas,video,table'))sibling.remove();
+    });
+    ancestor=ancestor.parentElement;
+   }
+  }
   const source=parsed.body||parsed.documentElement;const content=document.createElement('div');content.innerHTML=source.innerHTML;
   content.style.cssText='width:100%;max-width:100%;min-width:0;box-sizing:border-box;background:transparent!important;color:var(--ink)!important;margin:0!important;padding:0!important;overflow-wrap:anywhere;';
   content.querySelectorAll('*').forEach(el=>{
