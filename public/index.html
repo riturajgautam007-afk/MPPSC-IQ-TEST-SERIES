@@ -1740,6 +1740,16 @@ function renderGeneralStudies(){
  bar.querySelectorAll('[data-notes-category]').forEach(b=>b.addEventListener('click',()=>{window.selectedNotesCategory=b.dataset.notesCategory;$('notesContentView').hidden=true;renderGeneralStudies()}));
  const selected=rows.filter(x=>(String(x.category||x.unit||'अन्य').trim()||'अन्य')===window.selectedNotesCategory);
  $('generalStudiesList').innerHTML=selected.length?'<div class="notes-list-heading"><b>'+esc(window.selectedNotesCategory)+'</b><span>'+selected.length+' सामग्री</span></div>'+selected.map(x=>'<div class="listitem row between"><div><b>'+esc(x.title)+'</b><small>'+esc(String(x.resource_type||'pdf').toUpperCase())+' · '+esc(x.category||x.unit||'अन्य')+'</small></div><a class="btn" href="/?view=notes&note='+encodeURIComponent(String(x.id??x.resource_id??''))+'">खोलें</a></div>').join(''):cats.length?'<div class="empty">इस Category में अभी सामग्री नहीं है।</div>':'<div class="empty">अभी Notes उपलब्ध नहीं हैं। Admin Panel से PDF, Text या HTML Notes Publish करें।</div>';
+ $('generalStudiesList').querySelectorAll('a.btn[href*="note="]').forEach(link=>{
+  link.addEventListener('click',function(event){
+   event.preventDefault();
+   event.stopPropagation();
+   const noteId=new URL(this.href,location.href).searchParams.get('note');
+   try{openGeneralStudyResource(noteId);}
+   catch(error){console.error('Open note click failed:',error);const view=$('notesContentView');view.hidden=false;view.style.display='block';view.innerHTML='<div class="notice">नोट्स खोलने में त्रुटि: '+esc(error.message||String(error))+'</div>';}
+  });
+ });
+
 
 }
 function renderFallbackTextTable(x){
