@@ -1802,6 +1802,44 @@ function openGeneralStudyResource(id){
    if(el.matches('h1,h2,h3,h4')){el.style.display='none';}
   });
   content.querySelectorAll('div,section,header,footer,nav').forEach(el=>{if(!el.textContent.trim()&&!el.querySelector('table,img,svg,canvas,video,audio,hr')&&!el.children.length)el.remove();});
+  // Premium, mobile-first table presentation for uploaded HTML notes.
+  if(!$('notesPremiumTableStyle')){
+   const premium=document.createElement('style');premium.id='notesPremiumTableStyle';
+   premium.textContent=`
+    .notes-html-view .mppsc-table-wrap{width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;margin:12px 0 20px;border:1px solid #3b526e;border-radius:15px;background:#142338;box-shadow:0 8px 22px rgba(0,0,0,.20);overscroll-behavior-x:contain}
+    .notes-html-view .mppsc-premium-table{width:100%!important;min-width:100%;max-width:none!important;margin:0!important;border:0!important;border-collapse:separate!important;border-spacing:0!important;table-layout:auto!important;background:#172a40!important;color:#edf3fb!important;font-size:14px!important;line-height:1.65!important}
+    .notes-html-view .mppsc-premium-table th{position:sticky;top:0;z-index:1;background:linear-gradient(135deg,#1d4772,#102b4b)!important;color:#ffe08a!important;padding:12px 11px!important;border:0!important;border-right:1px solid #405b78!important;border-bottom:1px solid #58718d!important;text-align:left!important;font-weight:800!important;white-space:normal!important}
+    .notes-html-view .mppsc-premium-table td{background:#172a40!important;color:#edf3fb!important;padding:11px 11px!important;border:0!important;border-right:1px solid #304760!important;border-bottom:1px solid #304760!important;vertical-align:top!important;overflow-wrap:anywhere!important;word-break:normal!important}
+    .notes-html-view .mppsc-premium-table tbody tr:nth-child(even) td{background:#1d344d!important}
+    .notes-html-view .mppsc-premium-table tbody tr:last-child td{border-bottom:0!important}
+    .notes-html-view .mppsc-premium-table th:last-child,.notes-html-view .mppsc-premium-table td:last-child{border-right:0!important}
+    .notes-html-view .mppsc-premium-table td:first-child{color:#ffd56d!important;font-weight:800!important;font-variant-numeric:tabular-nums!important;text-align:center}
+    .notes-html-view .mppsc-premium-table strong,.notes-html-view .mppsc-premium-table b{color:#ffdc7d!important;font-weight:800!important}
+    .notes-html-view .mppsc-premium-table p{margin:0 0 5px!important;color:inherit!important}
+    .notes-html-view .mppsc-premium-table p:last-child{margin-bottom:0!important}
+    .notes-html-view .mppsc-premium-table ul,.notes-html-view .mppsc-premium-table ol{padding-left:18px!important;margin:4px 0!important}
+    .notes-html-view .mppsc-table-wrap:focus-within{outline:2px solid #d9b85c;outline-offset:2px}
+    @media(max-width:600px){
+     .notes-html-view .mppsc-table-wrap{border-radius:12px;margin:9px 0 16px}
+     .notes-html-view .mppsc-premium-table{font-size:13px!important;line-height:1.58!important}
+     .notes-html-view .mppsc-premium-table th,.notes-html-view .mppsc-premium-table td{padding:9px 8px!important}
+     .notes-html-view .mppsc-premium-table[data-cols="2"] th:first-child,.notes-html-view .mppsc-premium-table[data-cols="2"] td:first-child{width:52px;min-width:52px}
+     .notes-html-view .mppsc-premium-table[data-cols="2"] th:nth-child(2),.notes-html-view .mppsc-premium-table[data-cols="2"] td:nth-child(2){min-width:220px}
+     .notes-html-view .mppsc-premium-table[data-cols="3"]{min-width:560px}
+     .notes-html-view .mppsc-premium-table[data-cols="4"]{min-width:680px}
+     .notes-html-view .mppsc-premium-table[data-cols="5"]{min-width:780px}
+    }`;
+   document.head.appendChild(premium);
+  }
+  content.querySelectorAll('table').forEach(table=>{
+   table.classList.add('mppsc-premium-table');
+   const cols=table.tHead&&table.tHead.rows.length?table.tHead.rows[0].cells.length:(table.rows[0]?.cells.length||0);
+   table.dataset.cols=String(cols);
+   if(!table.parentElement.classList.contains('mppsc-table-wrap')){
+    const wrap=document.createElement('div');wrap.className='mppsc-table-wrap';wrap.setAttribute('role','region');wrap.setAttribute('aria-label','टेबल सामग्री');wrap.setAttribute('tabindex','0');
+    table.parentNode.insertBefore(wrap,table);wrap.appendChild(table);
+   }
+  });
   target.appendChild(content);
  }
  host.hidden=false;$('generalStudiesList').hidden=true;$('notesCategoryButtons').hidden=true;
