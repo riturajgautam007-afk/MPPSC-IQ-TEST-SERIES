@@ -1785,7 +1785,11 @@ function openGeneralStudyResource(id){
 .notes-html-view #htmlNoteContent p,.notes-html-view #htmlNoteContent li{color:var(--ink)!important;line-height:1.75!important;margin:8px 0!important}
 .notes-html-view #htmlNoteContent th,.notes-html-view #htmlNoteContent td{font-size:15px!important;line-height:1.7!important}
 @media(max-width:600px){.notes-html-view #htmlNoteContent table{font-size:14px!important;border-radius:11px!important}.notes-html-view #htmlNoteContent th,.notes-html-view #htmlNoteContent td{font-size:14px!important;padding:11px 9px!important;line-height:1.65!important}.notes-html-view #htmlNoteContent th:first-child,.notes-html-view #htmlNoteContent td:first-child{width:12%!important}.notes-html-view #htmlNoteContent th:nth-child(2),.notes-html-view #htmlNoteContent td:nth-child(2){width:88%!important}}
-.notes-html-view #htmlNoteContent>div:empty,.notes-html-view #htmlNoteContent>p:empty{display:none!important}';document.head.appendChild(st);}
+.notes-html-view #htmlNoteContent>div:empty,.notes-html-view #htmlNoteContent>p:empty{display:none!important}
+.notes-html-view #htmlNoteContent>*:first-child{margin-top:0!important;padding-top:0!important}
+.notes-html-view #htmlNoteContent table{margin-top:4px!important}
+.notes-html-view #htmlNoteContent button,.notes-html-view #htmlNoteContent [role=button],.notes-html-view #htmlNoteContent input[type=button]{display:inline-flex!important;align-items:center!important;justify-content:center!important;min-height:30px!important;width:auto!important;padding:5px 10px!important;margin:3px!important;border-radius:8px!important;font-size:12px!important;line-height:1.2!important}
+.notes-html-view #htmlNoteContent .toolbar,.notes-html-view #htmlNoteContent .actions,.notes-html-view #htmlNoteContent .controls{display:none!important}';document.head.appendChild(st);}
   const parsed=new DOMParser().parseFromString(String(x.content||''),'text/html'),target=$('htmlNoteContent');
   parsed.querySelectorAll('script,style,link,iframe,object,embed,base,meta').forEach(n=>n.remove());
   parsed.querySelectorAll('*').forEach(el=>{
@@ -1815,6 +1819,12 @@ function openGeneralStudyResource(id){
   parsed.querySelectorAll('h1,h2,h3,h4').forEach(el=>{
    const label=String(el.textContent||'').replace(/[\\s\\u00a0]+/g,'').toLowerCase();
    if(/mppsciq|मध्यप्रदेशकरेंटअफेयर्स|यूनिट\\d+|unit\\d+/i.test(label))el.remove();
+  });
+  // Remove template-only action bars such as the large Edit / Dark Mode strip.
+  parsed.querySelectorAll('body *').forEach(el=>{
+   if(el.querySelector('table'))return;
+   const label=String(el.innerText||el.textContent||'').replace(/[\\s\\u00a0]+/g,'').toLowerCase();
+   if(label==='editdarkmode'||label==='darkmodeedit'||label==='edit'&&el.children.length>0){el.remove();}
   });
   const source=parsed.body||parsed.documentElement;const content=document.createElement('div');content.innerHTML=source.innerHTML;
   content.style.cssText='width:100%;max-width:100%;min-width:0;box-sizing:border-box;background:transparent!important;color:var(--ink)!important;margin:0!important;padding:0!important;overflow-wrap:anywhere;';
