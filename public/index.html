@@ -750,7 +750,7 @@ html body #revisionQuizRoot.analysis-mode .bottom.native-quiz-actions{display:no
 
 <div class="tile" onclick="go('tests')"><div class="ico">☑</div><b>Tests & Quizzes</b><small>तैयारी का मूल्यांकन</small></div>
 
-<div class="tile" onclick="go('generalstudies')"><div class="ico">📚</div><b>Notes</b><small>विषयवार नोट्स एवं अध्ययन सामग्री</small></div>
+<button type="button" class="tile" id="homeNotesTile" onclick="window.go && window.go('generalstudies')" style="font:inherit;text-align:left;color:inherit;width:100%;appearance:none;-webkit-appearance:none"><div class="ico">📚</div><b>Notes</b><small>विषयवार नोट्स एवं अध्ययन सामग्री</small></button>
 
 
 </div><div class="card"><div class="row between"><div><b>आपकी Membership</b><div class="muted" id="homeMembership">लोड हो रही है…</div></div><button class="btn" onclick="go('batches')">View</button></div></div>
@@ -1687,7 +1687,7 @@ window.loadGeneralStudies = async function(){
 }else if(type==='html'){content='<div>'+String(x.content||'')+'</div>';}else{content='<iframe title="PDF" src="/uploads/'+encodeURIComponent(x.file_path||'')+'" style="width:100%;height:75vh;border:0"></iframe>';}view.innerHTML='<button class="btn dark" data-notes-back>← वापस</button><h2>'+esc(x.title)+'</h2>'+content;};
  }catch(error){host.innerHTML='<div class="empty" role="alert">'+esc(error.message||'अध्ययन सामग्री लोड नहीं हो सकी।')+'<br><button class="btn" type="button" onclick="window.loadGeneralStudies()">↻ दोबारा प्रयास करें</button></div>';console.error('Notes loader:',error);}
 };
-function go(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$(id)?.classList.add('active');document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.nav===id));if(id==='generalstudies')loadGeneralStudies();if(id==='currentaffairs')loadCurrentAffairs();if(id==='tests'){openQuizUnitStep();}if(id==='history')loadHistory();if(id==='leaderboard')loadLeaderboard();if(id==='support')loadMySupport();if(id==='wrongbook')loadWrongQuestions();if(id==='bookmarks')loadBookmarks();if(id==='library')loadResources();if(id==='batches')renderBatch();if(id==='membership')renderMembership();window.scrollTo(0,0)}
+window.go=function(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$(id)?.classList.add('active');document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.nav===id));if(id==='generalstudies')loadGeneralStudies();if(id==='currentaffairs')loadCurrentAffairs();if(id==='tests'){openQuizUnitStep();}if(id==='history')loadHistory();if(id==='leaderboard')loadLeaderboard();if(id==='support')loadMySupport();if(id==='wrongbook')loadWrongQuestions();if(id==='bookmarks')loadBookmarks();if(id==='library')loadResources();if(id==='batches')renderBatch();if(id==='membership')renderMembership();window.scrollTo(0,0)};
 document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>go(b.dataset.nav));
 function syncExamHomeTile(){const tile=$('generalStudiesHomeTile');if(tile)tile.hidden=exam!=='Mains'}
 document.querySelectorAll('#examSeg button').forEach(b=>b.onclick=()=>{exam=b.dataset.exam;document.querySelectorAll('#examSeg button').forEach(x=>x.classList.toggle('active',x===b));syncExamHomeTile();loadTests()});
