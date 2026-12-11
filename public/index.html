@@ -1903,6 +1903,13 @@ Object.assign(window,{setUnit,setPYQs,showAnalysis,setLang,changePage,showWrong,
     #revisionQuizNative #revisionQuizRoot #quizMorePanel{grid-template-columns:repeat(3,minmax(0,1fr))!important}
   `;
   unitFirstStyle.textContent+=`
+    /* Quiz mode uses the bottom navigation slot; hide Home dock while quiz is open */
+    body:has(#revisionQuizWrap:not([hidden])) .bottom:not(.native-quiz-actions){display:none!important}
+    #revisionQuizNative #revisionQuizRoot #nativeQuizLanguage{
+      bottom:0!important;z-index:2147483001!important;
+      border-radius:16px 16px 0 0!important;
+      padding-bottom:calc(7px + env(safe-area-inset-bottom))!important;
+    }
     /* Single source of quiz actions: use More panel, hide duplicate dock */
     #revisionQuizNative #revisionQuizRoot .bottom.native-quiz-actions{display:none!important}
     #revisionQuizNative #revisionQuizRoot #nativeQuizLanguage{grid-template-rows:54px!important}
