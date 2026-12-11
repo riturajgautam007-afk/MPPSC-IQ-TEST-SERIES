@@ -895,10 +895,11 @@ function mountNativeRevisionQuiz(){
   const styleQuizDock=()=>{
     const dock=document.querySelector('nav.bottom');
     if(!dock)return;
-    dock.style.setProperty('display','grid','important');
-    dock.style.setProperty('grid-template-columns','repeat(4,minmax(0,1fr))','important');
-    dock.style.setProperty('grid-template-rows','repeat(2,40px)','important');
-    dock.style.setProperty('gap','6px','important');
+    dock.style.setProperty('display','block','important');
+    dock.style.setProperty('width','100%','important');
+    dock.style.setProperty('grid-template-columns','none','important');
+    dock.style.setProperty('grid-template-rows','none','important');
+    dock.style.setProperty('gap','0','important');
     dock.style.setProperty('padding','7px 7px calc(7px + env(safe-area-inset-bottom))','important');
     dock.style.setProperty('background','#0d2038','important');
     dock.style.setProperty('border-top','2px solid #d9b44a','important');
@@ -1969,7 +1970,8 @@ Object.assign(window,{setUnit,setPYQs,showAnalysis,setLang,changePage,showWrong,
       background:rgba(10,23,40,.98)!important;box-shadow:0 -5px 18px #0006!important;
     }
     body:has(#revisionQuizWrap:not([hidden])) nav.bottom>.nav{display:none!important}
-    body:has(#revisionQuizWrap:not([hidden])) nav.bottom{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:repeat(2,40px)!important;gap:6px!important;padding:7px 7px calc(7px + env(safe-area-inset-bottom))!important;background:#0d2038!important;border-top:2px solid #d9b44a!important}
+    body:has(#revisionQuizWrap:not([hidden])) nav.bottom{display:block!important;width:100%!important;box-sizing:border-box!important;padding:7px 7px calc(7px + env(safe-area-inset-bottom))!important;background:#0d2038!important;border-top:2px solid #d9b44a!important}
+    body:has(#revisionQuizWrap:not([hidden])) nav.bottom>#nativeQuizLanguage{display:grid!important;width:100%!important;max-width:none!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:repeat(2,40px)!important;gap:6px!important;}
     body:has(#revisionQuizWrap:not([hidden])) nav.bottom button[id^="quiz"]{display:flex!important;background:#24517b!important;color:#fff!important;border:1px solid #71869c!important;border-radius:10px!important;font-weight:800!important;}
     body:has(#revisionQuizWrap:not([hidden])) nav.bottom>#nativeQuizLanguage{
       position:static!important;inset:auto!important;transform:none!important;
