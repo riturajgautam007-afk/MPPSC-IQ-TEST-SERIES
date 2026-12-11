@@ -883,17 +883,21 @@ function mountNativeRevisionQuiz(){
   const oneLinerControl=root.querySelector('#oneLinerModeBtn');
   const moreControl=root.querySelector('#quizMoreBtn');
   const morePanel=root.querySelector('#quizMorePanel');
-  if(themeControl)themeControl.addEventListener('click',()=>applyTheme(document.body.classList.contains('light')?'dark':'light'));
-  if(languageControl)languageControl.addEventListener('click',()=>setLanguage(document.body.classList.contains('english-ui')?'hi':'en'));
-  if(oneLinerControl)oneLinerControl.addEventListener('click',()=>{const a=window.__mppscQuizActions;if(a&&a.toggleOneLiner)a.toggleOneLiner();});
-  if(moreControl)moreControl.addEventListener('click',()=>{if(morePanel)morePanel.hidden=!morePanel.hidden;});
   const quizActions=()=>window.__mppscQuizActions||{};
-  const bindQuizAction=(id,fn)=>{const el=root.querySelector('#'+id);if(el)el.addEventListener('click',fn);};
-  bindQuizAction('quizPrevBtn',()=>quizActions().changePage&&quizActions().changePage(-1));
-  bindQuizAction('quizNextBtn',()=>quizActions().changePage&&quizActions().changePage(1));
-  bindQuizAction('quizWrongBtn',()=>quizActions().showWrong&&quizActions().showWrong());
-  bindQuizAction('quizRefreshBtn',()=>quizActions().refreshAll&&quizActions().refreshAll());
-  if(morePanel)morePanel.addEventListener('click',()=>{});
+  const runQuizAction=(name,...args)=>{const a=quizActions();if(typeof a[name]==='function')return a[name](...args);const fallback={changePage:window.changePage,showWrong:window.showWrong,refreshAll:window.refreshAll,toggleOneLiner:window.toggleOneLinerMode}[name];if(typeof fallback==='function')return fallback(...args);console.warn('Quiz action not ready:',name);};
+  const bindDock=(el,fn)=>{if(!el)return;el.type='button';el.onclick=ev=>{ev.preventDefault();ev.stopPropagation();fn();};el.style.cssText+=';pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important;';};
+  bindDock(themeControl,()=>applyTheme(document.body.classList.contains('light')?'dark':'light'));
+  bindDock(languageControl,()=>setLanguage(document.body.classList.contains('english-ui')?'hi':'en'));
+  bindDock(oneLinerControl,()=>runQuizAction('toggleOneLiner'));
+  bindDock(moreControl,()=>{if(morePanel)morePanel.hidden=!morePanel.hidden;});
+  bindDock(root.querySelector('#quizPrevBtn'),()=>runQuizAction('changePage',-1));
+  bindDock(root.querySelector('#quizNextBtn'),()=>runQuizAction('changePage',1));
+  bindDock(root.querySelector('#quizWrongBtn'),()=>runQuizAction('showWrong'));
+  bindDock(root.querySelector('#quizRefreshBtn'),()=>runQuizAction('refreshAll'));
+  if(morePanel)morePanel.addEventListener('click',ev=>ev.stopPropagation());
+  const dockColors={quizThemeBtn:['#d9b44a','#182b43'],oneLinerModeBtn:['#205d4e','#fff'],quizLangBtn:['#24517b','#fff'],quizMoreBtn:['#126b79','#fff'],quizPrevBtn:['#2465a5','#fff'],quizNextBtn:['#087f82','#fff'],quizWrongBtn:['#b52e45','#fff'],quizRefreshBtn:['#536273','#fff']};
+  Object.entries(dockColors).forEach(([id,colors])=>{const b=root.querySelector('#'+id);if(!b)return;b.style.setProperty('background',colors[0],'important');b.style.setProperty('color',colors[1],'important');b.style.setProperty('border','1px solid #6d8299','important');b.style.setProperty('border-radius','10px','important');b.style.setProperty('font-weight','800','important');b.style.setProperty('font-size','clamp(10px,2.7vw,13px)','important');b.style.setProperty('box-shadow','0 2px 0 rgba(0,0,0,.28)','important');});
+  if(quizDock){quizDock.style.setProperty('display','grid','important');quizDock.style.setProperty('grid-template-columns','repeat(4,minmax(0,1fr))','important');quizDock.style.setProperty('grid-template-rows','repeat(2,38px)','important');quizDock.style.setProperty('gap','5px','important');quizDock.style.setProperty('width','100%','important');quizDock.style.setProperty('padding','0','important');quizDock.style.setProperty('margin','0','important');quizDock.style.setProperty('background','transparent','important');quizDock.style.setProperty('border','0','important');quizDock.style.setProperty('pointer-events','auto','important');}
   window.toggleMoreOptionsNotice=function(){
     const notice=root.querySelector('#moreOptionsNotice');
     if(notice)notice.hidden=!notice.hidden;
