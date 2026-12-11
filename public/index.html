@@ -2115,6 +2115,17 @@ Object.assign(window,{setUnit,setPYQs,showAnalysis,setLang,changePage,showWrong,
       if(backButton){backButton.hidden=false;backButton.style.setProperty('display','flex','important')}
     });
   }
+  /* When a unit is selected, hide the unit picker above the questions.
+     Use stronger selectors than the legacy responsive unitbar rules. */
+  const unitPickerVisibility=document.createElement('style');
+  unitPickerVisibility.id='mppsc-unit-picker-active-visibility';
+  unitPickerVisibility.textContent=`
+    #revisionQuizNative #revisionQuizRoot.quiz-unit-active #unitbar,
+    #revisionQuizNative #revisionQuizRoot.quiz-unit-active .unitbar{display:none!important}
+    #revisionQuizNative #revisionQuizRoot.quiz-unit-menu #unitbar,
+    #revisionQuizNative #revisionQuizRoot.quiz-unit-menu .unitbar{display:grid!important}
+  `;
+  document.head.appendChild(unitPickerVisibility);
   root.appendChild(runner);
  }catch(error){nativeRevisionQuizReady=false;host.innerHTML='<div class="notice" role="alert"><strong>क्विज़ लोड नहीं हो सका।</strong><p>'+esc(error.message||'कृपया इंटरनेट कनेक्शन जाँचें।')+'</p><button type="button" class="quiz-load-retry" onclick="mountNativeRevisionQuiz()">↻ दोबारा प्रयास करें</button></div>';console.error('Native quiz build failed',error);}})();
 }
