@@ -854,6 +854,7 @@ function mountNativeRevisionQuiz(){
   host.replaceChildren();const root=document.createElement('div');root.id='revisionQuizRoot';root.className='mppsc-native-quiz';
   root.innerHTML=`
   <div id="nativeQuizStickyHeader" class="native-quiz-sticky-header">
+  <h2 class="title" hidden>MPPSC PRE 2027 PROGRAM</h2>
   <nav class="unitbar" id="unitbar" aria-label="यूनिट चुनें">${Array.from({length:10},(_,i)=>`<button type="button" id="unit${i+1}Btn" onclick="setUnit(${i+1})"><span class="native-unit-icon">▦</span><span>यूनिट ${String(i+1).padStart(2,'0')}</span></button>`).join('')}<button type="button" id="pyqBtn" onclick="setPYQs()"><span class="native-unit-icon">📚</span><span>PYQ टेस्ट</span></button><button type="button" id="analysisBtn" onclick="showAnalysis()"><span class="native-unit-icon">▤</span><span>एनालिसिस</span></button></nav>
    <div class="native-quiz-language" id="nativeQuizLanguage">
     <button type="button" id="nativeQuizBack" class="native-quiz-back" hidden>← यूनिट</button>
