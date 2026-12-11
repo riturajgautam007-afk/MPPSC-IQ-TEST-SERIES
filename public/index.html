@@ -2395,4 +2395,29 @@ document.addEventListener('click',e=>{
   },true);
 })();
 </script>
+
+<style id="mppsc-more-button-visibility-fix">
+  #revisionQuizRoot #nativeQuizLanguage{
+    grid-template-rows:repeat(4,40px)!important;
+    grid-auto-rows:40px!important;
+    overflow:visible!important;
+  }
+  #revisionQuizRoot #nativeQuizLanguage>.qa-more{
+    display:flex!important;
+    grid-column:1 / -1!important;
+    grid-row:4!important;
+    width:100%!important;
+    min-width:0!important;
+    height:40px!important;
+    min-height:40px!important;
+    max-height:40px!important;
+    visibility:visible!important;
+    opacity:1!important;
+  }
+  @media(max-width:520px){
+    #revisionQuizRoot #nativeQuizLanguage{grid-template-rows:repeat(4,36px)!important;grid-auto-rows:36px!important}
+    #revisionQuizRoot #nativeQuizLanguage>.qa-more{height:36px!important;min-height:36px!important;max-height:36px!important}
+  }
+</style>
+
 </body></html>
