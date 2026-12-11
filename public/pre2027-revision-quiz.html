@@ -2013,71 +2013,69 @@ body{top:0!important}
  }
 }
 </style>
-<script id="mppsc-iq-google-translate-v5">
+<script id="mppsc-iq-google-translate-v6">
 (function(){
- let loading=false,ready=false,currentLanguage='hi',pendingLanguage='en';
- document.addEventListener('DOMContentLoaded',function(){const b=document.getElementById('googleTranslateBtn');if(b){b.textContent='हि/H';b.title='अंग्रेज़ी में बदलें';b.setAttribute('aria-label','हिंदी सक्रिय · अगली बार English');}});
- function setButtonState(language){
-  currentLanguage=language;
-  const b=document.getElementById('googleTranslateBtn');
-  if(b){b.textContent=language==='hi'?'हि/H':'EN/H';b.setAttribute('aria-label',language==='hi'?'हिंदी सक्रिय · अगली बार English':'English सक्रिय · अगली बार हिंदी');b.title=language==='hi'?'अंग्रेज़ी में बदलें':'हिंदी में बदलें';}
+ let loading=false,ready=false,currentLanguage='hi',pendingLanguage='en',attemptTimer=null;
+ function button(){return document.getElementById('googleTranslateBtn');}
+ function buttonText(text,title){const b=button();if(b){b.textContent=text;b.title=title||text;}}
+ function setLanguageState(lang){
+  currentLanguage=lang;
+  buttonText(lang==='hi'?'हि/H':'EN/H',lang==='hi'?'अंग्रेज़ी में बदलें':'हिंदी में बदलें');
  }
- function findSelect(){
-  return document.querySelector('#google_translate_element select.goog-te-combo');
+ function findSelect(){return document.querySelector('#google_translate_element select.goog-te-combo');}
+ function showFailure(message){
+  loading=false;clearTimeout(attemptTimer);
+  buttonText('हि/H',message);
+  console.warn('MPPSC IQ Google Translate:',message);
  }
- function applyLanguage(language,attempt){
+ function applyWhenReady(lang,tries){
   const select=findSelect();
-  if(!select)return false;
-  const options=Array.from(select.options||[]);
-  if(!options.length)return false;
-  let value=language;
-  if(language==='hi'&&!options.some(o=>o.value==='hi'))value='';
-  if(language==='en'&&!options.some(o=>o.value==='en'))return false;
-  select.value=value;
-  select.dispatchEvent(new Event('change',{bubbles:true}));
-  if(select.value!==value)return false;
-  setButtonState(language);
-  return true;
- }
- function waitAndApply(language,attempt){
-  if(applyLanguage(language,attempt))return;
-  if(attempt<50){setTimeout(()=>waitAndApply(language,attempt+1),200);return;}
-  loading=false;
-  console.warn('Google Translate language selector did not become ready.');
-  const b=document.getElementById('googleTranslateBtn');
-  if(b)b.title='Google Translate लोड नहीं हुआ। इंटरनेट कनेक्शन जाँचें।';
+  if(select&&select.options&&select.options.length){
+   const exists=Array.from(select.options).some(o=>o.value===lang);
+   if(exists){
+    select.value=lang;
+    select.dispatchEvent(new Event('change',{bubbles:true}));
+    setLanguageState(lang);loading=false;clearTimeout(attemptTimer);return;
+   }
+  }
+  if(tries>=60){showFailure('Google Translate भाषा सूची उपलब्ध नहीं हुई। इंटरनेट या WebView में Google Translate ब्लॉक हो सकता है।');return;}
+  attemptTimer=setTimeout(()=>applyWhenReady(lang,tries+1),250);
  }
  window.googleTranslateElementInit=function(){
-  const target=document.getElementById('google_translate_element');
-  if(!target)return;
   try{
+   if(!window.google||!google.translate||!google.translate.TranslateElement)throw new Error('Google Translate library उपलब्ध नहीं है');
+   const target=document.getElementById('google_translate_element');
+   if(!target)throw new Error('Translate container नहीं मिला');
+   target.innerHTML='';
    new google.translate.TranslateElement({
     pageLanguage:'hi',includedLanguages:'en,hi',autoDisplay:false,
     layout:google.translate.TranslateElement.InlineLayout.SIMPLE
    },'google_translate_element');
    ready=true;
-   waitAndApply(pendingLanguage,0);
-  }catch(e){
-   loading=false;ready=false;
-   console.warn('Google Translate initialization failed',e);
-  }
+   applyWhenReady(pendingLanguage,0);
+  }catch(e){showFailure(e.message||'Google Translate शुरू नहीं हो पाया');}
  };
  window.toggleGoogleTranslate=function(){
-  const next=currentLanguage==='hi'?'en':'hi';
-  pendingLanguage=next;
-  if(ready){waitAndApply(next,0);return;}
+  pendingLanguage=currentLanguage==='hi'?'en':'hi';
+  buttonText('लोड…','Google Translate लोड हो रहा है');
+  if(ready){applyWhenReady(pendingLanguage,0);return;}
   if(loading)return;
   loading=true;
-  const script=document.createElement('script');
+  let script=document.getElementById('mppsc-google-translate-api');
+  if(script){script.remove();}
+  script=document.createElement('script');
+  script.id='mppsc-google-translate-api';
   script.src='https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
   script.async=true;
-  script.onerror=function(){
-   loading=false;
-   const b=document.getElementById('googleTranslateBtn');
-   if(b)b.title='Google Translate लोड नहीं हुआ। पेज रीफ्रेश करके पुनः प्रयास करें।';
-  };
+  script.onerror=()=>showFailure('Google Translate स्क्रिप्ट लोड नहीं हुई। नेटवर्क या Telegram WebView इसे रोक रहा हो सकता है।');
   document.head.appendChild(script);
+  attemptTimer=setTimeout(()=>{if(loading)showFailure('Google Translate ने समय पर जवाब नहीं दिया।');},15000);
  };
+ const b=button();
+ if(b){
+  b.addEventListener('click',function(ev){ev.preventDefault();window.toggleGoogleTranslate();},{passive:false});
+  setLanguageState('hi');
+ }
 })();
 </script>
 </body>
