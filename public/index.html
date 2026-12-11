@@ -2055,6 +2055,41 @@ Object.assign(window,{setUnit,setPYQs,showAnalysis,setLang,changePage,showWrong,
       body:has(#revisionQuizWrap:not([hidden])) #revisionQuizNative #revisionQuizRoot .wrap{padding-bottom:96px!important}
     }
   `;
+  unitFirstStyle.textContent+=`
+    /* Hard cap unit tiles: compact 4 x 3 selector, no stretched rows */
+    #revisionQuizRoot.quiz-unit-menu #unitbar,
+    #revisionQuizRoot.quiz-unit-menu .unitbar{
+      display:grid!important;
+      grid-template-columns:repeat(4,minmax(0,1fr))!important;
+      grid-template-rows:repeat(3,48px)!important;
+      grid-auto-rows:48px!important;
+      align-content:start!important;align-items:stretch!important;
+      height:auto!important;min-height:0!important;max-height:none!important;
+      gap:7px!important;padding:8px!important;
+      margin:5px 0 4px!important;box-sizing:border-box!important;
+    }
+    #revisionQuizRoot.quiz-unit-menu #unitbar>button,
+    #revisionQuizRoot.quiz-unit-menu .unitbar>button{
+      display:flex!important;align-items:center!important;justify-content:center!important;
+      flex-direction:row!important;gap:0!important;
+      height:48px!important;min-height:48px!important;max-height:48px!important;
+      margin:0!important;padding:3px 2px!important;box-sizing:border-box!important;
+      font-size:clamp(11px,2.8vw,14px)!important;line-height:1.1!important;
+    }
+    #revisionQuizRoot.quiz-unit-menu #unitbar>button .native-unit-icon,
+    #revisionQuizRoot.quiz-unit-menu .unitbar>button .native-unit-icon{display:none!important}
+    @media(max-width:520px){
+      #revisionQuizRoot.quiz-unit-menu #unitbar,
+      #revisionQuizRoot.quiz-unit-menu .unitbar{
+        grid-template-rows:repeat(3,44px)!important;grid-auto-rows:44px!important;
+        gap:6px!important;padding:7px!important;margin:4px 0!important;
+      }
+      #revisionQuizRoot.quiz-unit-menu #unitbar>button,
+      #revisionQuizRoot.quiz-unit-menu .unitbar>button{
+        height:44px!important;min-height:44px!important;max-height:44px!important;font-size:11px!important;
+      }
+    }
+  `;
   document.head.appendChild(unitFirstStyle);
   const quizRoot=document.getElementById('revisionQuizRoot');
   if(quizRoot){
