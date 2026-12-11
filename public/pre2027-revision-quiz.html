@@ -2247,3 +2247,69 @@ html:not(.telegram-mini-app) .wrap,html:not(.telegram-mini-app) #questions{paddi
  html:not(.telegram-mini-app) .wrap,html:not(.telegram-mini-app) #questions{padding-bottom:145px!important}
 }
 </style>
+
+/* FINAL OVERRIDE: all four toolbar buttons stay in one row */
+<style id="telegram-miniapp-toolbar-final-v3">
+body>.topsticky>.langbar,
+.topsticky .langbar,
+.langbar{
+ display:grid!important;
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ grid-auto-flow:row!important;
+ align-items:stretch!important;
+ flex-wrap:nowrap!important;
+ gap:5px!important;
+ width:100%!important;
+ min-width:0!important;
+ padding:6px 8px!important;
+}
+body>.topsticky>.langbar>button,
+.topsticky .langbar>button,
+.langbar>button{
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ float:none!important;
+ position:relative!important;
+ grid-column:auto!important;
+ width:100%!important;
+ min-width:0!important;
+ max-width:100%!important;
+ height:36px!important;
+ min-height:36px!important;
+ max-height:36px!important;
+ margin:0!important;
+ padding:4px 2px!important;
+ white-space:nowrap!important;
+ overflow:hidden!important;
+ text-overflow:ellipsis!important;
+ font-size:clamp(9px,2.6vw,13px)!important;
+ line-height:1.1!important;
+}
+body>.topsticky>.langbar>#moreOptionsBtn,
+.topsticky .langbar>#moreOptionsBtn,
+.langbar>#moreOptionsBtn{
+ background:linear-gradient(135deg,#078b98,#075b78)!important;
+ color:#fff!important;
+ border:1px solid #48c6ce!important;
+ border-radius:9px!important;
+ font-weight:800!important;
+ box-shadow:0 2px 6px #0003!important;
+}
+body>.topsticky>.langbar>#googleTranslatePanel,
+body>.topsticky>.langbar>#moreOptionsNotice,
+.topsticky .langbar>#googleTranslatePanel,
+.topsticky .langbar>#moreOptionsNotice,
+.langbar>#googleTranslatePanel,
+.langbar>#moreOptionsNotice{
+ grid-column:1/-1!important;
+}
+@media(max-width:420px){
+ body>.topsticky>.langbar, .topsticky .langbar, .langbar{gap:4px!important;padding:5px 6px!important}
+ body>.topsticky>.langbar>button, .topsticky .langbar>button, .langbar>button{
+  height:32px!important;min-height:32px!important;max-height:32px!important;
+  padding:3px 1px!important;font-size:clamp(8px,2.45vw,11px)!important;
+ }
+}
+</style>
+
