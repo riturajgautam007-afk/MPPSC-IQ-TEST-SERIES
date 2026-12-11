@@ -862,13 +862,18 @@ function mountNativeRevisionQuiz(){
     <button type="button" id="oneLinerModeBtn" class="qa-mode" aria-pressed="false">⚡ वन लाइनर</button>
     <button type="button" id="quizLangBtn">हि/H</button>
     <button type="button" id="quizMoreBtn">… More</button>
+    <button type="button" id="quizPrevBtn">← पिछला</button>
+    <button type="button" id="quizNextBtn">अगला →</button>
+    <button type="button" id="quizWrongBtn">गलत</button>
+    <button type="button" id="quizRefreshBtn">↻ Refresh</button>
+
 
    </div>
    <div class="meta" id="stickyMeta"><span id="pageInfo">यूनिट चुनें</span><span id="score">Attempted 0 · Correct 0 · Wrong 0 · Score 0</span></div>
-   <div id="quizMorePanel" hidden><button type="button" data-more-action="prev">← पिछला</button><button type="button" data-more-action="next">अगला →</button><button type="button" data-more-action="wrong">गलत</button><button type="button" data-more-action="refresh">↻ Refresh</button><button type="button" data-more-action="shuffle">⇄ Shuffle</button><button type="button" data-more-action="mix">⇄ मिक्स</button></div>
+   <div id="quizMorePanel" hidden></div>
   </div>
    <main class="wrap"><div class="progress-track"><div id="progressFill" class="progress-fill"></div></div><div id="reviewNote" class="review-note"></div><div id="questions"><div class="native-quiz-placeholder"><b>अपनी यूनिट चुनें</b><small>अभ्यास शुरू करने के लिए ऊपर से यूनिट चुनें</small></div></div></main>
-   <div class="bottom native-quiz-actions"><div class="native-score" id="bottomScore">Score: 0</div><button type="button" id="backBtn" onclick="changePage(-1)">← पिछला पेज</button><button type="button" id="nextBtn" onclick="changePage(1)">अगला पेज →</button><button type="button" onclick="showWrong()">गलत प्रश्न</button><button type="button" onclick="refreshAll()">↻ Refresh</button><div class="mixbar"><button type="button" id="shuffleUnitBtn" onclick="shuffleCurrentUnit()">↻ इस यूनिट के प्रश्न Shuffle</button><button type="button" id="mixAllBtn" onclick="mixAllUnits()">⇄ सभी यूनिट मिक्स</button></div></div>`;
+   <div class="bottom native-quiz-actions"><div class="native-score" id="bottomScore">Score: 0</div><button type="button" id="backBtn" onclick="changePage(-1)">← पिछला पेज</button><button type="button" id="nextBtn" onclick="changePage(1)">अगला पेज →</button><button type="button" onclick="showWrong()">गलत प्रश्न</button><button type="button" onclick="refreshAll()">↻ Refresh</button><div class="mixbar"></div></div>`;
   host.appendChild(root);
   const themeControl=root.querySelector('#quizThemeBtn');
   const languageControl=root.querySelector('#quizLangBtn');
@@ -879,7 +884,13 @@ function mountNativeRevisionQuiz(){
   if(languageControl)languageControl.addEventListener('click',()=>setLanguage(document.body.classList.contains('english-ui')?'hi':'en'));
   if(oneLinerControl)oneLinerControl.addEventListener('click',()=>{const a=window.__mppscQuizActions;if(a&&a.toggleOneLiner)a.toggleOneLiner();});
   if(moreControl)moreControl.addEventListener('click',()=>{if(morePanel)morePanel.hidden=!morePanel.hidden;});
-  if(morePanel)morePanel.addEventListener('click',ev=>{const b=ev.target.closest('button[data-more-action]');if(!b)return;const a=window.__mppscQuizActions||{};const actions={prev:()=>a.changePage&&a.changePage(-1),next:()=>a.changePage&&a.changePage(1),wrong:()=>a.showWrong&&a.showWrong(),refresh:()=>a.refreshAll&&a.refreshAll(),shuffle:()=>a.shuffleCurrentUnit&&a.shuffleCurrentUnit(),mix:()=>a.mixAllUnits&&a.mixAllUnits()};actions[b.dataset.moreAction]?.();morePanel.hidden=true;});
+  const quizActions=()=>window.__mppscQuizActions||{};
+  const bindQuizAction=(id,fn)=>{const el=root.querySelector('#'+id);if(el)el.addEventListener('click',fn);};
+  bindQuizAction('quizPrevBtn',()=>quizActions().changePage&&quizActions().changePage(-1));
+  bindQuizAction('quizNextBtn',()=>quizActions().changePage&&quizActions().changePage(1));
+  bindQuizAction('quizWrongBtn',()=>quizActions().showWrong&&quizActions().showWrong());
+  bindQuizAction('quizRefreshBtn',()=>quizActions().refreshAll&&quizActions().refreshAll());
+  if(morePanel)morePanel.addEventListener('click',()=>{});
   window.toggleMoreOptionsNotice=function(){
     const notice=root.querySelector('#moreOptionsNotice');
     if(notice)notice.hidden=!notice.hidden;
@@ -1865,6 +1876,27 @@ Object.assign(window,{setUnit,setPYQs,showAnalysis,setLang,changePage,showWrong,
     #revisionQuizNative #revisionQuizRoot #nativeQuizLanguage .qa-shuffle,
     #revisionQuizNative #revisionQuizRoot #nativeQuizLanguage .qa-mix{display:none!important}
     #revisionQuizNative #revisionQuizRoot .bottom.native-quiz-actions{display:none!important}
+    #revisionQuizNative #revisionQuizRoot #nativeQuizLanguage{
+      position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:2147483000!important;
+      display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:repeat(2,38px)!important;
+      gap:5px!important;padding:7px 7px calc(7px + env(safe-area-inset-bottom))!important;margin:0!important;
+      border:2px solid #d8b54b!important;border-bottom:0!important;border-radius:16px 16px 0 0!important;
+      background:rgba(12,31,55,.98)!important;box-shadow:0 -5px 18px #0006!important;box-sizing:border-box!important;
+    }
+    #revisionQuizNative #revisionQuizRoot #nativeQuizLanguage>button{
+      display:flex!important;position:static!important;grid-column:auto!important;grid-row:auto!important;
+      width:100%!important;height:38px!important;min-height:38px!important;max-height:38px!important;
+      margin:0!important;padding:3px 2px!important;border-radius:9px!important;font-size:11px!important;line-height:1.1!important;
+      white-space:nowrap!important;
+    }
+    #revisionQuizNative #revisionQuizRoot #nativeQuizLanguage>#nativeQuizBack{display:none!important}
+    #revisionQuizNative #revisionQuizRoot .wrap{padding-bottom:112px!important}
+    #revisionQuizNative #revisionQuizRoot #quizMorePanel{display:none!important}
+    @media(max-width:520px){
+      #revisionQuizNative #revisionQuizRoot #nativeQuizLanguage{grid-template-rows:34px 34px!important;gap:4px!important;padding:5px 5px calc(5px + env(safe-area-inset-bottom))!important}
+      #revisionQuizNative #revisionQuizRoot #nativeQuizLanguage>button{height:34px!important;min-height:34px!important;max-height:34px!important;font-size:10px!important}
+      #revisionQuizNative #revisionQuizRoot .wrap{padding-bottom:96px!important}
+    }
     #revisionQuizNative #revisionQuizRoot .wrap{padding-bottom:24px!important}
     #revisionQuizNative #revisionQuizRoot #quizMorePanel[hidden]{display:none!important}
     #revisionQuizNative #revisionQuizRoot #quizMorePanel:not([hidden]){display:grid!important}
