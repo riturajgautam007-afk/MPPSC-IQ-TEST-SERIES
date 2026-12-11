@@ -100,16 +100,25 @@ function choose(i,k){
   const pageEnd=unitWrongMode?DATA.length:Math.min(Math.floor(i/PER)*PER+PER,DATA.length);
   if(i+1>=pageEnd)return;
   currentIndex=i+1;render();scheduleRevisionProgressSync();
-  requestAnimationFrame(()=>{
+  const scrollNextQuestion=()=>{
    const next=document.getElementById('qcard-'+currentIndex);
-   if(!next)return;
+   if(!next)return false;
    const sticky=document.querySelector('.topsticky');
-   const offset=(sticky?sticky.getBoundingClientRect().height:0)+12;
-   const top=Math.max(0,window.scrollY+next.getBoundingClientRect().top-offset);
-   try{window.scrollTo({top,behavior:'smooth'});}
-   catch(e){next.scrollIntoView({behavior:'smooth',block:'start'});}
-  });
- },480);
+   const offset=(sticky?sticky.getBoundingClientRect().height:0)+14;
+   const rect=next.getBoundingClientRect();
+   const target=Math.max(0,(window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0)+rect.top-offset);
+   const root=document.scrollingElement||document.documentElement;
+   try{window.scrollTo({top:target,behavior:'smooth'});}catch(e){}
+   try{root.scrollTop=target;}catch(e){}
+   try{document.documentElement.scrollTop=target;document.body.scrollTop=target;}catch(e){}
+   if(Math.abs(rect.top-offset)>30){
+    try{next.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){try{next.scrollIntoView(true);}catch(_e){}}
+   }
+   return true;
+  };
+  requestAnimationFrame(()=>{if(!scrollNextQuestion())setTimeout(scrollNextQuestion,120);});
+  setTimeout(scrollNextQuestion,220);
+ },420);
 }
 window.choose=choose;
 // Root-scoped delegated taps: works in the native portal and Android WebView.
