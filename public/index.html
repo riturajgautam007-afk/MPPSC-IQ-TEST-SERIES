@@ -911,15 +911,15 @@ function mountNativeRevisionQuiz(){
     const buttons=Array.from(controls.children);
     const syncQuizToolbar=()=>{
       const quizActive=!root.querySelector('#nativeQuizBack')?.hidden;
-      buttons.forEach((b,i)=>{
-        const always=['quizThemeBtn','oneLinerModeBtn','quizLangBtn','quizMoreBtn'].includes(b.id);
-        set(b,'display',(always||quizActive)&&!b.hidden?'flex':'none');
-        if(always){set(b,'grid-column',String(['quizThemeBtn','oneLinerModeBtn','quizLangBtn','quizMoreBtn'].indexOf(b.id)+1));set(b,'grid-row','1');}
-        else {set(b,'grid-column',String(((i-4)%3)+1));set(b,'grid-row',String(Math.floor((i-4)/3)+2));}
+      const slots={quizThemeBtn:[1,1],oneLinerModeBtn:[2,1],quizLangBtn:[3,1],quizMoreBtn:[4,1],quizPrevBtn:[1,2],quizNextBtn:[2,2],quizWrongBtn:[3,2],quizRefreshBtn:[4,2]};
+      buttons.forEach(b=>{
+        const pos=slots[b.id];
+        set(b,'display',pos&&(!b.hidden)&&(!['quizPrevBtn','quizNextBtn','quizWrongBtn','quizRefreshBtn'].includes(b.id)||quizActive)?'flex':'none');
+        if(pos){set(b,'grid-column',String(pos[0]));set(b,'grid-row',String(pos[1]));}
       });
       controls.style.setProperty('grid-template-columns','repeat(4,minmax(0,1fr))','important');
-      controls.style.setProperty('grid-template-rows',quizActive?'repeat(3,36px)':'36px','important');
-      controls.style.setProperty('gap','7px','important');
+      controls.style.setProperty('grid-template-rows','repeat(2,38px)','important');
+      controls.style.setProperty('gap','5px','important');
     };
     buttons.forEach((b)=>{
       set(b,'align-items','center');set(b,'justify-content','center');
