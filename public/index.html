@@ -2348,4 +2348,51 @@ document.addEventListener('click',e=>{
   },true);
 })();
 </script>
+
+<script id="mppsc-home-navigation-rescue">
+(function(){
+  'use strict';
+  function safeNavigate(id){
+    var views=document.querySelectorAll('.view');
+    if(!views.length)return false;
+    var target=document.getElementById(id);
+    if(!target||!target.classList.contains('view'))return false;
+    views.forEach(function(v){v.classList.toggle('active',v===target);});
+    document.querySelectorAll('.nav').forEach(function(n){n.classList.toggle('active',n.getAttribute('data-nav')===id);});
+    try{window.scrollTo(0,0)}catch(e){}
+    try{
+      if(id==='generalstudies'&&typeof window.loadGeneralStudies==='function')window.loadGeneralStudies();
+      else if(id==='currentaffairs'&&typeof window.loadCurrentAffairs==='function')window.loadCurrentAffairs();
+      else if(id==='tests'&&typeof window.openQuizUnitStep==='function')window.openQuizUnitStep();
+      else if(id==='history'&&typeof window.loadHistory==='function')window.loadHistory();
+      else if(id==='leaderboard'&&typeof window.loadLeaderboard==='function')window.loadLeaderboard();
+      else if(id==='support'&&typeof window.loadMySupport==='function')window.loadMySupport();
+      else if(id==='wrongbook'&&typeof window.loadWrongQuestions==='function')window.loadWrongQuestions();
+      else if(id==='bookmarks'&&typeof window.loadBookmarks==='function')window.loadBookmarks();
+      else if(id==='library'&&typeof window.loadResources==='function')window.loadResources();
+      else if(id==='batches'&&typeof window.renderBatch==='function')window.renderBatch();
+      else if(id==='membership'&&typeof window.renderMembership==='function')window.renderMembership();
+    }catch(err){console.error('Navigation content load:',err);}
+    return true;
+  }
+  if(typeof window.go!=='function')window.go=safeNavigate;
+  document.addEventListener('click',function(ev){
+    var el=ev.target&&ev.target.closest?ev.target.closest('#home .tile[onclick],#home .tile[data-go],.bottom .nav[data-nav],#examSeg button[data-exam]'):null;
+    if(!el)return;
+    if(el.matches('#examSeg button[data-exam]')){
+      ev.preventDefault();ev.stopPropagation();
+      var selected=el.getAttribute('data-exam')||'Prelims';
+      document.querySelectorAll('#examSeg button').forEach(function(b){b.classList.toggle('active',b===el);});
+      try{window.exam=selected;if(typeof window.syncExamHomeTile==='function')window.syncExamHomeTile();if(typeof window.loadTests==='function')window.loadTests();}catch(err){console.error('Exam selector:',err);}
+      return;
+    }
+    var id=el.getAttribute('data-go');
+    if(!id){var raw=el.getAttribute('onclick')||'';var match=raw.match(/go\(['"]([^'"]+)['"]\)/);if(match)id=match[1];}
+    if(!id&&el.classList.contains('nav'))id=el.getAttribute('data-nav');
+    if(!id)return;
+    ev.preventDefault();ev.stopPropagation();
+    try{if(typeof window.go==='function')window.go(id);else safeNavigate(id);}catch(err){console.error('Home navigation:',err);safeNavigate(id);}
+  },true);
+})();
+</script>
 </body></html>
