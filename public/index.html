@@ -875,6 +875,9 @@ function mountNativeRevisionQuiz(){
    <main class="wrap"><div class="progress-track"><div id="progressFill" class="progress-fill"></div></div><div id="reviewNote" class="review-note"></div><div id="questions"><div class="native-quiz-placeholder"><b>अपनी यूनिट चुनें</b><small>अभ्यास शुरू करने के लिए ऊपर से यूनिट चुनें</small></div></div></main>
    <div class="bottom native-quiz-actions"><div class="native-score" id="bottomScore">Score: 0</div><button type="button" id="backBtn" onclick="changePage(-1)">← पिछला पेज</button><button type="button" id="nextBtn" onclick="changePage(1)">अगला पेज →</button><button type="button" onclick="showWrong()">गलत प्रश्न</button><button type="button" onclick="refreshAll()">↻ Refresh</button><div class="mixbar"></div></div>`;
   host.appendChild(root);
+  const homeDock=document.querySelector('nav.bottom');
+  const quizDock=root.querySelector('#nativeQuizLanguage');
+  if(homeDock&&quizDock)homeDock.appendChild(quizDock);
   const themeControl=root.querySelector('#quizThemeBtn');
   const languageControl=root.querySelector('#quizLangBtn');
   const oneLinerControl=root.querySelector('#oneLinerModeBtn');
@@ -1915,6 +1918,38 @@ Object.assign(window,{setUnit,setPYQs,showAnalysis,setLang,changePage,showWrong,
     #revisionQuizNative #revisionQuizRoot #nativeQuizLanguage{grid-template-rows:54px!important}
     #revisionQuizNative #revisionQuizRoot #quizMorePanel{margin-top:5px!important}
     @media(max-width:520px){#revisionQuizNative #revisionQuizRoot #nativeQuizLanguage{grid-template-rows:44px!important}}
+  `;
+  unitFirstStyle.textContent+=`
+    /* Dock quiz controls inside the existing bottom Home navigation slot */
+    body:has(#revisionQuizWrap:not([hidden])) nav.bottom{
+      display:flex!important;position:fixed!important;left:0!important;right:0!important;bottom:0!important;
+      z-index:2147483001!important;height:auto!important;min-height:0!important;width:100%!important;
+      margin:0!important;padding:6px 7px calc(6px + env(safe-area-inset-bottom))!important;
+      box-sizing:border-box!important;border-top:1px solid #40566f!important;
+      background:rgba(10,23,40,.98)!important;box-shadow:0 -5px 18px #0006!important;
+    }
+    body:has(#revisionQuizWrap:not([hidden])) nav.bottom>.nav{display:none!important}
+    body:has(#revisionQuizWrap:not([hidden])) nav.bottom>#nativeQuizLanguage{
+      position:static!important;inset:auto!important;transform:none!important;
+      display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+      grid-template-rows:repeat(2,38px)!important;gap:5px!important;
+      width:100%!important;height:auto!important;margin:0!important;padding:0!important;
+      border:0!important;border-radius:0!important;background:transparent!important;
+      box-shadow:none!important;box-sizing:border-box!important;
+    }
+    body:has(#revisionQuizWrap:not([hidden])) nav.bottom>#nativeQuizLanguage>button{
+      display:flex!important;position:static!important;grid-column:auto!important;grid-row:auto!important;
+      width:100%!important;height:38px!important;min-height:38px!important;max-height:38px!important;
+      margin:0!important;padding:3px 2px!important;font-size:11px!important;white-space:nowrap!important;
+    }
+    body:has(#revisionQuizWrap:not([hidden])) nav.bottom>#nativeQuizLanguage>#nativeQuizBack{display:none!important}
+    body:has(#revisionQuizWrap:not([hidden])) #revisionQuizNative #revisionQuizRoot .wrap{padding-bottom:105px!important}
+    @media(max-width:520px){
+      body:has(#revisionQuizWrap:not([hidden])) nav.bottom{padding:5px 5px calc(5px + env(safe-area-inset-bottom))!important}
+      body:has(#revisionQuizWrap:not([hidden])) nav.bottom>#nativeQuizLanguage{grid-template-rows:34px 34px!important;gap:4px!important}
+      body:has(#revisionQuizWrap:not([hidden])) nav.bottom>#nativeQuizLanguage>button{height:34px!important;min-height:34px!important;max-height:34px!important;font-size:10px!important}
+      body:has(#revisionQuizWrap:not([hidden])) #revisionQuizNative #revisionQuizRoot .wrap{padding-bottom:96px!important}
+    }
   `;
   document.head.appendChild(unitFirstStyle);
   const quizRoot=document.getElementById('revisionQuizRoot');
