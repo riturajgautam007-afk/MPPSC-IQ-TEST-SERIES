@@ -632,13 +632,18 @@ html.telegram-mini-app body>.bottom{bottom:calc(4px + env(safe-area-inset-bottom
 html.telegram-mini-app body::after{pointer-events:none!important}
 </style>
 <style id="telegram-miniapp-toolbar-clean-v4">
-/* Four compact controls in a single row */
+/* Four controls: fixed one-row placement; hidden helper panels take no space. */
 body>.topsticky>.langbar,.topsticky .langbar,.langbar{
  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
- align-items:stretch!important;gap:5px!important;width:100%!important;
- padding:6px 8px!important;min-width:0!important;
+ grid-auto-flow:row!important;align-items:stretch!important;gap:5px!important;
+ width:100%!important;min-width:0!important;padding:6px 8px!important;
 }
-body>.topsticky>.langbar>button,.topsticky .langbar>button,.langbar>button{
+.langbar>button:nth-of-type(1){grid-column:1!important}
+.langbar>button:nth-of-type(2){grid-column:2!important}
+.langbar>button:nth-of-type(3){grid-column:3!important}
+.langbar>button:nth-of-type(4){grid-column:4!important}
+.langbar>div[hidden],.langbar>[hidden]{display:none!important}
+.langbar>button{
  display:flex!important;align-items:center!important;justify-content:center!important;
  width:100%!important;min-width:0!important;max-width:100%!important;
  height:34px!important;min-height:34px!important;max-height:34px!important;
@@ -646,19 +651,15 @@ body>.topsticky>.langbar>button,.topsticky .langbar>button,.langbar>button{
  overflow:hidden!important;text-overflow:ellipsis!important;
  font-size:clamp(9px,2.55vw,13px)!important;line-height:1.1!important;
 }
-body>.topsticky>.langbar>#moreOptionsBtn,.topsticky .langbar>#moreOptionsBtn,.langbar>#moreOptionsBtn{
+.langbar>#moreOptionsBtn{
  background:linear-gradient(135deg,#078b98,#075b78)!important;color:#fff!important;
  border:1px solid #48c6ce!important;border-radius:9px!important;font-weight:800!important;
 }
-body>.topsticky>.langbar>#googleTranslatePanel,body>.topsticky>.langbar>#moreOptionsNotice,
-.topsticky .langbar>#googleTranslatePanel,.topsticky .langbar>#moreOptionsNotice,
 .langbar>#googleTranslatePanel,.langbar>#moreOptionsNotice{grid-column:1/-1!important}
 @media(max-width:420px){
- body>.topsticky>.langbar,.topsticky .langbar,.langbar{gap:4px!important;padding:5px 6px!important}
- body>.topsticky>.langbar>button,.topsticky .langbar>button,.langbar>button{
-  height:31px!important;min-height:31px!important;max-height:31px!important;
-  padding:2px 1px!important;font-size:clamp(8px,2.4vw,11px)!important;
- }
+ .langbar{gap:4px!important;padding:5px 6px!important}
+ .langbar>button{height:31px!important;min-height:31px!important;max-height:31px!important;
+  padding:2px 1px!important;font-size:clamp(8px,2.4vw,11px)!important}
 }
 </style>
 </head><body><div class="topsticky"><header class="header"><div class="identity-box"><div class="brand">MPPSC IQ</div><div class="identity-divider"></div><div class="title">MPPSC PRE 2027 PROGRAM</div></div></header><nav class="unitbar" id="unitbar" aria-label="Select Unit"><button id="unit1Btn" class="" onclick="setUnit(1)">UNIT 1</button><button id="unit2Btn" class="active" onclick="setUnit(2)">UNIT 2</button><button id="unit3Btn" class="" onclick="setUnit(3)">UNIT 3</button><button id="unit4Btn" class="" onclick="setUnit(4)">UNIT 4</button><button id="unit5Btn" class="" onclick="setUnit(5)">UNIT 5</button><button id="unit6Btn" class="" onclick="setUnit(6)">UNIT 6</button><button id="unit7Btn" class="" onclick="setUnit(7)">UNIT 7</button><button id="unit8Btn" class="" onclick="setUnit(8)">UNIT 8</button><button id="unit9Btn" class="" onclick="setUnit(9)">UNIT 9</button><button id="unit10Btn" class="" onclick="setUnit(10)">UNIT 10</button><button id="pyqBtn" class="" onclick="setPYQs()">PYQs</button><button id="analysisBtn" class="" onclick="showAnalysis()">ANALYSIS</button></nav><div class="langbar" aria-label="क्विज़ सेटिंग"><button id="themeBtn" onclick="toggleTheme()" aria-label="Toggle dark and light mode">🌙 डार्क मोड</button><button id="oneLinerModeBtn" onclick="toggleOneLinerMode()" aria-pressed="false">⚡ वन लाइनर</button><button id="googleTranslateBtn" type="button" onclick="toggleGoogleTranslate()" aria-label="हिंदी और English में बदलें">हि/H</button><button id="moreOptionsBtn" type="button" onclick="var n=document.getElementById(\'moreOptionsNotice\');if(n)n.hidden=!n.hidden">⋯ More</button><div id="googleTranslatePanel" hidden><div class="gt-panel-title">Google Translate · भाषा चुनें</div><div id="google_translate_element"></div></div><div id="moreOptionsNotice" hidden>अधिक विकल्प यहाँ आगे जोड़े जाएंगे।</div></div><div class="meta" id="stickyMeta"><span id="pageInfo"></span><span id="score">Attempted: 0 | Correct: 0</span></div></div><main class="wrap"><div class="progress-track"><div id="progressFill" class="progress-fill"></div></div><div id="reviewNote" class="review-note"></div><div id="questions"></div></main><div class="bottom"><span class="score-chip" id="bottomScore" aria-live="polite">Total Score: 0</span><button onclick="changePage(-1)" id="backBtn">← Previous Page</button><button onclick="changePage(1)" id="nextBtn">Next Page →</button><button onclick="showWrong()">Wrong Questions</button><button onclick="refreshAll()">↻ Refresh</button><div class="mixbar" aria-label="Question order controls"><button id="shuffleUnitBtn" onclick="shuffleCurrentUnit()">↻ इस यूनिट के प्रश्न Shuffle</button><button id="mixAllBtn" onclick="mixAllUnits()">⇄ सभी यूनिट के प्रश्न मिक्स</button></div></div><script src="/js/pre2027-revision-quiz.js?v=20261203-noto-serif-v8"></script><script id="fast-unit-loading-fix">
@@ -1958,5 +1959,5 @@ body{top:0!important}
  };
 })();
 </script>
-\n<style id="telegram-miniapp-more-style">.langbar{display:flex!important;align-items:center!important;flex-wrap:nowrap!important;gap:6px!important}.langbar>#themeBtn,.langbar>#oneLinerModeBtn,.langbar>#googleTranslateBtn,.langbar>#moreOptionsBtn{flex:1 1 0!important;min-width:0!important;white-space:nowrap!important;padding:8px 5px!important;font-size:clamp(10px,2.8vw,13px)!important}#moreOptionsBtn{background:#244a68!important;color:#fff!important;border:1px solid #7894ad!important;border-radius:9px!important;font-weight:700!important}#moreOptionsNotice{flex:0 0 100%;width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:8px;background:#f1f5f9;color:#26384d;text-align:center;font-size:11px}</style>\n</body>
+</body>
 </html>
