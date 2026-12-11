@@ -789,7 +789,7 @@ body{background:radial-gradient(ellipse at 50% -15%,#1b3555 0%,#0b1422 48%,#080f
 @media(max-width:480px){.hero{padding:19px!important}.tile{min-height:142px!important;padding:16px 14px!important}.ico{width:54px!important;height:54px!important}}
 /* Existing Notes tables/editor controls intentionally retain their own styles. */
 .text-note-premium,.text-note-premium table,.notes-html-view,.notes-html-view table,.tn-toolbar,.tn-toolbar button{isolation:isolate}
-</style></head><body><div class="app">
+</style><style id="mppscFastSaveStyle">.tn-save-toast{position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99999;padding:10px 16px;border:1px solid #d9b85f;border-radius:12px;background:linear-gradient(135deg,#172b43,#0d1828);color:#ffe39a;font-size:13px;font-weight:800;box-shadow:0 8px 26px #0008;opacity:0;pointer-events:none;transition:opacity .15s}.tn-save-toast.show{opacity:1}.tn-save-toast.error{border-color:#e07878;color:#ffd2d2}</style></head><body><div class="app">
 <header class="top"><div class="logo" aria-label="IQ">IQ</div><div class="brand">MPPSC IQ<small>PRE 2027 · महाअभ्यास 2.0</small></div><button class="topbtn" id="themeBtn" title="Theme">☾</button><a class="topbtn" id="studentLogout" href="/api/auth/logout" onclick="try{sessionStorage.setItem('mppsc_iq_logged_out','1')}catch(e){}" style="text-decoration:none;font-size:13px">Logout</a></header>
 <main class="content">
 <section class="view active" id="home"><div class="hero"><div class="eyebrow">LET'S PREPARE · MPPSC IQ</div><h1>आपकी सफलता की तैयारी</h1><p>MPPSC PRE 2027 · महाअभ्यास 2.0</p></div>
@@ -820,6 +820,7 @@ body{background:radial-gradient(ellipse at 50% -15%,#1b3555 0%,#0b1422 48%,#080f
 <script>
 const $=id=>document.getElementById(id);
 let me=null,mem=null,tests=[],resources=[],questions=[],answers={},qIndex=0,currentTest=null,exam="Prelims",testSeconds=0,testClock=null,reviewMarks={},batchTab="mine",libTab="mine";let savedBookmarkIds=new Set(),bookmarkCacheLoaded=false;let sureShotRows=[];
+window.showNoteSaveToast=function(message,isError){let el=document.getElementById('tnSaveToast');if(!el){el=document.createElement('div');el.id='tnSaveToast';el.className='tn-save-toast';document.body.appendChild(el);}el.textContent=message;el.classList.toggle('error',!!isError);el.classList.add('show');clearTimeout(window.__tnSaveToastTimer);window.__tnSaveToastTimer=setTimeout(()=>el.classList.remove('show'),1700);};
 async function api(path,opt={}){const r=await fetch('/api'+path,{credentials:'same-origin',...opt,headers:{'Content-Type':'application/json',...(opt.headers||{})}});let d={};try{d=await r.json()}catch{}if(!r.ok){const e=new Error(d.error||'Request failed');e.status=r.status;throw e}return d}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function paid(){return true}
@@ -1907,14 +1908,14 @@ function openGeneralStudyResource(id){
    const rows=[...root.querySelectorAll('tbody tr')].map(tr=>serializeCell(tr.cells[1]||document.createElement('td'))).filter(Boolean);
    if(!rows.length)return;
    const content='@@MPPSC_TABLE_HEADERS@@'+JSON.stringify(headers)+'\n'+rows.join('\n');
-   const saveBtn=document.querySelector('.tn-save-btn');if(saveBtn){saveBtn.disabled=true;saveBtn.textContent='SAVING…';}
+   const saveBtn=document.querySelector('.tn-save-btn');if(saveBtn&&saveBtn.dataset.saving==='1')return;if(saveBtn){saveBtn.dataset.saving='1';saveBtn.disabled=true;saveBtn.textContent='…';}window.showNoteSaveToast('बदलाव सेव हो रहे हैं…',false);
    try{
     await api('/admin/resources/'+encodeURIComponent(id),{method:'PUT',body:JSON.stringify({title:item.title,category:item.category||item.unit||'Notes',resource_type:'text',content,published:item.published!==false})});
-    item.content=content;
+    item.content=content;window.showNoteSaveToast('✓ बदलाव सेव हो गए',false);
     root.querySelectorAll('tbody tr').forEach((tr,i)=>{tr.cells[0].textContent=String(i+1);const cell=tr.cells[1];if(cell){cell.contentEditable='false';cell.classList.remove('tn-editable');}});
     root.classList.remove('tn-delete-mode');root.querySelectorAll('.tn-delete-cell').forEach(c=>c.remove());
-   }catch(e){alert('सेव नहीं हुआ: '+(e.message||'कृपया दोबारा प्रयास करें'));}
-   finally{if(saveBtn){saveBtn.disabled=false;saveBtn.textContent='SAVE';}}
+   }catch(e){window.showNoteSaveToast('सेव नहीं हुआ — दोबारा प्रयास करें',true);console.error('Text note save failed',e);}
+   finally{if(saveBtn){saveBtn.disabled=false;saveBtn.textContent='SAVE';delete saveBtn.dataset.saving;}}
   };
  }
  if(type==='html'){
@@ -1957,7 +1958,7 @@ function openGeneralStudyResource(id){
    window.toggleNotesEditMode=function(){const root=document.getElementById('htmlNoteContent');if(!root)return;root.querySelectorAll('thead th,tbody th,tbody td:not(.tn-delete-cell)').forEach(cell=>{cell.contentEditable=cell.contentEditable!=='true'?'true':'false';cell.classList.toggle('tn-editable',cell.contentEditable==='true');});if(root.classList.contains('tn-delete-mode'))window.toggleNotesDeleteMode(false);};
    window.toggleNotesDeleteMode=function(force){const root=document.getElementById('htmlNoteContent');if(!root)return;const on=force===false?false:!root.classList.contains('tn-delete-mode');root.classList.toggle('tn-delete-mode',on);root.querySelectorAll('table').forEach(table=>table.querySelectorAll('tbody tr').forEach(tr=>{let cell=tr.querySelector('.tn-delete-cell');if(on&&!cell){cell=document.createElement('td');cell.className='tn-delete-cell';cell.innerHTML='<button type="button" class="tn-row-delete" aria-label="Delete row">×</button>';tr.appendChild(cell);}else if(!on&&cell)cell.remove();}));};
    target.addEventListener('click',ev=>{const btn=ev.target.closest('.tn-row-delete');if(!btn)return;ev.preventDefault();ev.stopPropagation();const tr=btn.closest('tr');if(tr)tr.remove();});
-   window.saveTextNote=async function(){const root=document.getElementById('htmlNoteContent'),id=window.activeTextNoteId,item=resources.find(v=>Number(v.id)===Number(id));if(!root||!item)return;const content=root.innerHTML;if(!root.querySelector('table'))return;const btn=document.querySelector('.tn-save-btn');if(btn){btn.disabled=true;btn.textContent='SAVING…';}try{await api('/admin/resources/'+encodeURIComponent(id),{method:'PUT',body:JSON.stringify({title:item.title,category:item.category||item.unit||'Notes',resource_type:'html',content,published:item.published!==false})});item.content=content;root.querySelectorAll('[contenteditable="true"]').forEach(cell=>{cell.contentEditable='false';cell.classList.remove('tn-editable');});window.toggleNotesDeleteMode(false);}catch(e){alert('सेव नहीं हुआ: '+(e.message||'कृपया दोबारा प्रयास करें'));}finally{if(btn){btn.disabled=false;btn.textContent='SAVE';}}};
+   window.saveTextNote=async function(){const root=document.getElementById('htmlNoteContent'),id=window.activeTextNoteId,item=resources.find(v=>Number(v.id)===Number(id));if(!root||!item)return;const content=root.innerHTML;if(!root.querySelector('table'))return;const btn=document.querySelector('.tn-save-btn');if(btn&&btn.dataset.saving==='1')return;if(btn){btn.dataset.saving='1';btn.disabled=true;btn.textContent='…';}window.showNoteSaveToast('बदलाव सेव हो रहे हैं…',false);try{await api('/admin/resources/'+encodeURIComponent(id),{method:'PUT',body:JSON.stringify({title:item.title,category:item.category||item.unit||'Notes',resource_type:'html',content,published:item.published!==false})});item.content=content;window.showNoteSaveToast('✓ बदलाव सेव हो गए',false);root.querySelectorAll('[contenteditable="true"]').forEach(cell=>{cell.contentEditable='false';cell.classList.remove('tn-editable');});window.toggleNotesDeleteMode(false);}catch(e){window.showNoteSaveToast('सेव नहीं हुआ — दोबारा प्रयास करें',true);console.error('HTML note save failed',e);}finally{if(btn){btn.disabled=false;btn.textContent='SAVE';delete btn.dataset.saving;}}};
   }
   const firstTable=parsed.body.querySelector('table');
   if(firstTable){
