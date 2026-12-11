@@ -862,14 +862,7 @@ function mountNativeRevisionQuiz(){
     <button type="button" id="oneLinerModeBtn" class="qa-mode" aria-pressed="false">⚡ वन लाइनर</button>
     <button type="button" id="quizLangBtn">हि/H</button>
     <button type="button" id="quizMoreBtn">… More</button>
-    
-    
-    <button type="button" class="qa-prev" onclick="changePage(-1)">← पिछला</button>
-    <button type="button" class="qa-next" onclick="changePage(1)">अगला →</button>
-    <button type="button" class="qa-wrong" onclick="showWrong()">गलत</button>
-    <button type="button" class="qa-refresh" onclick="refreshAll()" aria-label="Refresh">↻</button>
-    <button type="button" class="qa-shuffle" onclick="shuffleCurrentUnit()">⇄ Shuffle</button>
-    <button type="button" class="qa-mix" onclick="mixAllUnits()">⇄ मिक्स</button>
+
    </div>
    <div class="meta" id="stickyMeta"><span id="pageInfo">यूनिट चुनें</span><span id="score">Attempted 0 · Correct 0 · Wrong 0 · Score 0</span></div>
    <div id="quizMorePanel" hidden><button type="button" data-more-action="prev">← पिछला</button><button type="button" data-more-action="next">अगला →</button><button type="button" data-more-action="wrong">गलत</button><button type="button" data-more-action="refresh">↻ Refresh</button><button type="button" data-more-action="shuffle">⇄ Shuffle</button><button type="button" data-more-action="mix">⇄ मिक्स</button></div>
@@ -1876,6 +1869,13 @@ Object.assign(window,{setUnit,setPYQs,showAnalysis,setLang,changePage,showWrong,
     #revisionQuizNative #revisionQuizRoot #quizMorePanel[hidden]{display:none!important}
     #revisionQuizNative #revisionQuizRoot #quizMorePanel:not([hidden]){display:grid!important}
     #revisionQuizNative #revisionQuizRoot #quizMorePanel{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  `;
+  unitFirstStyle.textContent+=`
+    /* Single source of quiz actions: use More panel, hide duplicate dock */
+    #revisionQuizNative #revisionQuizRoot .bottom.native-quiz-actions{display:none!important}
+    #revisionQuizNative #revisionQuizRoot #nativeQuizLanguage{grid-template-rows:54px!important}
+    #revisionQuizNative #revisionQuizRoot #quizMorePanel{margin-top:5px!important}
+    @media(max-width:520px){#revisionQuizNative #revisionQuizRoot #nativeQuizLanguage{grid-template-rows:44px!important}}
   `;
   document.head.appendChild(unitFirstStyle);
   const quizRoot=document.getElementById('revisionQuizRoot');
