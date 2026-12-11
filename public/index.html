@@ -1907,7 +1907,7 @@ Object.assign(window,{setUnit,setPYQs,showAnalysis,setLang,changePage,showWrong,
   `;
   unitFirstStyle.textContent+=`
     /* Quiz mode uses the bottom navigation slot; hide Home dock while quiz is open */
-    body:has(#revisionQuizWrap:not([hidden])) .bottom:not(.native-quiz-actions){display:none!important}
+    /* Keep the real Home bottom navigation visible as the quiz control dock. */
     #revisionQuizNative #revisionQuizRoot #nativeQuizLanguage{
       bottom:0!important;z-index:2147483001!important;
       border-radius:16px 16px 0 0!important;
