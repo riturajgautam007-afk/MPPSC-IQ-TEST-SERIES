@@ -857,12 +857,18 @@ function mountNativeRevisionQuiz(){
     <button type="button" class="qa-refresh" onclick="refreshAll()" aria-label="Refresh">↻</button>
     <button type="button" class="qa-shuffle" onclick="shuffleCurrentUnit()">⇄ Shuffle</button>
     <button type="button" class="qa-mix" onclick="mixAllUnits()">⇄ मिक्स</button>
+    <button type="button" class="qa-more" onclick="toggleMoreOptionsNotice()" style="background:#315b72;border-color:#52778d;color:#fff">⋯ More</button>
    </div>
+   <div id="moreOptionsNotice" hidden style="margin:-3px 0 9px;padding:9px 12px;border:1px solid #52778d;border-radius:10px;background:#20364d;color:#eaf1f8;font-size:12px;text-align:center">अधिक विकल्प यहाँ आगे जोड़े जाएंगे।</div>
    <div class="meta" id="stickyMeta"><span id="pageInfo">यूनिट चुनें</span><span id="score">Attempted: 0 · Correct: 0</span></div>
   </div>
    <main class="wrap"><div class="progress-track"><div id="progressFill" class="progress-fill"></div></div><div id="reviewNote" class="review-note"></div><div id="questions"><div class="native-quiz-placeholder"><b>अपनी यूनिट चुनें</b><small>अभ्यास शुरू करने के लिए ऊपर से यूनिट चुनें</small></div></div></main>
    <div class="bottom native-quiz-actions"><div class="native-score" id="bottomScore">Score: 0</div><button type="button" id="backBtn" onclick="changePage(-1)">← पिछला पेज</button><button type="button" id="nextBtn" onclick="changePage(1)">अगला पेज →</button><button type="button" onclick="showWrong()">गलत प्रश्न</button><button type="button" onclick="refreshAll()">↻ Refresh</button><div class="mixbar"><button type="button" id="shuffleUnitBtn" onclick="shuffleCurrentUnit()">↻ इस यूनिट के प्रश्न Shuffle</button><button type="button" id="mixAllBtn" onclick="mixAllUnits()">⇄ सभी यूनिट मिक्स</button></div></div>`;
   host.appendChild(root);
+  window.toggleMoreOptionsNotice=function(){
+    const notice=root.querySelector('#moreOptionsNotice');
+    if(notice)notice.hidden=!notice.hidden;
+  };
   const updateAnalysisToolbar=()=>{const q=root.querySelector('#questions');const active=!!(q&&q.querySelector('.program-analysis,.analysis-panel,.analysis-kicker'));root.classList.toggle('analysis-mode',active);};
   const analysisObserver=new MutationObserver(updateAnalysisToolbar);
   const questionArea=root.querySelector('#questions');if(questionArea)analysisObserver.observe(questionArea,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
