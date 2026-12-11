@@ -1862,6 +1862,21 @@ Object.assign(window,{setUnit,setPYQs,showAnalysis,setLang,changePage,showWrong,
       #revisionQuizNative #revisionQuizRoot #stickyMeta{padding:6px 7px!important;font-size:9px!important}
     }
   `;
+
+  unitFirstStyle.textContent+=`
+    /* Remove duplicate quiz controls: keep secondary actions only inside More */
+    #revisionQuizNative #revisionQuizRoot #nativeQuizLanguage .qa-prev,
+    #revisionQuizNative #revisionQuizRoot #nativeQuizLanguage .qa-next,
+    #revisionQuizNative #revisionQuizRoot #nativeQuizLanguage .qa-wrong,
+    #revisionQuizNative #revisionQuizRoot #nativeQuizLanguage .qa-refresh,
+    #revisionQuizNative #revisionQuizRoot #nativeQuizLanguage .qa-shuffle,
+    #revisionQuizNative #revisionQuizRoot #nativeQuizLanguage .qa-mix{display:none!important}
+    #revisionQuizNative #revisionQuizRoot .bottom.native-quiz-actions{display:none!important}
+    #revisionQuizNative #revisionQuizRoot .wrap{padding-bottom:24px!important}
+    #revisionQuizNative #revisionQuizRoot #quizMorePanel[hidden]{display:none!important}
+    #revisionQuizNative #revisionQuizRoot #quizMorePanel:not([hidden]){display:grid!important}
+    #revisionQuizNative #revisionQuizRoot #quizMorePanel{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  `;
   document.head.appendChild(unitFirstStyle);
   const quizRoot=document.getElementById('revisionQuizRoot');
   if(quizRoot){
