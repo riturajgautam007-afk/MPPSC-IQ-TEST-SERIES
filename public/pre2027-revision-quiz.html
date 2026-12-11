@@ -685,6 +685,57 @@ body>.wrap,#questions,#questions .card,#questions .qtext{
 }
 #questions{overflow-y:visible!important;overscroll-behavior-y:auto!important}
 </style>
+<style id="mppsc-compact-top-section-v1">
+/* Compact the entire sticky header so more quiz questions fit on screen. */
+body>.topsticky{padding:4px!important;gap:4px!important}
+body>.topsticky>.header{
+ padding:7px 8px 8px!important;margin:0 0 4px!important;
+ min-height:0!important;border-bottom-width:2px!important;
+}
+body>.topsticky>.header .brand{
+ display:inline-block!important;font-size:clamp(19px,3.4vw,25px)!important;
+ line-height:1.08!important;padding:2px 12px 3px!important;
+ margin:0 auto 4px!important;border-width:1px!important;
+}
+body>.topsticky>.header .title{
+ font-size:clamp(12px,2.4vw,16px)!important;
+ line-height:1.18!important;margin:0!important;
+}
+body>.topsticky>.unitbar{
+ grid-template-columns:repeat(6,minmax(0,1fr))!important;
+ gap:4px!important;padding:5px!important;margin:0 0 4px!important;
+}
+body>.topsticky>.unitbar>button{
+ min-height:33px!important;height:33px!important;
+ padding:3px 2px!important;font-size:clamp(9px,2.3vw,12px)!important;
+ line-height:1.05!important;border-radius:8px!important;
+}
+body>.topsticky>.langbar{
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ gap:4px!important;padding:4px!important;margin:0 0 4px!important;
+}
+body>.topsticky>.langbar>button{
+ height:34px!important;min-height:34px!important;max-height:34px!important;
+ padding:3px 2px!important;font-size:clamp(9px,2.4vw,12px)!important;
+ line-height:1.05!important;border-radius:8px!important;
+}
+body>.topsticky>#stickyMeta{
+ min-height:32px!important;height:auto!important;
+ padding:5px 7px!important;gap:7px!important;
+ font-size:clamp(9px,2.2vw,11px)!important;line-height:1.1!important;
+}
+@media(max-width:600px){
+ body>.topsticky{padding:3px!important}
+ body>.topsticky>.header{padding:6px 6px 7px!important}
+ body>.topsticky>.header .brand{font-size:19px!important;padding:2px 10px!important;margin-bottom:3px!important}
+ body>.topsticky>.header .title{font-size:12px!important}
+ body>.topsticky>.unitbar{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:3px!important;padding:4px!important}
+ body>.topsticky>.unitbar>button{height:31px!important;min-height:31px!important;padding:2px 1px!important;font-size:9px!important}
+ body>.topsticky>.langbar{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:3px!important;padding:3px!important}
+ body>.topsticky>.langbar>button{height:31px!important;min-height:31px!important;max-height:31px!important;padding:2px 1px!important;font-size:9px!important}
+ body>.topsticky>#stickyMeta{min-height:29px!important;padding:4px 6px!important;font-size:8.5px!important;gap:6px!important}
+}
+</style>
 </head><body><div class="topsticky"><header class="header"><div class="identity-box"><div class="brand">MPPSC IQ</div><div class="identity-divider"></div><div class="title">MPPSC PRE 2027 PROGRAM</div></div></header><nav class="unitbar" id="unitbar" aria-label="Select Unit"><button id="unit1Btn" class="" onclick="setUnit(1)">UNIT 1</button><button id="unit2Btn" class="active" onclick="setUnit(2)">UNIT 2</button><button id="unit3Btn" class="" onclick="setUnit(3)">UNIT 3</button><button id="unit4Btn" class="" onclick="setUnit(4)">UNIT 4</button><button id="unit5Btn" class="" onclick="setUnit(5)">UNIT 5</button><button id="unit6Btn" class="" onclick="setUnit(6)">UNIT 6</button><button id="unit7Btn" class="" onclick="setUnit(7)">UNIT 7</button><button id="unit8Btn" class="" onclick="setUnit(8)">UNIT 8</button><button id="unit9Btn" class="" onclick="setUnit(9)">UNIT 9</button><button id="unit10Btn" class="" onclick="setUnit(10)">UNIT 10</button><button id="pyqBtn" class="" onclick="setPYQs()">PYQs</button><button id="analysisBtn" class="" onclick="showAnalysis()">ANALYSIS</button></nav><div class="langbar" aria-label="क्विज़ सेटिंग"><button id="themeBtn" onclick="toggleTheme()" aria-label="Toggle dark and light mode">🌙 डार्क मोड</button><button id="oneLinerModeBtn" onclick="toggleOneLinerMode()" aria-pressed="false">⚡ वन लाइनर</button><button id="googleTranslateBtn" type="button" onclick="toggleGoogleTranslate()" aria-label="हिंदी और English में बदलें">हि/H</button><button id="moreOptionsBtn" type="button" onclick="var n=document.getElementById(\'moreOptionsNotice\');if(n)n.hidden=!n.hidden">⋯ More</button><div id="googleTranslatePanel" hidden><div class="gt-panel-title">Google Translate · भाषा चुनें</div><div id="google_translate_element"></div></div><div id="moreOptionsNotice" hidden>अधिक विकल्प यहाँ आगे जोड़े जाएंगे।</div></div><div class="meta" id="stickyMeta"><span id="pageInfo"></span><span id="score">Attempted: 0 | Correct: 0</span></div></div><main class="wrap"><div class="progress-track"><div id="progressFill" class="progress-fill"></div></div><div id="reviewNote" class="review-note"></div><div id="questions"></div></main><div class="bottom"><span class="score-chip" id="bottomScore" aria-live="polite">Total Score: 0</span><button onclick="changePage(-1)" id="backBtn">← Previous Page</button><button onclick="changePage(1)" id="nextBtn">Next Page →</button><button onclick="showWrong()">Wrong Questions</button><button onclick="refreshAll()">↻ Refresh</button><div class="mixbar" aria-label="Question order controls"><button id="shuffleUnitBtn" onclick="shuffleCurrentUnit()">↻ इस यूनिट के प्रश्न Shuffle</button><button id="mixAllBtn" onclick="mixAllUnits()">⇄ सभी यूनिट के प्रश्न मिक्स</button></div></div><script src="/js/pre2027-revision-quiz.js?v=20261212-scroll-fix-v1"></script><script id="fast-unit-loading-fix">
 /* Render the selected unit immediately; fetch bank additions in the background. */
 (function(){
