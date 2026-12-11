@@ -1986,6 +1986,39 @@ Object.assign(window,{setUnit,setPYQs,showAnalysis,setLang,changePage,showWrong,
       width:100%!important;height:38px!important;min-height:38px!important;max-height:38px!important;
       margin:0!important;padding:3px 2px!important;font-size:11px!important;white-space:nowrap!important;
     }
+    /* Final compact, centered bottom quiz dock */
+    body:has(#revisionQuizWrap:not([hidden])) nav.bottom{
+      display:block!important;min-height:0!important;height:auto!important;
+      padding:5px 6px calc(5px + env(safe-area-inset-bottom))!important;
+      background:linear-gradient(180deg,#102640 0%,#0a1b30 100%)!important;
+      border-top:2px solid #d9b44a!important;box-shadow:0 -5px 18px rgba(0,0,0,.35)!important;
+    }
+    body:has(#revisionQuizWrap:not([hidden])) nav.bottom>#nativeQuizLanguage{
+      display:grid!important;position:static!important;width:100%!important;max-width:none!important;
+      grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:repeat(2,36px)!important;
+      gap:5px!important;margin:0!important;padding:0!important;border:0!important;
+      border-radius:0!important;background:transparent!important;box-shadow:none!important;
+    }
+    body:has(#revisionQuizWrap:not([hidden])) nav.bottom>#nativeQuizLanguage>button{
+      display:flex!important;align-items:center!important;justify-content:center!important;
+      justify-self:stretch!important;align-self:stretch!important;text-align:center!important;
+      width:100%!important;min-width:0!important;max-width:none!important;
+      height:36px!important;min-height:36px!important;max-height:36px!important;
+      margin:0!important;padding:2px 3px!important;box-sizing:border-box!important;
+      border-radius:9px!important;font-size:clamp(10px,2.8vw,13px)!important;
+      line-height:1.1!important;font-weight:750!important;white-space:nowrap!important;
+      overflow:hidden!important;text-overflow:ellipsis!important;
+    }
+    body:has(#revisionQuizWrap:not([hidden])) #revisionQuizNative #revisionQuizRoot .wrap{padding-bottom:88px!important}
+    @media(max-width:520px){
+      body:has(#revisionQuizWrap:not([hidden])) nav.bottom{padding:4px 5px calc(4px + env(safe-area-inset-bottom))!important}
+      body:has(#revisionQuizWrap:not([hidden])) nav.bottom>#nativeQuizLanguage{grid-template-rows:34px 34px!important;gap:4px!important}
+      body:has(#revisionQuizWrap:not([hidden])) nav.bottom>#nativeQuizLanguage>button{
+        height:34px!important;min-height:34px!important;max-height:34px!important;
+        padding:2px!important;font-size:clamp(10px,2.7vw,12px)!important;
+      }
+      body:has(#revisionQuizWrap:not([hidden])) #revisionQuizNative #revisionQuizRoot .wrap{padding-bottom:82px!important}
+    }
     body:has(#revisionQuizWrap:not([hidden])) nav.bottom>#nativeQuizLanguage>#nativeQuizBack{display:none!important}
     body:has(#revisionQuizWrap:not([hidden])) #revisionQuizNative #revisionQuizRoot .wrap{padding-bottom:105px!important}
     @media(max-width:520px){
