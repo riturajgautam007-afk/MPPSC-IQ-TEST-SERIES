@@ -2042,47 +2042,63 @@ body>.bottom>.mixbar button{
 </style>
 
 
-<script id="mppsc-iq-language-stable-v1">
+<script id="mppsc-iq-language-stable-v2">
 (function(){
- if(window.__gtInit)return;
- window.__gtInit=true;
- var currentLang='hi';
- try{currentLang=localStorage.getItem('app_lang')==='en'?'en':'hi';}catch(e){}
- var attempts=0;
- function getCombo(){return document.querySelector('#google_translate_element select.goog-te-combo');}
- function updateButton(){
-  var b=document.getElementById('langToggleBtn');
-  if(b)b.textContent=currentLang==='hi'?'हि / EN':'EN / हि';
+ /* One callback, one hidden Google widget, and no page reloads. */
+ var currentLang='en';
+ try{currentLang=localStorage.getItem('app_lang')==='hi'?'hi':'en';}catch(e){}
+ var retryCount=0;
+ var retryTimer=null;
+ function getTranslateSelect(){
+  return document.querySelector('#google_translate_element select.goog-te-combo');
+ }
+ function updateLanguageButton(){
+  var button=document.getElementById('langToggleBtn');
+  if(!button)return;
+  button.textContent=currentLang==='hi'?'Switch to English':'हिंदी में देखें';
+  button.setAttribute('aria-label',currentLang==='hi'?'Switch to English':'हिंदी में देखें');
  }
  function applyLanguageWhenReady(lang){
-  var combo=getCombo();
-  if(combo){
-   combo.value=lang==='en'?'en':'';
-   combo.dispatchEvent(new Event('change',{bubbles:true}));
+  var select=getTranslateSelect();
+  if(select){
+   if(select.value!==lang){
+    select.value=lang;
+    select.dispatchEvent(new Event('change',{bubbles:true}));
+   }
    return true;
   }
-  if(attempts++<40){setTimeout(function(){applyLanguageWhenReady(lang);},250);}
+  if(retryCount<40){
+   retryCount++;
+   if(retryTimer)clearTimeout(retryTimer);
+   retryTimer=setTimeout(function(){applyLanguageWhenReady(lang);},250);
+  }
   return false;
  }
  window.toggleLanguage=function(){
-  currentLang=currentLang==='hi'?'en':'hi';
+  currentLang=currentLang==='en'?'hi':'en';
   try{localStorage.setItem('app_lang',currentLang);}catch(e){}
-  attempts=0;updateButton();applyLanguageWhenReady(currentLang);
+  retryCount=0;
+  updateLanguageButton();
+  applyLanguageWhenReady(currentLang);
  };
  window.googleTranslateElementInit=function(){
-  if(window.__gtWidgetCreated)return;
+  if(window.__gtInit)return;
   if(!window.google||!google.translate||!google.translate.TranslateElement)return;
-  window.__gtWidgetCreated=true;
+  window.__gtInit=true;
   try{
    new google.translate.TranslateElement({
-    pageLanguage:'hi',includedLanguages:'en',
+    pageLanguage:'en',
+    includedLanguages:'en,hi',
     autoDisplay:false
    },'google_translate_element');
-   attempts=0;
+   retryCount=0;
    applyLanguageWhenReady(currentLang);
-  }catch(e){window.__gtWidgetCreated=false;console.warn('Google Translate init failed',e);}
+  }catch(error){
+   window.__gtInit=false;
+   console.warn('Google Translate initialization failed',error);
+  }
  };
- updateButton();
+ updateLanguageButton();
 })();
 </script>
 <script id="mppsc-google-translate-loader" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async></script></body>
