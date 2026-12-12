@@ -1000,6 +1000,22 @@ body:not(.dark) .one-liner-question{color:#172a44!important}
 .program-analysis .program-unit{min-width:0!important;min-height:145px!important;padding:7px 4px 6px!important}
 @media(max-width:520px){.program-analysis{margin:10px auto 12px!important;padding:12px 9px!important;border-radius:18px!important}.program-analysis:after{inset:5px}.program-analysis .program-units{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important}.program-analysis .program-unit{min-height:132px!important;padding:6px 2px 5px!important}.program-analysis .program-bar-area{height:66px!important}.program-analysis .program-bar-label{font-size:8px!important}.program-analysis .program-bar-open{font-size:8px!important;padding:5px 0!important}.program-analysis .program-summary{gap:5px!important}.program-analysis .program-summary>div{padding:8px 3px!important}.program-analysis .program-summary span{font-size:8px!important}}
 </style>
+<script id="mppsc-english-translation-cache-init">
+/* Restore the persistent cache helpers required by the in-quiz English translator. */
+const EN_TRANSLATION_CACHE_KEY='mppscIqEnglishTranslationCache_v1';
+const englishTranslationCache=(()=>{
+ try{
+  const value=JSON.parse(localStorage.getItem(EN_TRANSLATION_CACHE_KEY)||'{}');
+  return value&&typeof value==='object'&&!Array.isArray(value)?value:{};
+ }catch(e){return {};}
+})();
+function translationKey(q,i){
+ const unit=Number(q&&q.__unit||activeUnit||0);
+ const id=String(q&&q.__qid||((unit)+':'+i));
+ const source=String(q&&q.q||'').trim();
+ return unit+'|'+id+'|'+source;
+}
+</script>
 <script id="force-complete-english-translation">
 (function(){
  if(window.__mppscUnitEnglishFixV2)return;
