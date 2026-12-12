@@ -1997,24 +1997,32 @@ body>.bottom>.mixbar button{
 </style>
 
 
-<style id="mppsc-iq-google-translate-v6">
-/* Visible inline Google Translate selector inside the existing language toolbar. */
+<style id="mppsc-iq-google-translate-v7">
+/* Keep the language selector exactly in the former Hindi/English button slot. */
 body>.topsticky>.langbar{
- display:flex!important;align-items:center!important;justify-content:space-between!important;
- gap:7px!important;flex-wrap:wrap!important;
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ align-items:center!important;gap:6px!important;
+}
+body>.topsticky>.langbar>#themeBtn,
+body>.topsticky>.langbar>#oneLinerModeBtn,
+body>.topsticky>.langbar>#moreOptionsBtn{
+ width:100%!important;min-width:0!important;max-width:100%!important;
+ height:34px!important;min-height:34px!important;max-height:34px!important;
+ padding:3px 4px!important;font-size:11px!important;white-space:nowrap!important;
 }
 #google_translate_element{
  display:flex!important;position:relative!important;left:auto!important;top:auto!important;
- width:auto!important;height:auto!important;min-width:130px!important;max-width:100%!important;
- overflow:visible!important;opacity:1!important;pointer-events:auto!important;z-index:5!important;
- align-items:center!important;
+ width:100%!important;min-width:0!important;height:34px!important;max-width:100%!important;
+ overflow:hidden!important;opacity:1!important;pointer-events:auto!important;z-index:5!important;
+ align-items:center!important;justify-content:center!important;
 }
 #google_translate_element .goog-te-gadget{font-family:inherit!important;font-size:0!important;color:transparent!important;white-space:nowrap!important}
 #google_translate_element .goog-te-combo{
- max-width:100%!important;width:100%!important;min-width:130px!important;height:32px!important;
- margin:0!important;padding:4px 24px 4px 9px!important;border:1px solid #cbd7e7!important;
- border-radius:9px!important;background:#f5f8fc!important;color:#15365f!important;
- font:700 12px/1.2 'Hind','Noto Sans Devanagari',sans-serif!important;
+ display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;
+ height:34px!important;margin:0!important;padding:3px 17px 3px 5px!important;
+ border:1px solid #cbd7e7!important;border-radius:9px!important;
+ background:#f5f8fc!important;color:#15365f!important;
+ font:700 11px/1.2 'Hind','Noto Sans Devanagari',sans-serif!important;
 }
 #google_translate_element .goog-logo-link,
 #google_translate_element .goog-te-gadget span{display:none!important}
@@ -2022,9 +2030,14 @@ body>.topsticky>.langbar{
 .VIpgJd-ZVi9od-ORHb-OEVmcd,.goog-te-balloon-frame{display:none!important;visibility:hidden!important}
 body{top:0!important}
 @media(max-width:600px){
- body>.topsticky>.langbar{gap:6px!important;padding:5px 8px!important}
- #google_translate_element{min-width:120px!important}
- #google_translate_element .goog-te-combo{min-width:120px!important;height:31px!important;font-size:11px!important}
+ body>.topsticky>.langbar{gap:5px!important;padding:4px 7px!important}
+ body>.topsticky>.langbar>#themeBtn,
+ body>.topsticky>.langbar>#oneLinerModeBtn,
+ body>.topsticky>.langbar>#moreOptionsBtn,
+ #google_translate_element,#google_translate_element .goog-te-combo{
+  height:32px!important;min-height:32px!important;max-height:32px!important;
+  font-size:10.5px!important;padding-top:3px!important;padding-bottom:3px!important;
+ }
 }
 </style>
 <script id="mppsc-iq-google-translate-v6">
@@ -2032,7 +2045,7 @@ function googleTranslateElementInit(){
  if(!window.google||!google.translate||!google.translate.TranslateElement)return;
  new google.translate.TranslateElement({
   pageLanguage:'hi',
-  includedLanguages:'en,hi,mr,gu,ta,te',
+  includedLanguages:'en,hi',
   layout:google.translate.TranslateElement.InlineLayout.SIMPLE,
   autoDisplay:false
  },'google_translate_element');
