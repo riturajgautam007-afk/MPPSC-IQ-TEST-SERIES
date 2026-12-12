@@ -90,7 +90,7 @@ function cleanLang(s,l){let v=String(s??'');if(l==='hi'){v=v.replace(/\s*\/\s*[^
 function englishOnly(s){const v=String(s??'').trim();if(!v)return '';const parts=v.split(/\s*\/\s*/);const found=parts.find(x=>/[A-Za-z]/.test(x)&&!/[\u0900-\u097F]/.test(x));if(found)return found.trim();return /[A-Za-z]/.test(v)&&!/[\u0900-\u097F]/.test(v)?v:'';}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function setLang(){lang='hi';render()}
-function toggleQuizLanguage(){lang=lang==='hi'?'en':'hi';const b=document.getElementById('googleTranslateBtn');if(b){b.textContent=lang==='hi'?'EN':'हि';b.setAttribute('aria-label',lang==='hi'?'Switch to English':'हिंदी में बदलें');b.setAttribute('aria-pressed',lang==='en'?'true':'false');}render();}
+function toggleQuizLanguage(){lang=lang==='hi'?'en':'hi';const b=document.getElementById('googleTranslateBtn');if(b){b.textContent=lang==='hi'?'🌐 Google':'हिंदी';b.setAttribute('aria-label',lang==='hi'?'Google Translate: English में अनुवाद करें':'हिंदी में वापस जाएँ');b.setAttribute('aria-pressed',lang==='en'?'true':'false');}render();}
 window.toggleQuizLanguage=toggleQuizLanguage;
 function toggleOneLinerMode(){oneLinerMode=!oneLinerMode;render();window.scrollTo({top:0,behavior:'auto'});}
 window.toggleOneLinerMode=toggleOneLinerMode;
