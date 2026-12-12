@@ -2079,29 +2079,137 @@ body>.topsticky>.langbar>#moreOptionsNotice[hidden]{display:none!important}
  }
 }
 </style>
-<script id="mppsc-iq-google-translate-v8">
-function googleTranslateElementInit(){
- try{
-  if(!window.google||!google.translate||!google.translate.TranslateElement)return;
-  new google.translate.TranslateElement({
-   pageLanguage:'hi',includedLanguages:'en,hi',
-   layout:google.translate.TranslateElement.InlineLayout.SIMPLE,
-   autoDisplay:false
-  },'google_translate_element');
- }catch(e){console.warn('Google Translate init failed',e);}
-}
-window.mppscSetLanguage=function(lang){
- if(lang!=='hi'&&lang!=='en')return;
- /* Set the source/target pair explicitly, then reload so Google Translate
-    cannot retain a stale target-language selection from a previous session. */
- var value=lang==='en'?'/hi/en':'/hi/hi';
- document.cookie='googtrans='+value+';path=/;SameSite=Lax';
- try{
-  document.cookie='googtrans='+value+';path=/;domain='+location.hostname+';SameSite=Lax';
- }catch(e){}
- window.location.reload();
-};
+<script id="mppsc-iq-google-translate-v10">
+(function(){
+ function googleTargetFromCookie(){
+  var list=document.cookie.split(';').map(function(x){return x.trim();}).filter(function(x){return x.indexOf('googtrans=')===0;});
+  for(var i=0;i<list.length;i++){
+   try{
+    var v=decodeURIComponent(list[i].substring('googtrans='.length));
+    if(v.split('/').pop()==='en')return 'en';
+   }catch(e){}
+  }
+  return 'hi';
+ }
+ function clearGoogleLanguageCookie(){
+  var expires='Thu, 01 Jan 1970 00:00:00 GMT';
+  var domains=['',location.hostname,'.'+location.hostname];
+  domains.forEach(function(domain){
+   var cookie='googtrans=; expires='+expires+'; path=/; SameSite=Lax';
+   if(domain)cookie+='; domain='+domain;
+   document.cookie=cookie;
+  });
+ }
+ function setGoogleLanguageCookie(lang){
+  clearGoogleLanguageCookie();
+  if(lang==='en')document.cookie='googtrans=/hi/en; path=/; SameSite=Lax';
+ }
+ function googleCombo(){
+  return document.querySelector('#google_translate_element select.goog-te-combo');
+ }
+ function syncLanguageControl(){
+  var control=document.getElementById('mppscLanguageSelect');
+  if(control)control.value=googleTargetFromCookie();
+ }
+ window.mppscSetLanguage=function(lang){
+  if(lang!=='hi'&&lang!=='en')return;
+  var control=document.getElementById('mppscLanguageSelect');
+  if(control)control.value=lang;
+  setGoogleLanguageCookie(lang);
+  var attempts=0;
+  function apply(){
+   var combo=googleCombo();
+   if(combo){
+    combo.value=lang==='en'?'en':'';
+    combo.dispatchEvent(new Event('change',{bubbles:true}));
+    return;
+   }
+   if(++attempts<24){setTimeout(apply,250);return;}
+   /* If the Google script is slow, leave the chosen language cookie for its next load. */
+   if(lang==='hi')clearGoogleLanguageCookie();
+   else document.cookie='googtrans=/hi/en; path=/; SameSite=Lax';
+  }
+  apply();
+ };
+ window.googleTranslateElementInit=function(){
+  try{
+   if(!window.google||!google.translate||!google.translate.TranslateElement)return;
+   new google.translate.TranslateElement({
+    pageLanguage:'hi',
+    includedLanguages:'en',
+    layout:google.translate.TranslateElement.InlineLayout.SIMPLE,
+    autoDisplay:false
+   },'google_translate_element');
+   setTimeout(function(){
+    var combo=googleCombo();
+    if(combo)combo.value=googleTargetFromCookie()==='en'?'en':'';
+    syncLanguageControl();
+   },300);
+  }catch(e){console.warn('Google Translate init failed',e);}
+ };
+ if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',syncLanguageControl,{once:true});
+ }else{syncLanguageControl();}
+})();
 </script>
 <script id="mppsc-google-translate-loader" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async></script>
+<style id="mppsc-iq-google-translate-v10">
+/* Keep all four controls in one compact row; the translator widget stays off-screen. */
+body>.topsticky>.langbar{
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ grid-auto-flow:column!important;align-items:center!important;gap:5px!important;
+ width:100%!important;box-sizing:border-box!important;position:relative!important;
+ flex-wrap:nowrap!important;overflow:visible!important;
+}
+body>.topsticky>.langbar>#themeBtn,
+body>.topsticky>.langbar>#oneLinerModeBtn,
+body>.topsticky>.langbar>#mppscLanguageSelect,
+body>.topsticky>.langbar>#moreOptionsBtn{
+ display:flex!important;min-width:0!important;width:100%!important;max-width:100%!important;
+ height:36px!important;min-height:36px!important;max-height:36px!important;
+ box-sizing:border-box!important;margin:0!important;padding:3px 2px!important;
+ align-items:center!important;justify-content:center!important;text-align:center!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+ font-size:clamp(9px,2.6vw,13px)!important;border-radius:10px!important;
+}
+body>.topsticky>.langbar>#mppscLanguageSelect{
+ appearance:auto!important;-webkit-appearance:menulist!important;
+ border:1px solid #637b98!important;background:#172a42!important;color:#e5eefb!important;
+ font-family:'Hind','Noto Sans Devanagari',sans-serif!important;font-weight:800!important;
+ cursor:pointer!important;opacity:1!important;
+}
+body>.topsticky>.langbar>#moreOptionsNotice[hidden]{display:none!important}
+body>.topsticky>.langbar>#moreOptionsNotice:not([hidden]){
+ position:absolute!important;right:6px!important;top:calc(100% + 4px)!important;
+ z-index:99999!important;max-width:min(88vw,320px)!important;
+ padding:10px 12px!important;border:1px solid #637b98!important;
+ border-radius:10px!important;background:#172a42!important;color:#e5eefb!important;
+ box-shadow:0 6px 20px #0005!important;
+}
+/* Native Google widget is only used behind the custom Hindi/English selector. */
+#google_translate_element{
+ position:fixed!important;left:-10000px!important;top:0!important;
+ display:block!important;width:1px!important;height:1px!important;
+ min-width:1px!important;max-width:1px!important;overflow:hidden!important;
+ opacity:0!important;pointer-events:none!important;z-index:-1!important;
+}
+#google_translate_element .goog-te-gadget,
+#google_translate_element .goog-te-gadget-simple,
+.goog-te-banner-frame,.goog-te-banner-frame.skiptranslate,
+iframe.goog-te-banner-frame,.goog-te-balloon-frame,
+.goog-te-menu-frame,#goog-gt-tt,.goog-tooltip,
+body>.skiptranslate{display:none!important;visibility:hidden!important}
+html body{top:0!important}
+@media(max-width:600px){
+ body>.topsticky>.langbar{gap:4px!important;padding:5px 6px!important}
+ body>.topsticky>.langbar>#themeBtn,
+ body>.topsticky>.langbar>#oneLinerModeBtn,
+ body>.topsticky>.langbar>#mppscLanguageSelect,
+ body>.topsticky>.langbar>#moreOptionsBtn{
+  height:34px!important;min-height:34px!important;max-height:34px!important;
+  padding:3px 2px!important;font-size:clamp(9px,2.5vw,11px)!important;
+ }
+}
+</style>
 </body>
 </html>
