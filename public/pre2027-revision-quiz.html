@@ -783,7 +783,9 @@ body:not(.dark) .one-liner-question{color:#172a44!important}
 #reviewNote:empty{display:none!important}
 #reviewNote:not(:empty){display:block}
 </style>
-</head><body><div class="topsticky"><header class="header"><div class="identity-box"><div class="brand">MPPSC IQ</div></div></header><nav class="unitbar" id="unitbar" aria-label="Select Unit"><button id="unit1Btn" class="" onclick="setUnit(1)">UNIT 1</button><button id="unit2Btn" class="active" onclick="setUnit(2)">UNIT 2</button><button id="unit3Btn" class="" onclick="setUnit(3)">UNIT 3</button><button id="unit4Btn" class="" onclick="setUnit(4)">UNIT 4</button><button id="unit5Btn" class="" onclick="setUnit(5)">UNIT 5</button><button id="unit6Btn" class="" onclick="setUnit(6)">UNIT 6</button><button id="unit7Btn" class="" onclick="setUnit(7)">UNIT 7</button><button id="unit8Btn" class="" onclick="setUnit(8)">UNIT 8</button><button id="unit9Btn" class="" onclick="setUnit(9)">UNIT 9</button><button id="unit10Btn" class="" onclick="setUnit(10)">UNIT 10</button><button id="pyqBtn" class="" onclick="setPYQs()">PYQs</button><button id="analysisBtn" class="" onclick="showAnalysis()">ANALYSIS</button></nav><div class="langbar" aria-label="क्विज़ सेटिंग"><button id="themeBtn" onclick="toggleTheme()" aria-label="Toggle dark and light mode">🌙 डार्क मोड</button><button id="oneLinerModeBtn" onclick="toggleOneLinerMode()" aria-pressed="false">⚡ वन लाइनर</button><div id="google_translate_element" aria-label="Google Translate भाषा चयन"></div><button id="moreOptionsBtn" type="button" onclick="var n=document.getElementById(\'moreOptionsNotice\');if(n)n.hidden=!n.hidden">⋯ More</button><div id="moreOptionsNotice" hidden>अधिक विकल्प यहाँ आगे जोड़े जाएंगे।</div></div><div class="meta" id="stickyMeta"><span id="pageInfo"></span><span id="score">Attempted: 0 | Correct: 0</span></div></div><main class="wrap"><div class="progress-track"><div id="progressFill" class="progress-fill"></div></div><div id="reviewNote" class="review-note"></div><div id="questions"></div></main><div class="bottom"><span class="score-chip" id="bottomScore" aria-live="polite">Total Score: 0</span><button onclick="changePage(-1)" id="backBtn">← Previous Page</button><button onclick="changePage(1)" id="nextBtn">Next Page →</button><button onclick="showWrong()">Wrong Questions</button><button onclick="refreshAll()">↻ Refresh</button><div class="mixbar" aria-label="Question order controls"><button id="shuffleUnitBtn" onclick="shuffleCurrentUnit()">↻ इस यूनिट के प्रश्न Shuffle</button><button id="mixAllBtn" onclick="mixAllUnits()">⇄ सभी यूनिट के प्रश्न मिक्स</button></div></div><script src="/js/pre2027-revision-quiz.js?v=20261212-scroll-fix-v1"></script><script id="fast-unit-loading-fix">
+</head><body><div class="topsticky"><header class="header"><div class="identity-box"><div class="brand">MPPSC IQ</div></div></header><nav class="unitbar" id="unitbar" aria-label="Select Unit"><button id="unit1Btn" class="" onclick="setUnit(1)">UNIT 1</button><button id="unit2Btn" class="active" onclick="setUnit(2)">UNIT 2</button><button id="unit3Btn" class="" onclick="setUnit(3)">UNIT 3</button><button id="unit4Btn" class="" onclick="setUnit(4)">UNIT 4</button><button id="unit5Btn" class="" onclick="setUnit(5)">UNIT 5</button><button id="unit6Btn" class="" onclick="setUnit(6)">UNIT 6</button><button id="unit7Btn" class="" onclick="setUnit(7)">UNIT 7</button><button id="unit8Btn" class="" onclick="setUnit(8)">UNIT 8</button><button id="unit9Btn" class="" onclick="setUnit(9)">UNIT 9</button><button id="unit10Btn" class="" onclick="setUnit(10)">UNIT 10</button><button id="pyqBtn" class="" onclick="setPYQs()">PYQs</button><button id="analysisBtn" class="" onclick="showAnalysis()">ANALYSIS</button></nav><div class="langbar" aria-label="क्विज़ सेटिंग"><button id="themeBtn" onclick="toggleTheme()" aria-label="Toggle dark and light mode">🌙 डार्क मोड</button><button id="oneLinerModeBtn" onclick="toggleOneLinerMode()" aria-pressed="false">⚡ वन लाइनर</button><select id="mppscLanguageSelect" aria-label="भाषा चुनें" onchange="mppscSetLanguage(this.value)">
+<option value="hi">हिंदी</option><option value="en">English</option>
+</select><div id="google_translate_element" aria-hidden="true"></div><button id="moreOptionsBtn" type="button" onclick="var n=document.getElementById(\'moreOptionsNotice\');if(n)n.hidden=!n.hidden">⋯ More</button><div id="moreOptionsNotice" hidden>अधिक विकल्प यहाँ आगे जोड़े जाएंगे।</div></div><div class="meta" id="stickyMeta"><span id="pageInfo"></span><span id="score">Attempted: 0 | Correct: 0</span></div></div><main class="wrap"><div class="progress-track"><div id="progressFill" class="progress-fill"></div></div><div id="reviewNote" class="review-note"></div><div id="questions"></div></main><div class="bottom"><span class="score-chip" id="bottomScore" aria-live="polite">Total Score: 0</span><button onclick="changePage(-1)" id="backBtn">← Previous Page</button><button onclick="changePage(1)" id="nextBtn">Next Page →</button><button onclick="showWrong()">Wrong Questions</button><button onclick="refreshAll()">↻ Refresh</button><div class="mixbar" aria-label="Question order controls"><button id="shuffleUnitBtn" onclick="shuffleCurrentUnit()">↻ इस यूनिट के प्रश्न Shuffle</button><button id="mixAllBtn" onclick="mixAllUnits()">⇄ सभी यूनिट के प्रश्न मिक्स</button></div></div><script src="/js/pre2027-revision-quiz.js?v=20261212-scroll-fix-v1"></script><script id="fast-unit-loading-fix">
 /* Render the selected unit immediately; fetch bank additions in the background. */
 (function(){
  const originalLoad = loadQuestionBankAdditions;
@@ -1997,35 +1999,32 @@ body>.bottom>.mixbar button{
 </style>
 
 
-<style id="mppsc-iq-google-translate-v7">
-/* Keep the language selector exactly in the former Hindi/English button slot. */
+<style id="mppsc-iq-google-translate-v8">
+/* Compact visible Hindi/English selector in the original हि/H button position. */
 body>.topsticky>.langbar{
  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
  align-items:center!important;gap:6px!important;
 }
 body>.topsticky>.langbar>#themeBtn,
 body>.topsticky>.langbar>#oneLinerModeBtn,
-body>.topsticky>.langbar>#moreOptionsBtn{
+body>.topsticky>.langbar>#moreOptionsBtn,
+#mppscLanguageSelect{
  width:100%!important;min-width:0!important;max-width:100%!important;
  height:34px!important;min-height:34px!important;max-height:34px!important;
- padding:3px 4px!important;font-size:11px!important;white-space:nowrap!important;
+ padding:3px 5px!important;font-size:11px!important;white-space:nowrap!important;
 }
-#google_translate_element{
- display:flex!important;position:relative!important;left:auto!important;top:auto!important;
- width:100%!important;min-width:0!important;height:34px!important;max-width:100%!important;
- overflow:hidden!important;opacity:1!important;pointer-events:auto!important;z-index:5!important;
- align-items:center!important;justify-content:center!important;
-}
-#google_translate_element .goog-te-gadget{font-family:inherit!important;font-size:0!important;color:transparent!important;white-space:nowrap!important}
-#google_translate_element .goog-te-combo{
- display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;
- height:34px!important;margin:0!important;padding:3px 17px 3px 5px!important;
+#mppscLanguageSelect{
+ display:block!important;box-sizing:border-box!important;
  border:1px solid #cbd7e7!important;border-radius:9px!important;
  background:#f5f8fc!important;color:#15365f!important;
- font:700 11px/1.2 'Hind','Noto Sans Devanagari',sans-serif!important;
+ font:700 12px/1.2 'Hind','Noto Sans Devanagari',sans-serif!important;
+ text-align:center!important;cursor:pointer!important;opacity:1!important;
 }
-#google_translate_element .goog-logo-link,
-#google_translate_element .goog-te-gadget span{display:none!important}
+#google_translate_element{
+ position:fixed!important;left:-10000px!important;top:0!important;
+ width:1px!important;height:1px!important;overflow:hidden!important;
+ opacity:0!important;pointer-events:none!important;
+}
 .goog-te-banner-frame,.goog-te-banner-frame.skiptranslate,
 .VIpgJd-ZVi9od-ORHb-OEVmcd,.goog-te-balloon-frame{display:none!important;visibility:hidden!important}
 body{top:0!important}
@@ -2034,22 +2033,46 @@ body{top:0!important}
  body>.topsticky>.langbar>#themeBtn,
  body>.topsticky>.langbar>#oneLinerModeBtn,
  body>.topsticky>.langbar>#moreOptionsBtn,
- #google_translate_element,#google_translate_element .goog-te-combo{
+ #mppscLanguageSelect{
   height:32px!important;min-height:32px!important;max-height:32px!important;
-  font-size:10.5px!important;padding-top:3px!important;padding-bottom:3px!important;
+  font-size:10.5px!important;padding:3px 4px!important;
  }
 }
 </style>
-<script id="mppsc-iq-google-translate-v6">
+<script id="mppsc-iq-google-translate-v8">
 function googleTranslateElementInit(){
- if(!window.google||!google.translate||!google.translate.TranslateElement)return;
- new google.translate.TranslateElement({
-  pageLanguage:'hi',
-  includedLanguages:'en,hi',
-  layout:google.translate.TranslateElement.InlineLayout.SIMPLE,
-  autoDisplay:false
- },'google_translate_element');
+ try{
+  if(!window.google||!google.translate||!google.translate.TranslateElement)return;
+  new google.translate.TranslateElement({
+   pageLanguage:'hi',includedLanguages:'en,hi',
+   layout:google.translate.TranslateElement.InlineLayout.SIMPLE,
+   autoDisplay:false
+  },'google_translate_element');
+ }catch(e){console.warn('Google Translate init failed',e);}
 }
+window.mppscSetLanguage=function(lang){
+ if(lang!=='hi'&&lang!=='en')return;
+ var setCookie=function(v){document.cookie='googtrans='+v+';path=/';};
+ if(lang==='hi'){
+  setCookie('/hi/hi');
+ }else{
+  setCookie('/hi/en');
+ }
+ var tryApply=function(){
+  var combo=document.querySelector('#google_translate_element select.goog-te-combo');
+  if(combo&&combo.options&&combo.options.length>1){
+   combo.value=lang==='en'?'en':'';
+   combo.dispatchEvent(new Event('change',{bubbles:true}));
+   return true;
+  }
+  return false;
+ };
+ if(!tryApply()){
+  setTimeout(function(){
+   if(!tryApply())window.location.reload();
+  },900);
+ }
+};
 </script>
 <script id="mppsc-google-translate-loader" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async></script>
 </body>
