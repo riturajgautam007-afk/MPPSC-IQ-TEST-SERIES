@@ -2038,43 +2038,44 @@ body>.bottom>.mixbar button{
 </style>
 
 
-<style id="mppsc-iq-google-translate-v8">
-/* Compact visible Hindi/English selector in the original हि/H button position. */
+<style id="mppsc-iq-google-translate-v9">
+/* One compact row: theme, one-liner, Hindi/English, More. */
 body>.topsticky>.langbar{
- display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
- align-items:center!important;gap:6px!important;
+ display:flex!important;flex-flow:row nowrap!important;align-items:center!important;
+ justify-content:space-between!important;gap:8px!important;width:100%!important;
+ box-sizing:border-box!important;overflow:hidden!important;
 }
 body>.topsticky>.langbar>#themeBtn,
 body>.topsticky>.langbar>#oneLinerModeBtn,
 body>.topsticky>.langbar>#moreOptionsBtn,
-#mppscLanguageSelect{
- width:100%!important;min-width:0!important;max-width:100%!important;
- height:34px!important;min-height:34px!important;max-height:34px!important;
- padding:3px 5px!important;font-size:11px!important;white-space:nowrap!important;
+body>.topsticky>.langbar>#mppscLanguageSelect{
+ display:flex!important;flex:1 1 0!important;width:0!important;min-width:0!important;
+ max-width:none!important;height:42px!important;min-height:42px!important;max-height:42px!important;
+ box-sizing:border-box!important;margin:0!important;padding:4px 3px!important;
+ align-items:center!important;justify-content:center!important;text-align:center!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+ border-radius:10px!important;font-size:clamp(10px,2.5vw,14px)!important;
 }
-#mppscLanguageSelect{
- display:block!important;box-sizing:border-box!important;
- border:1px solid #cbd7e7!important;border-radius:9px!important;
- background:#f5f8fc!important;color:#15365f!important;
- font:700 12px/1.2 'Hind','Noto Sans Devanagari',sans-serif!important;
- text-align:center!important;cursor:pointer!important;opacity:1!important;
+body>.topsticky>.langbar>#mppscLanguageSelect{
+ appearance:auto!important;-webkit-appearance:menulist!important;
+ border:1px solid #637b98!important;background:#172a42!important;color:#e5eefb!important;
+ font-family:'Hind','Noto Sans Devanagari',sans-serif!important;font-weight:800!important;
+ cursor:pointer!important;opacity:1!important;
 }
-#google_translate_element{
- position:fixed!important;left:-10000px!important;top:0!important;
- width:1px!important;height:1px!important;overflow:hidden!important;
- opacity:0!important;pointer-events:none!important;
-}
+#google_translate_element{display:none!important}
+#google_translate_element select{display:none!important}
 .goog-te-banner-frame,.goog-te-banner-frame.skiptranslate,
 .VIpgJd-ZVi9od-ORHb-OEVmcd,.goog-te-balloon-frame{display:none!important;visibility:hidden!important}
 body{top:0!important}
+body>.topsticky>.langbar>#moreOptionsNotice[hidden]{display:none!important}
 @media(max-width:600px){
- body>.topsticky>.langbar{gap:5px!important;padding:4px 7px!important}
+ body>.topsticky>.langbar{gap:4px!important;padding:5px 6px!important}
  body>.topsticky>.langbar>#themeBtn,
  body>.topsticky>.langbar>#oneLinerModeBtn,
  body>.topsticky>.langbar>#moreOptionsBtn,
- #mppscLanguageSelect{
-  height:32px!important;min-height:32px!important;max-height:32px!important;
-  font-size:10.5px!important;padding:3px 4px!important;
+ body>.topsticky>.langbar>#mppscLanguageSelect{
+  height:34px!important;min-height:34px!important;max-height:34px!important;
+  padding:3px 2px!important;font-size:clamp(9px,2.6vw,11px)!important;
  }
 }
 </style>
@@ -2091,26 +2092,14 @@ function googleTranslateElementInit(){
 }
 window.mppscSetLanguage=function(lang){
  if(lang!=='hi'&&lang!=='en')return;
- var setCookie=function(v){document.cookie='googtrans='+v+';path=/';};
- if(lang==='hi'){
-  setCookie('/hi/hi');
- }else{
-  setCookie('/hi/en');
- }
- var tryApply=function(){
-  var combo=document.querySelector('#google_translate_element select.goog-te-combo');
-  if(combo&&combo.options&&combo.options.length>1){
-   combo.value=lang==='en'?'en':'';
-   combo.dispatchEvent(new Event('change',{bubbles:true}));
-   return true;
-  }
-  return false;
- };
- if(!tryApply()){
-  setTimeout(function(){
-   if(!tryApply())window.location.reload();
-  },900);
- }
+ /* Set the source/target pair explicitly, then reload so Google Translate
+    cannot retain a stale target-language selection from a previous session. */
+ var value=lang==='en'?'/hi/en':'/hi/hi';
+ document.cookie='googtrans='+value+';path=/;SameSite=Lax';
+ try{
+  document.cookie='googtrans='+value+';path=/;domain='+location.hostname+';SameSite=Lax';
+ }catch(e){}
+ window.location.reload();
 };
 </script>
 <script id="mppsc-google-translate-loader" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async></script>
