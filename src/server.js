@@ -4,42 +4,8 @@ const db=require("./db"),{verifyTelegramInitData,issueToken,requireAuth,requireA
 const membership=require("./membership");
 const {createQuestionBankRecovery}=require("./question-bank-recovery");
 const {registerTelegramBot}=require("./telegram-bot");
-async function googleTranslateText(value){
- const source=String(value||'').trim();
- if(!source)return '';
- const endpoint='https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=en&dt=t&q='+encodeURIComponent(source);
- const response=await fetch(endpoint,{signal:AbortSignal.timeout(15000),headers:{'Accept':'application/json'}});
- if(!response.ok)throw new Error('Google Translate returned '+response.status);
- const payload=await response.json();
- const translated=Array.isArray(payload?.[0])?payload[0].map(part=>String(part?.[0]||'')).join(''):'';
- if(!translated)throw new Error('Google Translate returned an empty result');
- return translated;
-}
-async function translateQuestion({question,options,explanation}){
- const values=[String(question||''),...(Array.isArray(options)?options.slice(0,4).map(String):[]),String(explanation||'')];
- if(values.length!==6||!values[0]||values.slice(1,5).some(x=>!x))return null;
- const separator='MPPSCIQSEP2026';
- let translated=[];
- try{
-  const combined=values.join('\n'+separator+'\n');
-  const result=await googleTranslateText(combined);
-  translated=result.split(separator).map(x=>x.trim());
- }catch(_e){}
- if(translated.length!==6){
-  translated=[];
-  for(const value of values)translated.push(await googleTranslateText(value));
- }
- if(translated.length!==6||translated.slice(0,5).some(x=>!x))return null;
- return {question:translated[0],options:translated.slice(1,5),explanation:translated[5]};
-}
-async function translateMany(items){
- const results=[];
- for(let i=0;i<items.length;i+=3){
-  const batch=await Promise.all(items.slice(i,i+3).map(async item=>{try{return await translateQuestion({question:item.question_hi||item.question,options:item.options,explanation:item.explanation});}catch(e){console.warn('Google translation failed:',e.message);return null;}}));
-  results.push(...batch);
- }
- return results;
-}
+const translateQuestion=async()=>null;
+const translateMany=async items=>items.map(()=>null);
 const app=express(),port=process.env.PORT||3000,secret=process.env.JWT_SECRET;
 function isTelegramAdmin(id){const ids=(process.env.ADMIN_TELEGRAM_IDS||process.env.ADMIN_TELEGRAM_ID||"").split(",").map(x=>x.trim()).filter(Boolean);return ids.includes(String(id));}
 let dbReady=false,dbLastError="Database connection is not ready";
@@ -53,15 +19,6 @@ app.disable("x-powered-by");app.use(helmet({contentSecurityPolicy:false}));app.u
 const ar=fn=>(q,s,n)=>Promise.resolve(fn(q,s,n)).catch(n);
 // Keep the web app online even if the database is temporarily unreachable.
 app.use("/api",(q,s,n)=>{if(q.path==="/health"||q.path==="/ready")return n();if(!dbReady)return s.status(503).json({error:"Database temporarily unavailable. Please try again shortly."});n();});
-app.post("/api/translate-question",requireAuth,ar(async(q,s)=>{
- const x=q.body||{},question=String(x.question||"").trim(),options=Array.isArray(x.options)?x.options.map(v=>String(v||"").trim()):[],explanation=String(x.explanation||"");
- if(!question||question.length>5000||options.length!==4||options.some(v=>!v||v.length>1000)||explanation.length>5000)return s.status(400).json({error:"प्रश्न, चार विकल्प और वैध व्याख्या आवश्यक हैं"});
- try{
-  const result=await translateQuestion({question,options,explanation});
-  if(!result)return s.status(502).json({error:"Google Translate से पूरा अनुवाद नहीं मिला। Retry करें।"});
-  s.set("Cache-Control","private, max-age=86400").json(result);
- }catch(error){console.warn("Google Translate request failed:",error.message);s.status(502).json({error:"Google Translate अभी उपलब्ध नहीं है। थोड़ी देर बाद Retry करें।"});}
-}));
 
 const upload=multer({storage:multer.memoryStorage(),limits:{fileSize:(Number(process.env.MAX_UPLOAD_MB)||20)*1024*1024}});
 const uploadSpreadsheet=multer({storage:multer.memoryStorage(),limits:{fileSize:5*1024*1024,files:1,fields:10}});
