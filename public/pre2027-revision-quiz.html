@@ -828,7 +828,7 @@ body>.topsticky>.langbar>#moreOptionsNotice:not([hidden]){
   padding:3px 2px!important;font-size:clamp(9px,2.5vw,11px)!important;
  }
 }
-</style></head><body><div class="topsticky"><header class="header"><div class="identity-box"><div class="brand">MPPSC IQ</div></div></header><nav class="unitbar" id="unitbar" aria-label="Select Unit"><button id="unit1Btn" class="" onclick="setUnit(1)">UNIT 1</button><button id="unit2Btn" class="active" onclick="setUnit(2)">UNIT 2</button><button id="unit3Btn" class="" onclick="setUnit(3)">UNIT 3</button><button id="unit4Btn" class="" onclick="setUnit(4)">UNIT 4</button><button id="unit5Btn" class="" onclick="setUnit(5)">UNIT 5</button><button id="unit6Btn" class="" onclick="setUnit(6)">UNIT 6</button><button id="unit7Btn" class="" onclick="setUnit(7)">UNIT 7</button><button id="unit8Btn" class="" onclick="setUnit(8)">UNIT 8</button><button id="unit9Btn" class="" onclick="setUnit(9)">UNIT 9</button><button id="unit10Btn" class="" onclick="setUnit(10)">UNIT 10</button><button id="pyqBtn" class="" onclick="setPYQs()">PYQs</button><button id="analysisBtn" class="" onclick="showAnalysis()">ANALYSIS</button></nav><div class="langbar" aria-label="क्विज़ सेटिंग"><button id="themeBtn" onclick="toggleTheme()" aria-label="Toggle dark and light mode">🌙 डार्क मोड</button><button id="oneLinerModeBtn" onclick="toggleOneLinerMode()" aria-pressed="false">⚡ वन लाइनर</button><button id="langToggleBtn" class="notranslate" type="button" onclick="toggleLanguage()" aria-label="भाषा बदलें">हि / EN</button><div id="google_translate_element" aria-hidden="true"></div><button id="moreOptionsBtn" type="button" onclick="var n=document.getElementById(\'moreOptionsNotice\');if(n)n.hidden=!n.hidden">⋯ More</button><div id="moreOptionsNotice" hidden>अधिक विकल्प यहाँ आगे जोड़े जाएंगे।</div></div><div class="meta" id="stickyMeta"><span id="pageInfo"></span><span id="score">Attempted: 0 | Correct: 0</span></div></div><main class="wrap"><div class="progress-track"><div id="progressFill" class="progress-fill"></div></div><div id="reviewNote" class="review-note"></div><div id="questions"></div></main><div class="bottom"><span class="score-chip" id="bottomScore" aria-live="polite">Total Score: 0</span><button onclick="changePage(-1)" id="backBtn">← Previous Page</button><button onclick="changePage(1)" id="nextBtn">Next Page →</button><button onclick="showWrong()">Wrong Questions</button><button onclick="refreshAll()">↻ Refresh</button><div class="mixbar" aria-label="Question order controls"><button id="shuffleUnitBtn" onclick="shuffleCurrentUnit()">↻ इस यूनिट के प्रश्न Shuffle</button><button id="mixAllBtn" onclick="mixAllUnits()">⇄ सभी यूनिट के प्रश्न मिक्स</button></div></div><script src="/js/pre2027-revision-quiz.js?v=20261212-scroll-fix-v1"></script><script id="fast-unit-loading-fix">
+</style></head><body><div class="topsticky"><header class="header"><div class="identity-box"><div class="brand">MPPSC IQ</div></div></header><nav class="unitbar" id="unitbar" aria-label="Select Unit"><button id="unit1Btn" class="" onclick="setUnit(1)">UNIT 1</button><button id="unit2Btn" class="active" onclick="setUnit(2)">UNIT 2</button><button id="unit3Btn" class="" onclick="setUnit(3)">UNIT 3</button><button id="unit4Btn" class="" onclick="setUnit(4)">UNIT 4</button><button id="unit5Btn" class="" onclick="setUnit(5)">UNIT 5</button><button id="unit6Btn" class="" onclick="setUnit(6)">UNIT 6</button><button id="unit7Btn" class="" onclick="setUnit(7)">UNIT 7</button><button id="unit8Btn" class="" onclick="setUnit(8)">UNIT 8</button><button id="unit9Btn" class="" onclick="setUnit(9)">UNIT 9</button><button id="unit10Btn" class="" onclick="setUnit(10)">UNIT 10</button><button id="pyqBtn" class="" onclick="setPYQs()">PYQs</button><button id="analysisBtn" class="" onclick="showAnalysis()">ANALYSIS</button></nav><div class="langbar" aria-label="क्विज़ सेटिंग"><button id="themeBtn" onclick="toggleTheme()" aria-label="Toggle dark and light mode">🌙 डार्क मोड</button><button id="oneLinerModeBtn" onclick="toggleOneLinerMode()" aria-pressed="false">⚡ वन लाइनर</button><button id="langToggleBtn" class="notranslate" type="button" onclick="toggleQuizLanguage()" aria-label="भाषा बदलें">English</button><button id="moreOptionsBtn" type="button" onclick="var n=document.getElementById(\'moreOptionsNotice\');if(n)n.hidden=!n.hidden">⋯ More</button><div id="moreOptionsNotice" hidden>अधिक विकल्प यहाँ आगे जोड़े जाएंगे।</div></div><div class="meta" id="stickyMeta"><span id="pageInfo"></span><span id="score">Attempted: 0 | Correct: 0</span></div></div><main class="wrap"><div class="progress-track"><div id="progressFill" class="progress-fill"></div></div><div id="reviewNote" class="review-note"></div><div id="questions"></div></main><div class="bottom"><span class="score-chip" id="bottomScore" aria-live="polite">Total Score: 0</span><button onclick="changePage(-1)" id="backBtn">← Previous Page</button><button onclick="changePage(1)" id="nextBtn">Next Page →</button><button onclick="showWrong()">Wrong Questions</button><button onclick="refreshAll()">↻ Refresh</button><div class="mixbar" aria-label="Question order controls"><button id="shuffleUnitBtn" onclick="shuffleCurrentUnit()">↻ इस यूनिट के प्रश्न Shuffle</button><button id="mixAllBtn" onclick="mixAllUnits()">⇄ सभी यूनिट के प्रश्न मिक्स</button></div></div><script src="/js/pre2027-revision-quiz.js?v=20261212-i18n-v2"></script><script id="fast-unit-loading-fix">
 /* Render the selected unit immediately; fetch bank additions in the background. */
 (function(){
  const originalLoad = loadQuestionBankAdditions;
@@ -2042,64 +2042,6 @@ body>.bottom>.mixbar button{
 </style>
 
 
-<script id="mppsc-iq-language-stable-v2">
-(function(){
- /* One callback, one hidden Google widget, and no page reloads. */
- var currentLang='en';
- try{currentLang=localStorage.getItem('app_lang')==='hi'?'hi':'en';}catch(e){}
- var retryCount=0;
- var retryTimer=null;
- function getTranslateSelect(){
-  return document.querySelector('#google_translate_element select.goog-te-combo');
- }
- function updateLanguageButton(){
-  var button=document.getElementById('langToggleBtn');
-  if(!button)return;
-  button.textContent=currentLang==='hi'?'Switch to English':'हिंदी में देखें';
-  button.setAttribute('aria-label',currentLang==='hi'?'Switch to English':'हिंदी में देखें');
- }
- function applyLanguageWhenReady(lang){
-  var select=getTranslateSelect();
-  if(select){
-   if(select.value!==lang){
-    select.value=lang;
-    select.dispatchEvent(new Event('change',{bubbles:true}));
-   }
-   return true;
-  }
-  if(retryCount<40){
-   retryCount++;
-   if(retryTimer)clearTimeout(retryTimer);
-   retryTimer=setTimeout(function(){applyLanguageWhenReady(lang);},250);
-  }
-  return false;
- }
- window.toggleLanguage=function(){
-  currentLang=currentLang==='en'?'hi':'en';
-  try{localStorage.setItem('app_lang',currentLang);}catch(e){}
-  retryCount=0;
-  updateLanguageButton();
-  applyLanguageWhenReady(currentLang);
- };
- window.googleTranslateElementInit=function(){
-  if(window.__gtInit)return;
-  if(!window.google||!google.translate||!google.translate.TranslateElement)return;
-  window.__gtInit=true;
-  try{
-   new google.translate.TranslateElement({
-    pageLanguage:'en',
-    includedLanguages:'en,hi',
-    autoDisplay:false
-   },'google_translate_element');
-   retryCount=0;
-   applyLanguageWhenReady(currentLang);
-  }catch(error){
-   window.__gtInit=false;
-   console.warn('Google Translate initialization failed',error);
-  }
- };
- updateLanguageButton();
-})();
-</script>
-<script id="mppsc-google-translate-loader" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async></script></body>
+
+</body>
 </html>
