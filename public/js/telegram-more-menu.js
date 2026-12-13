@@ -26,7 +26,7 @@ function init(){
  const style=document.createElement('style');
  style.id='quiz-more-menu-style';
  style.textContent=`
- #quizMorePanel[hidden]{display:none!important}
+ body.quiz-more-open .topsticky>.unitbar,body.quiz-more-open .topsticky>#stickyMeta,body.quiz-more-open main.wrap,body.quiz-more-open body>.bottom{display:none!important}\n body.quiz-more-open>.bottom{display:none!important}\n #quizMorePanel[hidden]{display:none!important}
  #quizMorePanel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:8px 8px 10px;padding:9px;background:#0b203d;border:1px solid #cda94f;border-radius:13px;box-shadow:0 8px 24px #06152b35;position:relative;z-index:100}
  #quizMorePanel button{min-width:0;min-height:39px;border:1px solid #b99443;border-radius:9px;background:linear-gradient(135deg,#1d4773,#102b4b);color:#fff2c6;font-family:inherit;font-size:12px;font-weight:800;line-height:1.2;padding:6px 3px;white-space:normal;touch-action:manipulation}
  #quizMorePanel button:active{transform:scale(.98)}
@@ -41,6 +41,7 @@ function init(){
 
  function close(){
   panel.hidden=true;
+  document.body.classList.remove('quiz-more-open');
   trigger.setAttribute('aria-expanded','false');
  }
  function openTopics(unit,button){
@@ -73,6 +74,7 @@ function init(){
 
  window.toggleQuizMoreMenu=function(){
   panel.hidden=!panel.hidden;
+  document.body.classList.toggle('quiz-more-open',!panel.hidden);
   trigger.setAttribute('aria-expanded',String(!panel.hidden));
  };
 
