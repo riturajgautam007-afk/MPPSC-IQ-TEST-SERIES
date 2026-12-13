@@ -1,26 +1,92 @@
 (function(){
 'use strict';
+
+/* More menu topic structure.
+   Add topic labels to a unit's array when its topic-wise content is ready. */
+const UNIT_TOPICS={
+  1:[],2:[],3:[],4:[],5:[],6:[],7:[],8:[],9:[],10:[]
+};
+
 function init(){
  const bar=document.querySelector('.topsticky .langbar');
  const trigger=document.getElementById('moreOptionsBtn');
  if(!bar||!trigger||document.getElementById('quizMorePanel'))return;
+
  const panel=document.createElement('section');
- panel.id='quizMorePanel';panel.hidden=true;panel.setAttribute('aria-label','More options');
- panel.innerHTML='<button data-unit="1">UNIT 01</button><button data-unit="2">UNIT 02</button><button data-unit="3">UNIT 03</button><button data-unit="4">UNIT 04</button><button data-unit="5">UNIT 05</button><button data-unit="6">UNIT 06</button><button data-unit="7">UNIT 07</button><button data-unit="8">UNIT 08</button><button data-unit="9">UNIT 09</button><button data-unit="10">UNIT 10</button><button data-view="currentaffairs" data-term="मध्यप्रदेश">MP Current</button><button data-view="currentaffairs" data-term="राष्ट्रीय">National Current</button><button data-view="generalstudies">Notes</button>';
+ panel.id='quizMorePanel';
+ panel.hidden=true;
+ panel.setAttribute('aria-label','More options');
+ panel.innerHTML=
+  Array.from({length:10},(_,i)=>'<button type="button" class="more-unit" data-unit="'+(i+1)+'" aria-expanded="false">UNIT '+String(i+1).padStart(2,'0')+' <span aria-hidden="true">＋</span></button>').join('')+
+  '<button type="button" data-view="currentaffairs" data-term="मध्यप्रदेश">MP Current</button>'+
+  '<button type="button" data-view="currentaffairs" data-term="राष्ट्रीय">National Current</button>'+
+  '<button type="button" data-view="generalstudies">Notes</button>';
  bar.insertAdjacentElement('afterend',panel);
- const style=document.createElement('style');style.id='quiz-more-menu-style';
- style.textContent='#quizMorePanel[hidden]{display:none!important}#quizMorePanel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:8px 8px 10px;padding:9px;background:#0b203d;border:1px solid #cda94f;border-radius:13px;box-shadow:0 8px 24px #06152b35;position:relative;z-index:100}#quizMorePanel button{min-width:0;min-height:39px;border:1px solid #b99443;border-radius:9px;background:linear-gradient(135deg,#1d4773,#102b4b);color:#fff2c6;font-family:inherit;font-size:12px;font-weight:800;line-height:1.2;padding:6px 3px;white-space:normal;touch-action:manipulation}#quizMorePanel button:active{transform:scale(.97)}@media(max-width:480px){#quizMorePanel{gap:5px;padding:7px;margin:6px}#quizMorePanel button{min-height:35px;font-size:10px}}';
+
+ const style=document.createElement('style');
+ style.id='quiz-more-menu-style';
+ style.textContent=`
+ #quizMorePanel[hidden]{display:none!important}
+ #quizMorePanel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:8px 8px 10px;padding:9px;background:#0b203d;border:1px solid #cda94f;border-radius:13px;box-shadow:0 8px 24px #06152b35;position:relative;z-index:100}
+ #quizMorePanel button{min-width:0;min-height:39px;border:1px solid #b99443;border-radius:9px;background:linear-gradient(135deg,#1d4773,#102b4b);color:#fff2c6;font-family:inherit;font-size:12px;font-weight:800;line-height:1.2;padding:6px 3px;white-space:normal;touch-action:manipulation}
+ #quizMorePanel button:active{transform:scale(.98)}
+ #quizMorePanel .more-unit[aria-expanded="true"]{background:linear-gradient(135deg,#d5ad4e,#a77a25);color:#10233d;border-color:#f1d17c}
+ #quizMorePanel .more-topic-panel{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:9px;background:#102b49;border:1px solid #526984;border-radius:10px}
+ #quizMorePanel .more-topic-heading{grid-column:1/-1;color:#f3d889;font-size:12px;font-weight:800;padding:2px 3px}
+ #quizMorePanel .more-topic-empty{grid-column:1/-1;color:#d8e3f2;font-size:12px;line-height:1.5;padding:5px 3px}
+ #quizMorePanel .more-topic{background:#203e5e;border-color:#8296ad;color:#fff;font-weight:700}
+ @media(max-width:480px){#quizMorePanel{gap:5px;padding:7px;margin:6px}#quizMorePanel button{min-height:35px;font-size:10px}#quizMorePanel .more-topic-panel{gap:5px;padding:7px}}
+ `;
  document.head.appendChild(style);
- function close(){panel.hidden=true;trigger.setAttribute('aria-expanded','false');}
- window.toggleQuizMoreMenu=function(){panel.hidden=!panel.hidden;trigger.setAttribute('aria-expanded',String(!panel.hidden));};
+
+ function close(){
+  panel.hidden=true;
+  trigger.setAttribute('aria-expanded','false');
+ }
+ function openTopics(unit,button){
+  const old=panel.querySelector('.more-topic-panel');
+  const wasOpen=button.getAttribute('aria-expanded')==='true';
+  panel.querySelectorAll('.more-unit').forEach(x=>{x.setAttribute('aria-expanded','false');const s=x.querySelector('span');if(s)s.textContent='＋';});
+  if(old)old.remove();
+  if(wasOpen)return;
+  const topics=UNIT_TOPICS[unit]||[];
+  const sub=document.createElement('div');
+  sub.className='more-topic-panel';
+  sub.innerHTML='<div class="more-topic-heading">UNIT '+String(unit).padStart(2,'0')+' · TOPIC-WISE</div>';
+  if(topics.length){
+   topics.forEach(topic=>{
+    const topicButton=document.createElement('button');
+    topicButton.type='button';topicButton.className='more-topic';topicButton.textContent=topic.label||topic;
+    if(topic.url)topicButton.dataset.url=topic.url;
+    sub.appendChild(topicButton);
+   });
+  }else{
+   const note=document.createElement('div');
+   note.className='more-topic-empty';
+   note.textContent='इस यूनिट के टॉपिक-वाइज बटन यहाँ जोड़े जाएंगे। अभी कोई टॉपिक निर्धारित नहीं है।';
+   sub.appendChild(note);
+  }
+  button.insertAdjacentElement('afterend',sub);
+  button.setAttribute('aria-expanded','true');
+  const mark=button.querySelector('span');if(mark)mark.textContent='−';
+ }
+
+ window.toggleQuizMoreMenu=function(){
+  panel.hidden=!panel.hidden;
+  trigger.setAttribute('aria-expanded',String(!panel.hidden));
+ };
+
  trigger.setAttribute('aria-expanded','false');
  panel.addEventListener('click',function(e){
   const b=e.target.closest('button');if(!b)return;
   e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+
   if(b.dataset.unit){
-   close();
-   const unitButton=document.getElementById('unit'+Number(b.dataset.unit)+'Btn');
-   if(unitButton)unitButton.click();
+   openTopics(Number(b.dataset.unit),b);
+   return;
+  }
+  if(b.dataset.url){
+   window.location.assign(b.dataset.url);
    return;
   }
   if(b.dataset.view){
