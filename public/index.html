@@ -883,6 +883,22 @@ function mountNativeRevisionQuiz(){
   const oneLinerControl=root.querySelector('#oneLinerModeBtn');
   const moreControl=root.querySelector('#quizMoreBtn');
   const morePanel=root.querySelector('#quizMorePanel');
+  if(morePanel){
+    morePanel.innerHTML=`
+      <button type="button" data-more-unit="1">UNIT 01</button>
+      <button type="button" data-more-unit="2">UNIT 02</button>
+      <button type="button" data-more-unit="3">UNIT 03</button>
+      <button type="button" data-more-unit="4">UNIT 04</button>
+      <button type="button" data-more-unit="5">UNIT 05</button>
+      <button type="button" data-more-unit="6">UNIT 06</button>
+      <button type="button" data-more-unit="7">UNIT 07</button>
+      <button type="button" data-more-unit="8">UNIT 08</button>
+      <button type="button" data-more-unit="9">UNIT 09</button>
+      <button type="button" data-more-unit="10">UNIT 10</button>
+      <button type="button" data-more-view="currentaffairs" data-more-search="मध्यप्रदेश">MP Current</button>
+      <button type="button" data-more-view="currentaffairs" data-more-search="राष्ट्रीय">National Current</button>
+      <button type="button" data-more-view="generalstudies">📚 Notes</button>`;
+  }
   const quizActions=()=>window.__mppscQuizActions||{};
   const runQuizAction=(name,...args)=>{
     const a=quizActions();
@@ -932,7 +948,30 @@ function mountNativeRevisionQuiz(){
       actions[b.id]?.();
     },true);
   }
-  if(morePanel)morePanel.addEventListener('click',ev=>ev.stopPropagation());
+  if(morePanel)morePanel.addEventListener('click',ev=>{
+    ev.stopPropagation();
+    const button=ev.target.closest('button');
+    if(!button)return;
+    const unit=Number(button.dataset.moreUnit||0);
+    if(unit>=1&&unit<=10){
+      if(typeof window.setUnit==='function')window.setUnit(unit);
+      else root.querySelector('#unit'+unit+'Btn')?.click();
+      morePanel.hidden=true;
+      return;
+    }
+    const view=button.dataset.moreView;
+    if(view&&typeof window.go==='function'){
+      morePanel.hidden=true;
+      window.go(view);
+      if(view==='currentaffairs'){
+        const search=document.getElementById('currentAffairsSearch');
+        if(search){
+          search.value=button.dataset.moreSearch||'';
+          search.dispatchEvent(new Event('input',{bubbles:true}));
+        }
+      }
+    }
+  });
   window.addEventListener('resize',styleQuizDock,{passive:true});
   if(quizDock){quizDock.style.setProperty('display','grid','important');quizDock.style.setProperty('grid-template-columns','repeat(4,minmax(0,1fr))','important');quizDock.style.setProperty('grid-template-rows','repeat(2,38px)','important');quizDock.style.setProperty('gap','5px','important');quizDock.style.setProperty('width','100%','important');quizDock.style.setProperty('padding','0','important');quizDock.style.setProperty('margin','0','important');quizDock.style.setProperty('background','transparent','important');quizDock.style.setProperty('border','0','important');quizDock.style.setProperty('pointer-events','auto','important');}
   window.toggleMoreOptionsNotice=function(){
