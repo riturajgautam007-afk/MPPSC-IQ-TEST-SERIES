@@ -220,12 +220,11 @@ app.post("/api/admin/sureshot",requireAuth,requireAdmin,ar(async(q,s)=>{const x=
 app.put("/api/admin/sureshot/:id",requireAuth,requireAdmin,ar(async(q,s)=>{const id=Number(q.params.id),x=q.body||{};if(!Number.isInteger(id)||id<1)return s.status(400).json({error:"प्रश्न ID गलत है"});const r=await db.query("UPDATE sureshot_questions SET published=$1,updated_at=NOW() WHERE id=$2 RETURNING id",[!!x.published,id]);if(!r.rowCount)return s.status(404).json({error:"प्रश्न नहीं मिला"});s.json({ok:true});}));
 app.delete("/api/admin/sureshot/:id",requireAuth,requireAdmin,ar(async(q,s)=>{const r=await db.query("DELETE FROM sureshot_questions WHERE id=$1 RETURNING id",[Number(q.params.id)]);if(!r.rowCount)return s.status(404).json({error:"प्रश्न नहीं मिला"});s.json({ok:true});}));
 app.post("/api/revision-content",requireAuth,requireAdmin,ar(async(q,s)=>{
- const x=q.body||{},title=String(x.title||"").trim(),content=String(x.content||"").trim(),type=String(x.resource_type||"html").toLowerCase();
+ const x=q.body||{},title=String(x.title||"").trim(),content=String(x.content||"").trim();
  if(!title)return s.status(400).json({error:"शीर्षक / टॉपिक आवश्यक है"});
- if(!content)return s.status(400).json({error:"HTML कोड खाली है"});
- if(type!=="html")return s.status(400).json({error:"Revision के लिए HTML कोड ही स्वीकार है"});
- if(content.length>1500000)return s.status(413).json({error:"HTML सामग्री अधिकतम 1.5 MB तक रखें"});
- const r=await db.query("INSERT INTO resources(title,unit,category,resource_type,content,file_path,published) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id",[title,"Revision","Revision","html",content,null,true]);
+ if(!content)return s.status(400).json({error:"प्रश्नों का Text खाली है"});
+ if(content.length>1500000)return s.status(413).json({error:"Text सामग्री अधिकतम 1.5 MB तक रखें"});
+ const r=await db.query("INSERT INTO resources(title,unit,category,resource_type,content,file_path,published) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id",[title,"Revision","Revision","text",content,null,true]);
  s.status(201).json({id:r.rows[0].id});
 }));
 app.get("/api/resources",requireAuth,ar(async(_q,s)=>{const r=await db.query("SELECT id,title,unit,category,resource_type,content,file_path,published,created_at FROM resources WHERE published=TRUE ORDER BY category,id DESC");s.json(r.rows);}));
