@@ -23,7 +23,7 @@ function init(){
  if(!bar||!trigger||document.getElementById('quizMorePanel'))return;
  const panel=document.createElement('section');panel.id='quizMorePanel';panel.hidden=true;panel.setAttribute('aria-label','More options');
  panel.innerHTML=Array.from({length:10},(_,i)=>'<button type="button" class="more-unit" data-unit="'+(i+1)+'" aria-expanded="false">UNIT '+String(i+1).padStart(2,'0')+' <span aria-hidden="true">＋</span></button>').join('')+
- '<button type="button" data-view="currentaffairs" data-category="मध्यप्रदेश">MP Current</button><button type="button" data-view="currentaffairs" data-category="राष्ट्रीय">National Current</button><button type="button" data-view="generalstudies">Notes</button>';
+ '<button type="button" data-view="currentaffairs" data-category="MP Current">MP Current</button><button type="button" data-view="currentaffairs" data-category="राष्ट्रीय">National Current</button><button type="button" data-view="generalstudies">Notes</button>';
  bar.insertAdjacentElement('afterend',panel);
  const style=document.createElement('style');style.id='quiz-more-menu-style';
  style.textContent=`
@@ -91,9 +91,12 @@ function init(){
    if(view==='generalstudies'){
     resources=await getJSON('/resources?refresh='+(refresh?Date.now():0));
     renderNotes();
+   }else if(category==='MP Current'){
+    resources=await getJSON('/resources?refresh='+(refresh?Date.now():0));
+    renderMpCurrentNotes();
    }else{
     sureshot=await getJSON('/sureshot');
-    renderCurrent(category||'मध्यप्रदेश');
+    renderCurrent(category||'राष्ट्रीय');
    }
   }catch(e){body.innerHTML='<div class="qmc-item"><h3>कंटेंट लोड नहीं हो सका</h3><p>'+esc(e.message)+'</p><button class="qmc-open" type="button" id="qmcRetry">दोबारा प्रयास करें</button></div>';body.querySelector('#qmcRetry').onclick=()=>loadSection(view,category,true);}
  }
@@ -112,16 +115,66 @@ function init(){
   }
   search.oninput=draw;draw();
  }
+ function renderMpCurrentNotes(){
+  const isMpCurrent=x=>{
+   const c=String(x.category||x.unit||'').toLocaleLowerCase('hi').replace(/[\\s_-]+/g,' ');
+   return c.includes('mp current')||c.includes('मध्यप्रदेश करेंट')||c.includes('मध्य प्रदेश करेंट')||c.includes('मध्यप्रदेश करंट')||c.includes('मध्य प्रदेश करंट');
+  };
+  const notes=resources.filter(isMpCurrent);
+  body.innerHTML='<input class="qmc-search" placeholder="⌕ MP Current Notes खोजें"><div id="qmcList"></div>';
+  const search=body.querySelector('.qmc-search'),list=body.querySelector('#qmcList');
+  function draw(){
+   const q=search.value.trim().toLocaleLowerCase('hi');
+   const visible=notes.filter(x=>(String(x.title||'')+' '+String(x.category||'')+' '+String(x.unit||'')).toLocaleLowerCase('hi').includes(q));
+   list.innerHTML=visible.length?visible.map(x=>'<article class="qmc-item"><h3>'+esc(x.title||'MP Current Notes')+'</h3><div class="qmc-muted">'+esc(String(x.resource_type||'text').toUpperCase())+' · '+esc(x.category||x.unit||'MP Current')+'</div><p><button class="qmc-open" type="button" data-open-note="'+Number(x.id)+'">नोट्स खोलें</button></p></article>').join(''):'<div class="qmc-item">Main App के Notes में MP Current श्रेणी के प्रकाशित नोट्स उपलब्ध नहीं हैं।</div>';
+   list.querySelectorAll('[data-open-note]').forEach(b=>b.onclick=()=>openNote(Number(b.dataset.openNote)));
+  }
+  search.oninput=draw;draw();
+ }
  function openNote(id){
   const x=resources.find(v=>Number(v.id)===id);if(!x)return;
-  const type=String(x.resource_type||'pdf').toLowerCase();title.textContent=x.title||'NOTES';
-  if(type==='pdf'){body.innerHTML='<iframe class="qmc-doc" title="'+esc(x.title)+'" src="/uploads/'+encodeURIComponent(x.file_path||'')+'"></iframe>';return;}
-  if(type==='html'){body.innerHTML='<div style="background:#fff;color:#111;border-radius:10px;overflow:auto;padding:8px">'+String(x.content||'')+'</div>';return;}
-  const raw=String(x.content||'').replace(/\r\n?/g,'\n').replace(/\\r\\n|\\n/g,'\n');
-  const lines=raw.split('\n');let html='',rows=[];
-  const flush=()=>{if(rows.length){html+='<table class="qmc-table"><tbody>'+rows.map((v,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(v).replace(/\*\*(.*?)\*\*/g,'<b style="color:#ffdf83">$1</b>')+'</td></tr>').join('')+'</tbody></table>';rows=[];}};
-  lines.forEach(line=>{let t=line.trim();if(!t){flush();return;}if(/^#{1,4}\s+/.test(t)){flush();html+='<h3>'+esc(t.replace(/^#{1,4}\s+/,''))+'</h3>';return;}rows.push(t.replace(/^[-•▪◦*]+\s*/,''));});flush();
-  body.innerHTML='<div class="qmc-text">'+html+'</div>';
+  const type=String(x.resource_type||'text').toLowerCase();
+  title.textContent=x.title||'MP CURRENT NOTES';
+  const back='<button class="qmc-open" type="button" id="qmcNoteBack">← वापस</button>';
+  if(type==='pdf'){
+   body.innerHTML=back+'<iframe class="qmc-doc" title="'+esc(x.title)+'" src="/uploads/'+encodeURIComponent(x.file_path||'')+'"></iframe>';
+  }else if(type==='html'){
+   body.innerHTML=back+'<div class="qmc-html-note">'+String(x.content||'')+'</div>';
+  }else{
+   let raw=String(x.content||'').replace(/\\r\\n?/g,'\\n').replace(/\\\\r\\\\n|\\\\n/g,'\\n');
+   let headers=['क्र.','महत्वपूर्ण तथ्य / विवरण'];
+   const hm=raw.match(/^@@MPPSC_TABLE_HEADERS@@([^\\n]*)(?:\\n|$)/);
+   if(hm){try{const h=JSON.parse(hm[1]);if(Array.isArray(h)&&h.length>=2)headers=h;}catch(e){}raw=raw.slice(hm[0].length);}
+   const lines=raw.split(/\\n/);let rows=[],html='';
+   const flush=()=>{if(!rows.length)return;html+='<div class="qmc-table-wrap"><table class="qmc-table"><thead><tr><th>'+esc(headers[0]||'क्र.')+'</th><th>'+esc(headers[1]||'महत्वपूर्ण तथ्य / विवरण')+'</th></tr></thead><tbody>'+rows.map((v,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(v).replace(/\\*\\*(.*?)\\*\\*/g,'<b style="color:#ffdf83">$1</b>')+'</td></tr>').join('')+'</tbody></table></div>';rows=[];};
+   lines.forEach(line=>{
+    let t=line.trim();if(!t){flush();return;}
+    t=t.replace(/^[-•▪◦*]+\\s*/,'');
+    const heading=t.match(/^(?:#{1,4}\\s*)?(\\d+[.)、]\\s+)(.{2,100})$/);
+    if(heading&&!/[।.!?]$/.test(heading[2])){flush();html+='<h3>'+esc(heading[2].replace(/[：:]$/,''))+'</h3>';return;}
+    if(/^#{1,4}\\s+/.test(t)){flush();html+='<h3>'+esc(t.replace(/^#{1,4}\\s+/,''))+'</h3>';return;}
+    const parts=t.split(/\\s+-\\s+|\\s*[•▪◦]\\s*|(?<=।)\\s+/u).map(v=>v.trim()).filter(Boolean);
+    parts.forEach((part,index)=>{part=part.replace(/^[-•▪◦*]+\\s*/,'').trim();const sh=part.match(/^\\d+[.)、]\\s+(.{2,100})$/);if(index===0&&sh&&!/[।.!?]$/.test(sh[1]))return;part=part.replace(/^\\d+[.)、-]\\s*/,'').trim();if(part)rows.push(part);});
+   });
+   flush();
+   body.innerHTML=back+'<div class="qmc-text">'+(html||'<p>इस नोट में प्रदर्शित करने योग्य सामग्री नहीं मिली।</p>')+'</div>';
+  }
+  const st=document.getElementById('qmc-note-table-style');
+  if(!st){const style=document.createElement('style');style.id='qmc-note-table-style';style.textContent=`
+   .qmc-table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:9px 0 16px;border:1.5px solid #b99545;border-radius:12px;background:#111b2a}
+   .qmc-table{width:100%;min-width:100%;border-collapse:separate;border-spacing:0;table-layout:auto;background:#111b2a;color:#e6eaf0;font-size:14px;line-height:1.65}
+   .qmc-table th{padding:10px;background:linear-gradient(135deg,#213a59,#14263e);color:#ffdc82;text-align:left;border-right:1px solid #8f7139;border-bottom:1px solid #8f7139}
+   .qmc-table td{padding:10px;vertical-align:top;background:#121e2e;border-right:1px solid #66552f;border-bottom:1px solid #66552f}
+   .qmc-table tr:nth-child(even) td{background:#18263a}
+   .qmc-table td:first-child,.qmc-table th:first-child{width:54px;min-width:48px;text-align:center;color:#ffd66e;font-weight:800}
+   .qmc-html-note{width:100%;max-width:100%;overflow-x:auto;color:#e6eaf0;font-size:15px;line-height:1.7}
+   .qmc-html-note table{width:100%!important;max-width:100%!important;border-collapse:collapse!important;table-layout:auto!important;margin:10px 0 16px!important;background:#142338!important;color:#edf3fb!important;font-size:14px!important}
+   .qmc-html-note th,.qmc-html-note td{border:1px solid #806a3c!important;padding:9px!important;vertical-align:top!important}
+   .qmc-html-note th{background:#213a59!important;color:#ffdc82!important}
+   .qmc-html-note img{max-width:100%!important;height:auto!important}
+   @media(max-width:480px){.qmc-table{font-size:13px}.qmc-table td,.qmc-table th{padding:8px 7px}.qmc-html-note{font-size:14px}}
+  `;document.head.appendChild(style);}
+  const backBtn=body.querySelector('#qmcNoteBack');if(backBtn)backBtn.onclick=()=>renderMpCurrentNotes();
  }
  function renderCurrent(category){
   const rows=sureshot.filter(x=>String(x.category||'मध्यप्रदेश')===category);
