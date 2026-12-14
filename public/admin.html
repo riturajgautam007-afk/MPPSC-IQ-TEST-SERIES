@@ -208,11 +208,20 @@ if(!bodyRows.length){
   const ansLine=lines.findIndex(x=>/(?:उत्तर|सही\s*उत्तर)\s*[-–:：]?\s*\(?[A-Da-d]\)?/i.test(x));
   if(ansLine>=0)expLines=lines.slice(ansLine+1).filter(x=>!/^\|.*\|$/.test(x));
  }
- expLines=expLines.map(x=>x.replace(/^[-•*\d.)\s]+/,"").trim()).filter(Boolean);
+ const inheritanceTypes=["X-सहलग्न अप्रभावी","X-सहलग्न प्रभावी","ऑटोसोमल अप्रभावी","ऑटोसोमल प्रभावी","माइटोकॉन्ड्रियल वंशागति","गुणसूत्रीय विकार"];
+ const isTableHeader=x=>/^(?:क्र\.?\s*)?वंशागति का प्रकार|^प्रमुख आनुवंशिक विकार/i.test(x);
  bodyRows=expLines.flatMap(line=>{
-  const parts=line.split(/\s*(?:\||:|：|—|–| - )\s*/);
+  if(isTableHeader(line))return [];
+  const numbered=line.match(/^\s*\d+\s*[.)]?\s*(.+)$/);
+  const content=(numbered?numbered[1]:line).trim();
+  const type=inheritanceTypes.find(t=>content.toLocaleLowerCase("hi").startsWith(t.toLocaleLowerCase("hi")));
+  if(type){
+   const detail=content.slice(type.length).replace(/^\s*[-–—:：|]?\s*/,"").trim();
+   if(detail)return [{left:type,right:detail}];
+  }
+  const parts=content.split(/\s*(?:\||:|：|—|–| - )\s*/);
   if(parts.length>=2&&parts[0]&&parts.slice(1).join(" ").trim())return [{left:parts[0].trim(),right:parts.slice(1).join(" ").trim()}];
-  const sentences=line.split(/(?<=[।.!?])\s+/).map(x=>x.trim()).filter(Boolean);
+  const sentences=content.split(/(?<=[।.!?])\s+/).map(x=>x.trim()).filter(Boolean);
   return sentences.map((x,i)=>({left:"महत्वपूर्ण तथ्य "+(i+1),right:x}));
  });
 }
