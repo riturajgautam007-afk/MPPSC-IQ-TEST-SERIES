@@ -109,7 +109,7 @@ button{font:inherit;cursor:pointer}.btn{border:0;background:var(--navy);color:#f
 <div class="card" id="questionReports"><h2>⚠️ प्रश्न त्रुटि रिपोर्ट</h2><p class="hint">विद्यार्थियों द्वारा रिपोर्ट किए गए प्रश्न देखें। प्रश्न सुधारकर मौजूदा प्रश्न संपादक से अपडेट करें।</p><button class="btn soft" type="button" onclick="loadQuestionReports()">↻ Refresh</button><div id="questionReportRows" style="margin-top:12px">रिपोर्ट लोड हो रही हैं…</div></div><div class="card" id="revisionQuestionReports"><h2>📚 Revision Quiz प्रश्न रिपोर्ट</h2><p class="hint">Revision Quiz की Unit-wise प्रश्न त्रुटि रिपोर्ट देखें और स्थिति अपडेट करें।</p><button class="btn soft" type="button" onclick="loadRevisionQuestionReports()">↻ Refresh</button><div id="revisionQuestionReportRows" style="margin-top:12px">रिपोर्ट लोड हो रही हैं…</div></div><div class="card" id="supportTickets"><h2>💬 विद्यार्थी सहायता अनुरोध</h2><p class="hint">विद्यार्थियों की समस्याएँ देखें, जवाब दें और स्थिति अपडेट करें।</p><button class="btn soft" type="button" onclick="loadSupportTickets()">↻ Refresh</button><div id="supportTicketRows" style="margin-top:12px">लोड हो रहा है…</div></div><div class="card" id="newtest"><h2>नया टेस्ट बनाएँ</h2><label for="title">टेस्ट का नाम</label><input id="title" placeholder="जैसे: यूनिट 1 अभ्यास टेस्ट"><label for="unit">यूनिट / विषय</label><select id="unit"><option value="Unit 1">UNIT 1</option><option value="Unit 2">UNIT 2 · MP History & Culture</option><option value="Unit 3">UNIT 3</option><option value="Unit 4">UNIT 4</option><option value="Unit 5">UNIT 5</option><option value="Unit 6">UNIT 6</option><option value="Unit 7">UNIT 7</option><option value="Unit 8">UNIT 8</option><option value="Unit 9">UNIT 9</option><option value="Unit 10">UNIT 10</option><option value="PYQs">PYQs</option></select><label for="duration">समय (मिनट)</label><input id="duration" type="number" min="1" value="60"><div class="checkline"><input id="published" type="checkbox"><label for="published">टेस्ट तुरंत प्रकाशित करें</label></div><button class="btn full" onclick="createTest()">＋ टेस्ट बनाएँ</button></div>
 <div class="card" id="addquestion"><h2>प्रश्न जोड़ें</h2><label for="test">टेस्ट चुनें</label><select id="test"></select><label for="q">प्रश्न (हिंदी)</label><textarea id="q" placeholder="यहाँ प्रश्न लिखें"></textarea><label for="en">प्रश्न (English - वैकल्पिक)</label><input id="en" placeholder="English question"><div class="grid"><div><label for="a">विकल्प A</label><input id="a" placeholder="विकल्प A"></div><div><label for="b">विकल्प B</label><input id="b" placeholder="विकल्प B"></div><div><label for="c">विकल्प C</label><input id="c" placeholder="विकल्प C"></div><div><label for="d">विकल्प D</label><input id="d" placeholder="विकल्प D"></div></div><label for="answer">सही उत्तर</label><select id="answer"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select><label for="exp">व्याख्या (वैकल्पिक)</label><textarea id="exp" placeholder="उत्तर की व्याख्या"></textarea><button class="btn full" onclick="addQuestion()">प्रश्न सेव करें</button></div>
 <div class="card" id="sureshotadmin"><h2>✦ SureShot Revision · प्रश्न जोड़ें</h2><p class="hint">यह सामग्री Home के SureShot Revision सेक्शन में प्रश्न + विकल्प + व्याख्या टेबल के रूप में दिखेगी। यह सामान्य टेस्ट से अलग Question Bank है।</p>
-<div class="notice" style="margin:12px 0"><b>एक ही बार में पूरा प्रश्न Paste करें</b><p class="hint">प्रश्न, (A)–(D) विकल्प, उत्तर और Markdown व्याख्या-टेबल साथ Paste करें। सिस्टम इन्हें अपने-आप अलग-अलग फ़ील्ड में बाँट देगा।</p><textarea id="ssPasteAll" style="min-height:230px" placeholder="प्रश्न. ...&#10;(A) ... (B) ... (C) ... (D) ...&#10;उत्तर – (A) ...&#10;व्याख्या –&#10;| महत्वपूर्ण तथ्य | संबंधित जानकारी |&#10;| --- | --- |&#10;| ... | ... |"></textarea><button class="btn soft full" type="button" onclick="parseSureShotPaste()">↓ Paste से प्रश्न, विकल्प और टेबल भरें</button><div id="ssParseStatus" class="hint"></div></div>
+<div class="notice" style="margin:12px 0"><b>एक ही बार में पूरा प्रश्न Paste करें</b><p class="hint">प्रश्न, (A)–(D) विकल्प, उत्तर और Markdown व्याख्या-टेबल साथ Paste करें। सिस्टम इन्हें अपने-आप अलग-अलग फ़ील्ड में बाँट देगा।</p><textarea id="ssPasteAll" style="min-height:230px" placeholder="प्रश्न. ...&#10;(A) ... (B) ... (C) ... (D) ...&#10;उत्तर – (A)&#10;व्याख्या –&#10;मध्यप्रदेश का गठन: 1 नवंबर 1956&#10;राजधानी: भोपाल&#10;प्रथम मुख्यमंत्री: पंडित रविशंकर शुक्ल"></textarea><button class="btn soft full" type="button" onclick="parseSureShotPaste()">↓ Paste से प्रश्न, विकल्प और टेबल भरें</button><div id="ssParseStatus" class="hint"></div></div>
 <label for="ssTitle">टॉपिक / शीर्षक (वैकल्पिक)</label><input id="ssTitle" placeholder="जैसे: मध्यप्रदेश के राज्यपाल">
 <label for="ssCategory">करेंट अफेयर्स श्रेणी</label><select id="ssCategory"><option value="मध्यप्रदेश">मध्यप्रदेश करेंट</option><option value="राष्ट्रीय">राष्ट्रीय करेंट</option></select>
 <label for="ssQuestion">प्रश्न</label><textarea id="ssQuestion" placeholder="पूरा प्रश्न यहाँ लिखें"></textarea>
@@ -180,29 +180,51 @@ const tableLines=lines.filter(x=>/^\|.*\|$/.test(x));
 const cleanTable=tableLines.filter(x=>!(/^\|[\s:|-]+\|$/.test(x)));
 const cells=line=>line.replace(/^\|/,"").replace(/\|$/,"").split("|").map(x=>x.trim());
 let explanationTitle="",bodyRows=[];
-if(cleanTable.length>=2){
- const titleCells=cells(cleanTable[0]);
- explanationTitle=titleCells.length===1?titleCells[0]:(titleCells[0]||"");
- bodyRows=cleanTable.slice(1).map(cells).filter(x=>x.length>=2&&x[0]&&x[1]);
+if(cleanTable.length){
+ let dataLines=cleanTable.slice();
+ if(dataLines.length&&cells(dataLines[0]).length===1){explanationTitle=cells(dataLines.shift())[0];}
+ if(dataLines.length&&/महत्वपूर्ण तथ्य|तथ्य|विवरण|जानकारी/i.test(dataLines[0]))dataLines.shift();
+ bodyRows=dataLines.map(cells).filter(x=>x.length>=2&&x[0]&&x.slice(1).join(" | "));
 }
-const flat=lines.filter(x=>!(/^\|.*\|$/.test(x)||/^\|[\s:|-]+\|$/.test(x))).join(" ");
+const flat=lines.filter(x=>!/^\|.*\|$/.test(x)).join(" ");
 const answerMatch=flat.match(/(?:उत्तर|सही\s*उत्तर)\s*[-–:：]?\s*\(?([A-Da-d])\)?/i);
-if(!answerMatch)throw Error("उत्तर – (d) या उत्तर – (D) जैसी लाइन नहीं मिली");
+if(!answerMatch)throw Error("उत्तर – (A) जैसी लाइन नहीं मिली");
 const questionAndOptions=flat.slice(0,answerMatch.index).trim();
 const markerRegex=/\(([a-d])\)\s*/gi,markers=[...questionAndOptions.matchAll(markerRegex)];
-if(markers.length!==4||markers.map(x=>x[1].toUpperCase()).join("")!=="ABCD")throw Error("चारों विकल्प (a), (b), (c), (d) इसी क्रम में होने चाहिए।");
+if(markers.length!==4||markers.map(x=>x[1].toUpperCase()).join("")!=="ABCD")throw Error("चारों विकल्प (A), (B), (C), (D) इसी क्रम में होने चाहिए।");
 const firstOption=markers[0].index;
 let questionPart=questionAndOptions.slice(0,firstOption).replace(/^प्रश्न\s*\d*\s*[.:：-]?\s*/i,"").trim();
 if(!questionPart)throw Error("प्रश्न का टेक्स्ट नहीं मिला");
 const options=markers.map((m,i)=>questionAndOptions.slice(m.index+m[0].length,i<3?markers[i+1].index:questionAndOptions.length).trim());
 if(options.some(x=>!x))throw Error("किसी विकल्प का टेक्स्ट खाली है");
+if(!bodyRows.length){
+ const expAt=lines.findIndex(x=>/^(?:व्याख्या|स्पष्टीकरण|explanation)\s*[-–:：]?/i.test(x));
+ let expLines=[];
+ if(expAt>=0){
+  const first=lines[expAt].replace(/^(?:व्याख्या|स्पष्टीकरण|explanation)\s*[-–:：]?\s*/i,"").trim();
+  if(first&&!/^\|.*\|$/.test(first))expLines.push(first);
+  expLines.push(...lines.slice(expAt+1).filter(x=>!/^\|.*\|$/.test(x)));
+ }else{
+  const ansLine=lines.findIndex(x=>/(?:उत्तर|सही\s*उत्तर)\s*[-–:：]?\s*\(?[A-Da-d]\)?/i.test(x));
+  if(ansLine>=0)expLines=lines.slice(ansLine+1).filter(x=>!/^\|.*\|$/.test(x));
+ }
+ expLines=expLines.map(x=>x.replace(/^[-•*\d.)\s]+/,"").trim()).filter(Boolean);
+ bodyRows=expLines.flatMap(line=>{
+  const parts=line.split(/\s*(?:\||:|：|—|–| - )\s*/);
+  if(parts.length>=2&&parts[0]&&parts.slice(1).join(" ").trim())return [{left:parts[0].trim(),right:parts.slice(1).join(" ").trim()}];
+  const sentences=line.split(/(?<=[।.!?])\s+/).map(x=>x.trim()).filter(Boolean);
+  return sentences.map((x,i)=>({left:"महत्वपूर्ण तथ्य "+(i+1),right:x}));
+ });
+}
+if(!bodyRows.length)throw Error("व्याख्या का सामान्य टेक्स्ट नहीं मिला। 'व्याख्या –' लिखकर उसके नीचे बिंदु Paste करें।");
+if(!explanationTitle)explanationTitle="महत्वपूर्ण तथ्य";
 $("ssQuestion").value=questionPart;["ssA","ssB","ssC","ssD"].forEach((id,i)=>$(id).value=options[i]);
 $("ssAnswer").value="ABCD".indexOf(answerMatch[1].toUpperCase());
 $("ssExplanationTitle").value=explanationTitle;
-$("ssRows").value=bodyRows.map(r=>r[0]+" | "+r.slice(1).join(" | ")).join("\n");
+$("ssRows").value=bodyRows.map(r=>r.left+" | "+r.right).join("\n");
 if(!$("ssTitle").value&&explanationTitle)$("ssTitle").value=explanationTitle;
-$("ssParseStatus").textContent="✓ प्रश्न, चार विकल्प और सही उत्तर पहचान लिए गए। "+(bodyRows.length?"व्याख्या की "+bodyRows.length+" टेबल पंक्तियाँ भी मिलीं।":"व्याख्या टेबल नहीं मिली—नीचे टेबल की पंक्तियाँ भरना अनिवार्य है।")+" नीचे जाँचकर सेव करें।";
-$("ssStatus").textContent="Paste से फ़ील्ड भर गए हैं।";
+$("ssParseStatus").textContent="✓ प्रश्न, विकल्प और उत्तर पहचान लिए गए। व्याख्या के "+bodyRows.length+" बिंदु अपने-आप टेबल में बदल दिए गए हैं। नीचे Preview जाँचकर सेव करें।";
+$("ssStatus").textContent="Paste से प्रश्न और Explanation Table तैयार हो गई है।";
 $("ssQuestion").scrollIntoView({behavior:"smooth",block:"center"});
 }catch(e){$("ssParseStatus").textContent="जाँचें: "+e.message;toast(e.message)}}
 
