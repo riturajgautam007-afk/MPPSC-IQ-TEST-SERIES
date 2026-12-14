@@ -2424,6 +2424,7 @@ function renderRevisionText(raw){
     if(cur.tableRows.length&&!cur.tableHeaders.length){cur.tableHeaders=cur.tableRows.shift();}
     continue;
    }
+   if(cells.length===1){cur.tableCaption=cells[0];continue;}
    if(cells.length>=2){cur.tableRows.push(cells);continue;}
   }
   if(inExplanation||cur.answer||cur.options.some(Boolean)){cur.explanation.push(line);inExplanation=true;}
