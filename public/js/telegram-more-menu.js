@@ -144,39 +144,32 @@ function init(){
   }else if(type==='html'){
    body.innerHTML=back+'<div class="qmc-html-note">'+String(x.content||'')+'</div>';
   }else{
-   let raw=String(x.content||'').replace(/\\r\\n?/g,'\\n').replace(/\\\\r\\\\n|\\\\n/g,'\\n');
+   let raw=String(x.content||'').replace(/\r\n?/g,'\n').replace(/\\r\\n|\\n/g,'\n');
    let headers=['क्र.','महत्वपूर्ण तथ्य / विवरण'];
-   const hm=raw.match(/^@@MPPSC_TABLE_HEADERS@@([^\\n]*)(?:\\n|$)/);
-   if(hm){try{const h=JSON.parse(hm[1]);if(Array.isArray(h)&&h.length>=2)headers=h;}catch(e){}raw=raw.slice(hm[0].length);}
-   const lines=raw.split(/\\n/);let rows=[],html='';
-   const flush=()=>{if(!rows.length)return;html+='<div class="qmc-table-wrap"><table class="qmc-table"><thead><tr><th>'+esc(headers[0]||'क्र.')+'</th><th>'+esc(headers[1]||'महत्वपूर्ण तथ्य / विवरण')+'</th></tr></thead><tbody>'+rows.map((v,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(v).replace(/\\*\\*(.*?)\\*\\*/g,'<b style="color:#ffdf83">$1</b>')+'</td></tr>').join('')+'</tbody></table></div>';rows=[];};
+   const hm=raw.match(/^@@MPPSC_TABLE_HEADERS@@(\[[\s\S]*?\])\s*/);
+   if(hm){
+    try{const encoded=hm[1].replace(/&quot;/gi,'"').replace(/&#34;/g,'"').replace(/&#39;/g,"'");const h=JSON.parse(encoded);if(Array.isArray(h)&&h.length>=2)headers=h;}catch(e){}
+    raw=raw.slice(hm[0].length);
+   }
+   const lines=raw.split(/\n/);let rows=[],html='';
+   const flush=()=>{if(!rows.length)return;html+='<div class="qmc-table-wrap"><table class="qmc-table"><thead><tr><th>'+esc(headers[0]||'क्र.')+'</th><th>'+esc(headers[1]||'महत्वपूर्ण तथ्य / विवरण')+'</th></tr></thead><tbody>'+rows.map((v,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(v).replace(/\*\*(.*?)\*\*/g,'<b style="color:#ffdf83">$1</b>')+'</td></tr>').join('')+'</tbody></table></div>';rows=[];};
    lines.forEach(line=>{
     let t=line.trim();if(!t){flush();return;}
-    t=t.replace(/^[-•▪◦*]+\\s*/,'');
-    const heading=t.match(/^(?:#{1,4}\\s*)?(\\d+[.)、]\\s+)(.{2,100})$/);
+    t=t.replace(/^[-•▪◦*]+\s*/,'');
+    const heading=t.match(/^(?:#{1,4}\s*)?(\d+[.)、]\s+)(.{2,100})$/);
     if(heading&&!/[।.!?]$/.test(heading[2])){flush();html+='<h3>'+esc(heading[2].replace(/[：:]$/,''))+'</h3>';return;}
-    if(/^#{1,4}\\s+/.test(t)){flush();html+='<h3>'+esc(t.replace(/^#{1,4}\\s+/,''))+'</h3>';return;}
-    const parts=t.split(/\\s+-\\s+|\\s*[•▪◦]\\s*|(?<=।)\\s+/u).map(v=>v.trim()).filter(Boolean);
-    parts.forEach((part,index)=>{part=part.replace(/^[-•▪◦*]+\\s*/,'').trim();const sh=part.match(/^\\d+[.)、]\\s+(.{2,100})$/);if(index===0&&sh&&!/[।.!?]$/.test(sh[1]))return;part=part.replace(/^\\d+[.)、-]\\s*/,'').trim();if(part)rows.push(part);});
+    if(/^#{1,4}\s+/.test(t)){flush();html+='<h3>'+esc(t.replace(/^#{1,4}\s+/,''))+'</h3>';return;}
+    const parts=t.split(/\s+-\s+|\s*[•▪◦]\s*|(?<=।)\s+/u).map(v=>v.trim()).filter(Boolean);
+    parts.forEach((part,index)=>{part=part.replace(/^[-•▪◦*]+\s*/,'').trim();const section=part.match(/^\d+[.)、]\s+(.{2,100})$/);if(index===0&&section&&!/[।.!?]$/.test(section[1]))return;part=part.replace(/^\d+[.)、-]\s*/,'').trim();if(part)rows.push(part);});
    });
    flush();
    body.innerHTML=back+'<div class="qmc-text">'+(html||'<p>इस नोट में प्रदर्शित करने योग्य सामग्री नहीं मिली।</p>')+'</div>';
   }
-  const st=document.getElementById('qmc-note-table-style');
-  if(!st){const style=document.createElement('style');style.id='qmc-note-table-style';style.textContent=`
-   .qmc-table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:9px 0 16px;border:1.5px solid #b99545;border-radius:12px;background:#111b2a}
-   .qmc-table{width:100%;min-width:100%;border-collapse:separate;border-spacing:0;table-layout:auto;background:#111b2a;color:#e6eaf0;font-size:14px;line-height:1.65}
-   .qmc-table th{padding:10px;background:linear-gradient(135deg,#213a59,#14263e);color:#ffdc82;text-align:left;border-right:1px solid #8f7139;border-bottom:1px solid #8f7139}
-   .qmc-table td{padding:10px;vertical-align:top;background:#121e2e;border-right:1px solid #66552f;border-bottom:1px solid #66552f}
-   .qmc-table tr:nth-child(even) td{background:#18263a}
-   .qmc-table td:first-child,.qmc-table th:first-child{width:54px;min-width:48px;text-align:center;color:#ffd66e;font-weight:800}
-   .qmc-html-note{width:100%;max-width:100%;overflow-x:auto;color:#e6eaf0;font-size:15px;line-height:1.7}
-   .qmc-html-note table{width:100%!important;max-width:100%!important;border-collapse:collapse!important;table-layout:auto!important;margin:10px 0 16px!important;background:#142338!important;color:#edf3fb!important;font-size:14px!important}
-   .qmc-html-note th,.qmc-html-note td{border:1px solid #806a3c!important;padding:9px!important;vertical-align:top!important}
-   .qmc-html-note th{background:#213a59!important;color:#ffdc82!important}
-   .qmc-html-note img{max-width:100%!important;height:auto!important}
-   @media(max-width:480px){.qmc-table{font-size:13px}.qmc-table td,.qmc-table th{padding:8px 7px}.qmc-html-note{font-size:14px}}
-  `;document.head.appendChild(style);}
+  if(!document.getElementById('qmc-note-table-style')){
+   const style=document.createElement('style');style.id='qmc-note-table-style';
+   style.textContent='.qmc-table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:9px 0 16px;border:1.5px solid #b99545;border-radius:12px;background:#111b2a}.qmc-table{width:100%;min-width:100%;border-collapse:separate;border-spacing:0;table-layout:auto;background:#111b2a;color:#e6eaf0;font-size:14px;line-height:1.65}.qmc-table th{background:linear-gradient(135deg,#213a59,#14263e);color:#ffdc82;text-align:left;padding:10px;border:1px solid #806a3c}.qmc-table td{padding:10px;border:1px solid #52627a;vertical-align:top}.qmc-table tr:nth-child(even) td{background:#18263a}.qmc-table td:first-child,.qmc-table th:first-child{width:54px;min-width:48px;text-align:center;color:#ffd66e;font-weight:800}.qmc-text h3{margin:13px 0 8px;padding:9px 12px;border:1px solid #b99545;border-radius:10px;background:#17263b;color:#f7d77e}.qmc-html-note{width:100%;max-width:100%;overflow-x:auto;color:#e6eaf0;font-size:15px;line-height:1.7}.qmc-html-note table{width:100%!important;max-width:100%!important;border-collapse:collapse!important;margin:10px 0 16px!important;background:#142338!important;color:#edf3fb!important;font-size:14px!important}.qmc-html-note th,.qmc-html-note td{border:1px solid #806a3c!important;padding:9px!important;vertical-align:top!important}.qmc-html-note th{background:#213a59!important;color:#ffdc82!important}.qmc-html-note img{max-width:100%!important;height:auto!important}@media(max-width:480px){.qmc-table{font-size:13px}.qmc-table td,.qmc-table th{padding:8px 7px}.qmc-html-note{font-size:14px}}';
+   document.head.appendChild(style);
+  }
   const backBtn=body.querySelector('#qmcNoteBack');if(backBtn)backBtn.onclick=()=>renderMpCurrentNotes();
  }
  function renderCurrent(category){
