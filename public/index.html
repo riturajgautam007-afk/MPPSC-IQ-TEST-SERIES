@@ -823,7 +823,7 @@ body{background:radial-gradient(ellipse at 50% -15%,#1b3555 0%,#0b1422 48%,#080f
 .revision-option{display:flex;align-items:flex-start;gap:8px;min-width:0;max-width:100%;min-height:34px;padding:7px 9px;border:1px solid #c6d9c6;border-radius:10px;background:linear-gradient(145deg,#f0f6ec,#e9f1e5);color:#263a31;font-size:14px;font-weight:600;line-height:1.55;overflow:hidden;overflow-wrap:anywhere;word-break:normal}
 .revision-opt-label{display:flex;flex:0 0 23px;width:23px;height:23px;align-items:center;justify-content:center;border-radius:50%;background:#dcebd9;color:#405b46;font:800 11px Inter,sans-serif}
 .revision-opt-text{display:block;flex:1 1 0;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:normal}
-.revision-option.correct{background:#e1eee0;border-color:#6d9275}
+.revision-option.correct{background:#e1eee0;border-color:#6d9275;color:#263a31}.revision-option.correct .revision-opt-text{color:#263a31!important}.revision-option.correct .revision-opt-label{color:#405b46!important}
 .revision-answer{width:fit-content;max-width:100%;margin:10px 0 0 auto;padding:5px 9px;border:1px solid #bfd0bb;border-radius:7px;background:#e3eee0;color:#304b38;font-size:12px;font-weight:700;text-align:right;overflow-wrap:anywhere}
 .revision-explanation{position:relative;z-index:1;display:block;width:100%;max-width:100%;min-width:0;margin-top:12px;border:1.5px solid #b7c7ba;border-radius:18px;overflow:hidden;background:#fffefa;box-shadow:0 3px 10px rgba(52,68,61,.055);break-inside:avoid}
 .revision-exp-title{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;padding:7px 10px;border-bottom:1px solid #cbd7ca;background:linear-gradient(90deg,#e8f0e5,#e0eadf);color:#405b4b;font-size:16px;font-weight:800}
@@ -2390,7 +2390,9 @@ function renderRevisionText(raw){
  const splitCells=line=>line.trim().replace(/^\|/,"").replace(/\|$/,"").split("|").map(v=>v.trim());
  for(const rawLine of lines){
   const line=rawLine.trim();if(!line)continue;
-  const qm=line.match(/^(?:(?:प्रश्न\s*)?)(\d{1,5})\s*[.)、:-]\s*(.*)$/i);
+  // Start a new question only when the line explicitly says "प्रश्न".
+  // Numbered rows inside an explanation table must never become new questions.
+  const qm=line.match(/^प्रश्न\s*(\d{1,5})\s*[.)、:-]\s*(.*)$/i);
   if(qm){flush();cur=fresh(qm[1],qm[2]);continue;}
   if(!cur)cur=fresh(groups.length+1,"");
   const opt=line.match(/^\(?([A-D])(?:\)|[.、:-])\s*(.+)$/i);
@@ -2400,6 +2402,22 @@ function renderRevisionText(raw){
   const exp=line.match(/^(?:व्याख्या|स्पष्टीकरण|समाधान|Explanation)\s*[:：–—-]?\s*(.*)$/i);
   if(exp){inExplanation=true;if(exp[1])cur.explanation.push(exp[1]);continue;}
   if(/^शीर्षक\s*[:：]/.test(line)){cur.tableCaption=line.replace(/^शीर्षक\s*[:：]\s*/,"");inExplanation=true;continue;}
+  // Plain-text tables copied from Word/HTML may lose pipe delimiters.
+  // Rebuild the numbered inheritance table as three readable columns.
+  if(inExplanation && /^क्र\.?\s+वंशागति/.test(line)){
+   cur.tableCaption=cur.tableCaption||"मानव आनुवंशिक विकार एवं वंशागति के प्रकार";
+   cur.tableHeaders=["क्र.","वंशागति का प्रकार","प्रमुख आनुवंशिक विकार"];
+   continue;
+  }
+  if(inExplanation && /^\d+[.)、:-]\s+/.test(line) && cur.tableHeaders.length){
+   const m=line.match(/^(\d+)[.)、:-]\s+(.+)$/);
+   if(m){
+    const rest=m[2];
+    const types=["X-सहलग्न अप्रभावी","X-सहलग्न प्रभावी","ऑटोसोमल अप्रभावी","ऑटोसोमल प्रभावी","माइटोकॉन्ड्रियल वंशागति","गुणसूत्रीय विकार"];
+    const type=types.find(t=>rest.startsWith(t));
+    if(type){cur.tableRows.push([m[1],type,rest.slice(type.length).trim()]);continue;}
+   }
+  }
   if(line.includes("|")&&inExplanation){
    const cells=splitCells(line);
    if(isDivider(line)){
