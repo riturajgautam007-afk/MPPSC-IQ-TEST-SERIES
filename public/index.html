@@ -2382,24 +2382,24 @@ window.loadGeneralStudies = async function(){
 let revisionResources=[];
 function revisionEsc(v){return esc(String(v??""))}
 function renderRevisionText(raw){
- const source=String(raw||"").replace(/\\r/g,"");
- const lines=source.split("\\n"),groups=[];let cur=null,inExplanation=false,tableCaption="";
+ const source=String(raw||"").replace(/\r/g,"");
+ const lines=source.split("\n"),groups=[];let cur=null,inExplanation=false,tableCaption="";
  const fresh=(number,question)=>({number:String(number||groups.length+1),question:String(question||""),options:["","","",""],answer:"",answerText:"",explanation:[],tableRows:[],tableHeaders:[],tableCaption:"",paragraphs:[]});
  const flush=()=>{if(cur&&(cur.question||cur.options.some(Boolean)||cur.explanation.length||cur.tableRows.length))groups.push(cur);cur=null;inExplanation=false;};
- const isDivider=line=>/^\\|?\\s*:?-{2,}:?\\s*(?:\\|\\s*:?-{2,}:?\\s*)+\\|?$/.test(line);
- const splitCells=line=>line.trim().replace(/^\\|/,"").replace(/\\|$/,"").split("|").map(v=>v.trim());
+ const isDivider=line=>/^\|?\s*:?-{2,}:?\s*(?:\|\s*:?-{2,}:?\s*)+\|?$/.test(line);
+ const splitCells=line=>line.trim().replace(/^\|/,"").replace(/\|$/,"").split("|").map(v=>v.trim());
  for(const rawLine of lines){
   const line=rawLine.trim();if(!line)continue;
-  const qm=line.match(/^(?:(?:प्रश्न\\s*)?)(\\d{1,5})\\s*[.)、:-]\\s*(.*)$/i);
+  const qm=line.match(/^(?:(?:प्रश्न\s*)?)(\d{1,5})\s*[.)、:-]\s*(.*)$/i);
   if(qm){flush();cur=fresh(qm[1],qm[2]);continue;}
   if(!cur)cur=fresh(groups.length+1,"");
-  const opt=line.match(/^\\(?([A-D])(?:\\)|[.、:-])\\s*(.+)$/i);
+  const opt=line.match(/^\(?([A-D])(?:\)|[.、:-])\s*(.+)$/i);
   if(opt){cur.options[opt[1].toUpperCase().charCodeAt(0)-65]=opt[2].trim();inExplanation=false;continue;}
-  const ans=line.match(/^(?:(?:सही|सही\\s*)?उत्तर|Answer|Correct Answer)\\s*[:：–—-]?\\s*\\(?([A-D])\\)?\\s*(.*)$/i);
+  const ans=line.match(/^(?:(?:सही|सही\s*)?उत्तर|Answer|Correct Answer)\s*[:：–—-]?\s*\(?([A-D])\)?\s*(.*)$/i);
   if(ans){cur.answer=ans[1].toUpperCase();cur.answerText=ans[2].trim();inExplanation=true;continue;}
-  const exp=line.match(/^(?:व्याख्या|स्पष्टीकरण|समाधान|Explanation)\\s*[:：–—-]?\\s*(.*)$/i);
+  const exp=line.match(/^(?:व्याख्या|स्पष्टीकरण|समाधान|Explanation)\s*[:：–—-]?\s*(.*)$/i);
   if(exp){inExplanation=true;if(exp[1])cur.explanation.push(exp[1]);continue;}
-  if(/^शीर्षक\\s*[:：]/.test(line)){cur.tableCaption=line.replace(/^शीर्षक\\s*[:：]\\s*/,"");inExplanation=true;continue;}
+  if(/^शीर्षक\s*[:：]/.test(line)){cur.tableCaption=line.replace(/^शीर्षक\s*[:：]\s*/,"");inExplanation=true;continue;}
   if(line.includes("|")&&inExplanation){
    const cells=splitCells(line);
    if(isDivider(line)){
