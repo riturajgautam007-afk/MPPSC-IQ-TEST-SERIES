@@ -2390,10 +2390,10 @@ function renderRevisionText(raw){
  const splitCells=line=>line.trim().replace(/^\|/,"").replace(/\|$/,"").split("|").map(v=>v.trim());
  for(const rawLine of lines){
   const line=rawLine.trim();if(!line)continue;
-  // Start a new question only when the line explicitly says "प्रश्न".
-  // Numbered rows inside an explanation table must never become new questions.
-  const qm=line.match(/^प्रश्न\s*(\d{1,5})\s*[.)、:-]\s*(.*)$/i);
-  if(qm){flush();cur=fresh(qm[1],qm[2]);continue;}
+  // Accept both common paste formats: "प्रश्न 1. ..." and "1. प्रश्न ...".
+  // A numbered row inside an explanation/table is content, never a new question.
+  const qm=!inExplanation?line.match(/^(?:(?:प्रश्न)\s*(\d{1,5})\s*[.)、:-]\s*(.*)|(\d{1,5})\s*[.)、:-]\s*(?:प्रश्न\s*[:：-]?\s*)?(.*))$/i):null;
+  if(qm){flush();cur=fresh(qm[1]||qm[3],qm[2]||qm[4]);continue;}
   if(!cur)cur=fresh(groups.length+1,"");
   const opt=line.match(/^\(?([A-D])(?:\)|[.、:-])\s*(.+)$/i);
   if(opt){cur.options[opt[1].toUpperCase().charCodeAt(0)-65]=opt[2].trim();inExplanation=false;continue;}
