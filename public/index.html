@@ -823,8 +823,8 @@ let me=null,mem=null,tests=[],resources=[],questions=[],answers={},qIndex=0,curr
 function restoreMainBottomDock(){
  const dock=document.getElementById('mainBottomNav'),home=dock&&dock.querySelector('[data-nav="home"]'),admin=dock&&dock.querySelector('#bottomAdminPanel');
  if(!dock||!home)return;
- const quiz=document.getElementById('revisionQuizWrap');
- if(quiz&&!quiz.hidden)return;
+ const homeView=document.getElementById('home');
+ if(homeView&&!homeView.classList.contains('active'))return;
  dock.style.setProperty('display','grid','important');
  dock.style.setProperty('grid-template-columns',admin&&!admin.hidden?'repeat(2,minmax(0,1fr))':'1fr','important');
  dock.style.setProperty('grid-template-rows','1fr','important');
@@ -835,8 +835,7 @@ function restoreMainBottomDock(){
  if(admin&&!admin.hidden){admin.style.setProperty('display','flex','important');admin.style.setProperty('width','auto','important');admin.style.setProperty('max-width','none','important');admin.style.setProperty('min-width','0','important');}
 }
 (function(){
- const quiz=document.getElementById('revisionQuizWrap');
- if(quiz){new MutationObserver(restoreMainBottomDock).observe(quiz,{attributes:true,attributeFilter:['hidden','class','style']});}
+ document.querySelectorAll('.view').forEach(function(view){new MutationObserver(restoreMainBottomDock).observe(view,{attributes:true,attributeFilter:['class']});});
  document.addEventListener('pageshow',restoreMainBottomDock);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)restoreMainBottomDock();});
 })();
