@@ -2688,7 +2688,11 @@ async function downloadQuestionPNG(questionIndex,format='mobile'){
   document.addEventListener('pointercancel',()=>{document.querySelectorAll('.cell-dragging').forEach(c=>c.classList.remove('cell-dragging'));action=null;});
 })();
 
- window.toggleRevisionEdit=toggleEdit;
+ window.toggleEdit=toggleEdit;window.saveEdits=saveEdits;window.undoEdit=undoEdit;window.redoEdit=redoEdit;
+ window.applyTextAlign=applyTextAlign;window.toggleBoldText=toggleBoldText;window.applyCellColor=applyCellColor;
+ window.toggleTableEditMode=toggleTableEditMode;window.addTableRow=addTableRow;window.addTableColumn=addTableColumn;
+ window.deleteTableRow=deleteTableRow;window.deleteTableColumn=deleteTableColumn;window.toggleCellSelectionMode=toggleCellSelectionMode;
+ window.mergeTableCells=mergeTableCells;window.downloadHTML=downloadHTML;window.downloadPNG=downloadPNG;\n window.toggleRevisionEdit=toggleEdit;
  window.saveRevisionEdits=saveEdits;
  window.undoRevisionEdit=undoEdit;
  window.redoRevisionEdit=redoEdit;
