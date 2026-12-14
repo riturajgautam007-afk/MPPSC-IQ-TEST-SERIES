@@ -802,6 +802,43 @@ body{background:radial-gradient(ellipse at 50% -15%,#1b3555 0%,#0b1422 48%,#080f
 .revision-explanation{margin-top:12px;padding:12px;border:1px solid #8a713d;border-radius:11px;background:#202b39}
 .revision-explanation>b{display:block;color:#ffdb83;font-size:13px;margin-bottom:6px}.revision-explanation p{margin:0;color:#e5e9ef;line-height:1.7;font-size:14px;white-space:pre-wrap}
 @media(max-width:480px){.revision-question-card{padding:13px;border-radius:13px}.revision-q-text{font-size:15px}.revision-option{font-size:13px;padding:10px}.revision-explanation p{font-size:13px}}
+</style><style id="revision-mobile-overflow-fix">
+/* Revision: continuous document layout and safe mobile wrapping */
+#revisionReader{width:100%;max-width:100%;min-width:0;overflow:visible}
+#revisionRenderedContent{width:100%;max-width:100%;min-width:0;overflow:visible}
+.revision-text-render{width:100%;max-width:100%;min-width:0;overflow:visible;background:#fff}
+.revision-sheet{width:100%;max-width:100%;min-width:0;margin:0;padding:18px 16px 20px;border:0;border-radius:0;box-shadow:none;overflow:visible}
+.revision-sheet:after{inset:5px;border:1px solid #c2cec4}
+.revision-repeat-header{margin:4px 0 16px}
+.revision-question-group{display:block;margin:0;padding:12px 0 18px;border:0;border-bottom:1px solid #cbd7ca;border-radius:0;outline:0;background:transparent;box-shadow:none;overflow:visible}
+.revision-question-group:before{display:none}
+.revision-question{width:100%;min-width:0;margin:0;padding:12px 0;border:0;border-radius:0;background:transparent;box-shadow:none}
+.revision-q-head{min-width:0}
+.revision-q-text{min-width:0;flex:1;overflow-wrap:anywhere;word-break:normal}
+.revision-options{width:100%;min-width:0;margin:10px 0 0;grid-template-columns:repeat(2,minmax(0,1fr))}
+.revision-option{min-width:0;max-width:100%;align-items:flex-start;overflow:hidden}
+.revision-option .revision-opt-label{flex:0 0 23px;width:23px;height:23px}
+.revision-option .revision-opt-text{display:block;flex:1 1 0;min-width:0;white-space:normal;overflow-wrap:anywhere;word-break:normal;color:inherit;font-weight:600}
+.revision-explanation{min-width:0;margin-top:12px;border:1px solid #cbd7ca;border-radius:12px;box-shadow:none}
+.revision-exp-title{flex-wrap:wrap;align-items:center}
+.revision-exp-title span{min-width:0;overflow-wrap:anywhere}
+.revision-exp-body{min-width:0;overflow-x:auto;padding:8px}
+.revision-exp-table{width:100%;min-width:0;table-layout:fixed}
+.revision-exp-table th,.revision-exp-table td{min-width:0;overflow-wrap:anywhere;word-break:normal}
+@media(max-width:600px){
+ .revision-text-render{padding:0 0 18px}
+ .revision-sheet{padding:14px 12px 18px}
+ .revision-repeat-brand{font-size:29px}
+ .revision-repeat-program{font-size:13px}
+ .revision-question-group{padding:10px 0 14px;margin:0}
+ .revision-question{padding:8px 0}
+ .revision-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .revision-option{font-size:12px;line-height:1.5;padding:7px 6px;gap:5px}
+ .revision-option .revision-opt-text{font-size:12px}
+ .revision-exp-title{font-size:14px;gap:6px}
+ .revision-exp-table{font-size:10px}
+ .revision-exp-table th,.revision-exp-table td{padding:6px 4px}
+}
 </style><style id="revision-reference-design">
 .revision-text-render{background:#eef1ed;color:#34443d;font-family:'Noto Serif Devanagari',serif;padding:8px 0 30px}
 .revision-sheet{width:min(1000px,100%);margin:8px auto;padding:24px 38px 22px;background:linear-gradient(180deg,#fff 0%,#fffefa 100%);position:relative;box-shadow:0 12px 36px rgba(35,55,45,.12),0 2px 8px rgba(35,55,45,.07);border:2px solid #91a69a;overflow:visible}
@@ -2334,7 +2371,7 @@ function renderRevisionText(raw){
  }
  flush();
  const cards=groups.map(g=>{
-  const options=g.options.map((v,i)=>v?'<div class="revision-option '+(g.answer===String.fromCharCode(65+i)?'correct':'')+'"><span class="revision-opt-label">'+String.fromCharCode(65+i)+'</span><span>'+revisionEsc(v)+'</span></div>':"").join("");
+  const options=g.options.map((v,i)=>v?'<div class="revision-option '+(g.answer===String.fromCharCode(65+i)?'correct':'')+'"><span class="revision-opt-label">'+String.fromCharCode(65+i)+'</span><span class="revision-opt-text">'+revisionEsc(v)+'</span></div>':"").join("");
   const expLines=g.explanation.filter(Boolean),rows=[];
   expLines.forEach(line=>{
    const parts=line.split("|").map(x=>x.trim()).filter(Boolean);
@@ -2346,9 +2383,9 @@ function renderRevisionText(raw){
   let tableRows="";
   for(let i=0;i<rows.length;i+=2){const r1=rows[i]||["",""],r2=rows[i+1]||["",""];tableRows+='<tr><th>'+revisionEsc(r1[0])+'</th><td>'+revisionEsc(r1[1])+'</td><th>'+revisionEsc(r2[0])+'</th><td>'+revisionEsc(r2[1])+'</td></tr>'}
   const exp=expLines.length?'<section class="revision-explanation"><div class="revision-exp-title"><span>व्याख्या :</span><span>उत्तर – ('+revisionEsc(g.answer||"—")+') '+revisionEsc(g.answerText)+'</span></div><div class="revision-exp-body"><table class="revision-exp-table"><caption>महत्वपूर्ण तथ्य एवं विवरण</caption><tbody>'+tableRows+'</tbody></table></div></section>':"";
-  return '<section class="revision-question-group"><div class="revision-repeat-header"><div class="revision-repeat-brand">MPPSC IQ</div><div class="revision-repeat-program">MPPSC PRE 2027 PROGRAM</div></div><article class="revision-question"><div class="revision-q-head"><span class="revision-q-num">'+revisionEsc(g.number)+'</span><div class="revision-q-text">'+revisionEsc(g.question)+'</div></div><div class="revision-options">'+options+'</div><div class="revision-answer">उत्तर – ('+revisionEsc(g.answer||"—")+') '+revisionEsc(g.answerText)+'</div></article>'+exp+'</section>';
+  return '<section class="revision-question-group"><article class="revision-question"><div class="revision-q-head"><span class="revision-q-num">'+revisionEsc(g.number)+'</span><div class="revision-q-text">'+revisionEsc(g.question)+'</div></div><div class="revision-options">'+options+'</div><div class="revision-answer">उत्तर – ('+revisionEsc(g.answer||"—")+') '+revisionEsc(g.answerText)+'</div>'+exp+'</article></section>';
  }).join("");
- return '<main class="revision-sheet">'+cards+'<footer class="revision-footer">MPPSC IQ · MPPSC PRE 2027 PROGRAM</footer></main>';
+ return '<main class="revision-sheet"><header class="revision-repeat-header"><div class="revision-repeat-brand">MPPSC IQ</div><div class="revision-repeat-program">MPPSC PRE 2027 PROGRAM</div></header>'+cards+'<footer class="revision-footer">MPPSC IQ · MPPSC PRE 2027 PROGRAM</footer></main>';
 }
 window.loadRevisionContent=async function(){
  const host=document.getElementById('revisionList'),reader=document.getElementById('revisionReader'),composer=document.getElementById('revisionAdminComposer');
