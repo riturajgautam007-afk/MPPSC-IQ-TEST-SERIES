@@ -2361,7 +2361,7 @@ function renderRevisionText(raw){
   const qm=line.match(/^(?:(?:प्रश्न\s*)?)(\d{1,5})\s*[.)、:-]\s*(.*)$/i);
   if(qm){flush();cur={number:qm[1],question:qm[2],options:["","","",""],answer:"",answerText:"",explanation:[]};continue}
   if(!cur)cur={number:String(groups.length+1),question:"",options:["","","",""],answer:"",answerText:"",explanation:[]};
-  const opt=line.match(/^\(?([A-D])\)?\s*[.)、:-]\s*(.+)$/i);
+  const opt=line.match(/^\(?([A-D])(?:\)|[.、:-])\s*(.+)$/i);
   if(opt){cur.options[opt[1].toUpperCase().charCodeAt(0)-65]=opt[2].trim();continue}
   const ans=line.match(/^(?:सही\s*)?उत्तर\s*[:：–—-]?\s*\(?([A-D])\)?\s*(.*)$/i);
   if(ans){cur.answer=ans[1].toUpperCase();cur.answerText=ans[2].trim();continue}
