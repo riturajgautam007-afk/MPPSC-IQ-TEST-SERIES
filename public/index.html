@@ -2404,6 +2404,19 @@ async function ensureRevisionOriginal(){
   revisionBaseSheet=sheet.cloneNode(true);
   revisionShadow.innerHTML='';
   const css=document.createElement('style');css.textContent=revisionBaseStyle;revisionShadow.appendChild(css);
+  const appBlend=document.createElement('style');appBlend.textContent=`
+    :host{display:block;width:100%;max-width:100%;min-width:0;background:transparent!important;color:inherit}
+    .sheet{width:100%!important;max-width:100%!important;margin:0!important;padding:4px 0 28px!important;background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important}
+    .sheet:after,.sheet:before{display:none!important}
+    .question-group{margin:0 0 22px!important;padding:12px 0!important;border:0!important;outline:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+    .question-group:before{display:none!important}
+    .question{background:#fbfaf4!important;border:1.5px solid #b8c6ba!important;border-radius:18px!important;box-shadow:0 2px 8px rgba(0,0,0,.12)!important}
+    .explanation{background:#fffefa!important;border:1.5px solid #b8c6ba!important;border-radius:16px!important;overflow:hidden}
+    .repeat-header{margin-top:0!important}
+    .repeat-brand{font-size:clamp(25px,6vw,36px)!important}
+    .repeat-program{border-radius:14px!important}
+    @media(max-width:600px){.sheet{padding:0 0 24px!important}.question-group{padding:8px 0!important}.question{padding:13px 11px!important}}
+  `;revisionShadow.appendChild(appBlend);
   const scope=document.createElement('div');scope.className='revision-source-scope';scope.appendChild(revisionBaseSheet);
   revisionShadow.appendChild(scope);
  }catch(e){revisionShadow.innerHTML='<div class="empty">'+esc(e.message||'Revision लोड नहीं हुआ।')+'</div>';throw e;}
