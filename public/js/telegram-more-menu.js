@@ -1,19 +1,22 @@
 (function(){
 'use strict';
 const UNIT_TOPICS={1:[],2:[],3:[],4:[],5:[],6:[],7:[],8:[],9:[],10:[]};
-const API="/api";
+const API="https://mppsc-iq-telegram-platform-mdri.onrender.com/api";
+let authToken="";
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function ensureLogin(){
  const me=await fetch(API+"/me",{credentials:"include",cache:"no-store"});
- if(me.ok)return;
+ if(me.ok){authToken="";return;}
  const tg=window.Telegram&&window.Telegram.WebApp;
  if(!tg||!tg.initData)throw new Error("Telegram Mini App लॉगिन उपलब्ध नहीं है। इसे Telegram के MPPSC IQ बटन से खोलें।");
  const r=await fetch(API+"/auth/telegram",{method:"POST",credentials:"include",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData})});
  const d=await r.json().catch(()=>({}));
  if(!r.ok)throw new Error(d.error||"Telegram लॉगिन नहीं हो सका।");
+ authToken=String(d.token||"");
+ if(!authToken)throw new Error("Telegram लॉगिन टोकन प्राप्त नहीं हुआ।");
 }
 async function getJSON(path){
- const r=await fetch(API+path,{credentials:"include",cache:"no-store",headers:{Accept:"application/json"}});
+ const r=await fetch(API+path,{credentials:"include",cache:"no-store",headers:{Accept:"application/json",...(authToken?{Authorization:"Bearer "+authToken}:{})}});
  const d=await r.json().catch(()=>({}));
  if(!r.ok)throw new Error(d.error||("डेटा लोड नहीं हुआ ("+r.status+")"));
  return d;
