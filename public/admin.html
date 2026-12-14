@@ -183,7 +183,7 @@ let explanationTitle="",bodyRows=[];
 if(cleanTable.length>=2){
  const titleCells=cells(cleanTable[0]);
  explanationTitle=titleCells.length===1?titleCells[0]:(titleCells[0]||"");
- bodyRows=cleanTable.slice(2).map(cells).filter(x=>x.length>=2&&x[0]&&x[1]);
+ bodyRows=cleanTable.slice(1).map(cells).filter(x=>x.length>=2&&x[0]&&x[1]);
 }
 const flat=lines.filter(x=>!(/^\|.*\|$/.test(x)||/^\|[\s:|-]+\|$/.test(x))).join(" ");
 const answerMatch=flat.match(/(?:उत्तर|सही\s*उत्तर)\s*[-–:：]?\s*\(?([A-Da-d])\)?/i);
