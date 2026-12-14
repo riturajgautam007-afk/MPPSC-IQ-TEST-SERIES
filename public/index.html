@@ -2417,8 +2417,9 @@ function renderRevisionText(raw){
   const rows=g.tableRows.slice(),headers=g.tableHeaders.slice();
   const caption=g.tableCaption||"महत्वपूर्ण तथ्य एवं विवरण";
   if(!rows.length)return "";
+  // Preserve the exact pasted table width: 2, 3 or 4 columns.
   const maxCols=Math.max(2,...rows.map(r=>r.length),headers.length);
-  const colCount=maxCols>=4?4:maxCols;
+  const colCount=Math.min(4,maxCols);
   const normalize=row=>{const a=row.slice(0,colCount);while(a.length<colCount)a.push("");return a;};
   const head=headers.length?'<thead><tr>'+normalize(headers).map(v=>'<th>'+safe(v)+'</th>').join("")+'</tr></thead>':"";
   const body=rows.map(row=>'<tr>'+normalize(row).map((v,i)=>(!headers.length&&colCount===4&&i%2===0?'<th>':'<td>')+safe(v)+(!headers.length&&colCount===4&&i%2===0?'</th>':'</td>')).join("")+'</tr>').join("");
