@@ -2400,7 +2400,7 @@ async function ensureRevisionOriginal(){
   const html=await response.text(),doc=new DOMParser().parseFromString(html,'text/html');
   const style=doc.querySelector('style');const sheet=doc.querySelector('main.sheet');
   if(!style||!sheet)throw new Error('मूल HTML का डिज़ाइन/प्रश्न नहीं मिला।');
-  revisionBaseStyle=style.textContent;
+  revisionBaseStyle=style.textContent+"\n/* MPPSC IQ: improve contrast of the Dalhan Mission reference table in Revision */\n:host .dalhan-reference-table caption{background:#263950!important;color:#ffd66e!important;border-color:#455b75!important}\n:host .dalhan-reference-table tbody th{background:#213249!important;color:#ffd66e!important;border-color:#455b75!important}\n:host .dalhan-reference-table tbody td{background:#19283a!important;color:#eef2f7!important;border-color:#455b75!important}\n:host .dalhan-reference-table tbody tr:nth-child(even) td{background:#24364c!important;color:#eef2f7!important}\n:host .dalhan-reference-table tbody th *,:host .dalhan-reference-table tbody td *{color:inherit!important}\n@media(max-width:600px){:host .dalhan-reference-table tbody th,:host .dalhan-reference-table tbody td{font-size:12px!important;line-height:1.45!important;padding:7px 5px!important}}\n";
   revisionBaseSheet=sheet.cloneNode(true);
   revisionShadow.innerHTML='';
   const css=document.createElement('style');css.textContent=revisionBaseStyle;revisionShadow.appendChild(css);
