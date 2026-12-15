@@ -2586,7 +2586,9 @@ function openGeneralStudyResource(id){
   const inlineMarkdown=value=>esc(value)
    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
    .replace(/__(.+?)__/g,'<strong>$1</strong>')
-   .replace(/\*(.+?)\*/g,'<em>$1</em>');
+   .replace(/\*(.+?)\*/g,'<em>$1</em>')
+   .replace(/@@SUP@@([\\s\\S]*?)@@\\/SUP@@/g,'<sup>$1</sup>')
+   .replace(/@@SUB@@([\\s\\S]*?)@@\\/SUB@@/g,'<sub>$1</sub>');
   const splitCells=line=>line.trim().replace(/^\|/,'').replace(/\|$/,'').split(/(?<!\\)\|/).map(v=>v.trim().replace(/\\\|/g,'|'));
   const isTableDivider=line=>/^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/.test(line.trim());
   const isPipeRow=line=>line.includes('|')&&splitCells(line).length>=2;
