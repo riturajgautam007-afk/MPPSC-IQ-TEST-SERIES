@@ -2574,6 +2574,7 @@ function openGeneralStudyResource(id){
   const splitCells=line=>line.trim().replace(/^\|/,'').replace(/\|$/,'').split(/(?<!\\)\|/).map(v=>v.trim().replace(/\\\|/g,'|'));
   const isTableDivider=line=>/^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/.test(line.trim());
   const isPipeRow=line=>line.includes('|')&&splitCells(line).length>=2;
+  const factTable=items=>'<div class="tn-table-wrap"><table><thead><tr><th style="width:58px;text-align:center">क्र.</th><th>महत्वपूर्ण तथ्य / विवरण</th></tr></thead><tbody>'+items.map((v,i)=>'<tr><td>'+(i+1)+'</td><td>'+inlineMarkdown(v)+'</td></tr>').join('')+'</tbody></table></div>';
   let html='';
   if(headerLine){
    const legacyRows=lines.map(v=>v.trim()).filter(Boolean);
@@ -2599,15 +2600,15 @@ function openGeneralStudyResource(id){
     }
     if(/^[-*•▪◦]\s+/.test(t)){
      const items=[];while(i<lines.length&&/^[-*•▪◦]\s+/.test(lines[i].trim())){items.push(lines[i].trim().replace(/^[-*•▪◦]\s+/,''));i++;}
-     html+='<ul>'+items.map(v=>'<li>'+inlineMarkdown(v)+'</li>').join('')+'</ul>';continue;
+     html+=factTable(items);continue;
     }
     if(/^\d+[.)、]\s+/.test(t)){
      const items=[];while(i<lines.length&&/^\d+[.)、]\s+/.test(lines[i].trim())){items.push(lines[i].trim().replace(/^\d+[.)、]\s+/,''));i++;}
-     html+='<ol>'+items.map(v=>'<li>'+inlineMarkdown(v)+'</li>').join('')+'</ol>';continue;
+     html+=factTable(items);continue;
     }
     const paragraph=[t];i++;
     while(i<lines.length&&lines[i].trim()&&!/^#{1,6}\s+/.test(lines[i].trim())&&!/^[-*•▪◦]\s+/.test(lines[i].trim())&&!/^\d+[.)、]\s+/.test(lines[i].trim())&&!(isPipeRow(lines[i].trim())&&i+1<lines.length&&isTableDivider(lines[i+1]))){paragraph.push(lines[i].trim());i++;}
-    html+='<p>'+inlineMarkdown(paragraph.join(' '))+'</p>';
+    html+=factTable([paragraph.join(' ')]);
    }
   }
   root.innerHTML=html||'<p>इस नोट में प्रदर्शित करने योग्य सामग्री नहीं मिली।</p>';
