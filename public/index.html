@@ -2368,6 +2368,10 @@ window.loadGeneralStudies = async function(){
 .text-note-premium li{margin:6px 0;padding-left:3px;line-height:1.8}
 .text-note-premium hr{border:0;border-top:1px solid #756039;margin:16px 0}
 .text-note-premium .tn-editable{outline:1px dashed #d3ad59;outline-offset:-3px;border-radius:5px;background:#25334a!important;color:#f0f2f5!important}
+.text-note-premium .tn-cell-active{outline:2px solid #ffdc75!important;outline-offset:-3px}
+.text-note-premium .tn-cell-selected{outline:2px solid #78c7ff!important;outline-offset:-3px;background:#294c70!important}
+.text-note-premium table{table-layout:auto}
+.text-note-premium td[contenteditable="true"],.text-note-premium th[contenteditable="true"]{min-width:55px;cursor:text}
 .tn-toolbar .tn-format-btn{min-height:38px;min-width:42px;padding:7px 11px;border:1px solid #6689a9;border-radius:9px;background:linear-gradient(135deg,#24496d,#142a43);color:#f3f7fc;font-size:14px;font-weight:850;box-shadow:0 3px 10px #0005}
 .tn-toolbar .tn-format-btn:active{transform:translateY(1px);filter:brightness(1.2)}
 .tn-toolbar .tn-format-btn b{color:#ffdf83}
@@ -2543,7 +2547,7 @@ function openGeneralStudyResource(id){
  else if(type==='html'){body='<div id="htmlNoteContent" style="width:100%;max-width:100%;min-width:0;overflow:visible"></div>';}
 
  else body='<div class="pdf-note-view" style="width:100%;height:calc(100dvh - 150px);min-height:65vh;margin:0;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#fff"><iframe title="'+esc(x.title)+'" src="/uploads/'+encodeURIComponent(x.file_path||'')+'" loading="eager" style="display:block;width:100%;height:100%;min-height:65vh;border:0;background:#fff" allow="fullscreen"></iframe></div>';
- document.getElementById('generalstudies').classList.add('notes-reading-mode');const canEditText=type==='text';const canEditHtml=type==='html';const canEditNote=canEditText||canEditHtml;host.innerHTML='<div class="tn-toolbar" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;overflow:visible"><button class="btn dark tn-tool-back" type="button" data-notes-back style="background:linear-gradient(135deg,#343d4c,#171d28)!important;border:1px solid #64748b!important;color:#fff!important;border-radius:11px!important;padding:9px 14px!important;font-size:14px!important;font-weight:800!important">← वापस</button>'+(canEditNote?'<button class="tn-tool-btn" type="button" onclick="window.toggleNotesEditMode()" style="min-height:40px;padding:9px 16px;border:1px solid #6689b2;border-radius:10px;background:linear-gradient(135deg,#285b88,#142d49);color:#fff;font-size:14px;font-weight:900;box-shadow:0 4px 12px #0006">EDIT</button><button class="tn-tool-btn" type="button" onclick="window.toggleNotesDeleteMode()" style="min-height:40px;padding:9px 16px;border:1px solid #e07878;border-radius:10px;background:linear-gradient(135deg,#a94450,#54212c);color:#fff;font-size:14px;font-weight:900;box-shadow:0 4px 12px #0006">DELETE</button><button class="tn-tool-btn tn-save-btn" type="button" onclick="window.saveTextNote()" style="min-height:40px;padding:9px 16px;border:1px solid #f1ca69;border-radius:10px;background:linear-gradient(135deg,#bd923b,#6e4c12);color:#fff8df;font-size:14px;font-weight:900;box-shadow:0 4px 12px #0006">SAVE</button>'+(canEditText?'<button class="tn-tool-btn tn-format-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteFormat(\'bold\')" title="Bold"><b>B</b></button><button class="tn-tool-btn tn-format-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteFormat(\'italic\')" title="Italic"><i>I</i></button><button class="tn-tool-btn tn-format-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteFormat(\'underline\')" title="Underline"><u>U</u></button><button class="tn-tool-btn tn-format-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteFormat(\'formatBlock\',\'<h3>\')" title="Heading">H</button><button class="tn-tool-btn tn-format-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteFormat(\'insertUnorderedList\')" title="Bullet list">• List</button><button class="tn-tool-btn tn-format-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteFormat(\'insertOrderedList\')" title="Numbered list">1. List</button><button class="tn-tool-btn tn-format-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteAddRow()" title="Add row">＋ Row</button><button class="tn-tool-btn tn-format-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteAddTable()" title="Add table">＋ Table</button><button class="tn-tool-btn tn-format-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteFormat(\'justifyLeft\')" title="Align left">≡←</button><button class="tn-tool-btn tn-format-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteFormat(\'justifyCenter\')" title="Center">≡</button><button class="tn-tool-btn tn-format-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteFormat(\'justifyRight\')" title="Align right">→≡</button><button class="tn-tool-btn tn-format-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteFormat(\'undo\')" title="Undo">↶</button><button class="tn-tool-btn tn-format-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteFormat(\'redo\')" title="Redo">↷</button>':'')+'':'')+'</div>'+(type==='html'?'':'<h2 style="margin:14px 0 5px">'+esc(x.title)+'</h2><p class="muted">'+esc(x.category||x.unit||'Notes')+'</p>')+body;
+ document.getElementById('generalstudies').classList.add('notes-reading-mode');const canEditText=type==='text';const canEditHtml=type==='html';const canEditNote=canEditText||canEditHtml;host.innerHTML='<div class="tn-toolbar" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;overflow:visible"><button class="btn dark tn-tool-back" type="button" data-notes-back style="background:linear-gradient(135deg,#343d4c,#171d28)!important;border:1px solid #64748b!important;color:#fff!important;border-radius:11px!important;padding:9px 14px!important;font-size:14px!important;font-weight:800!important">← वापस</button>'+(canEditNote?'<button class="tn-tool-btn" type="button" onclick="window.toggleNotesEditMode()" style="min-height:40px;padding:9px 16px;border:1px solid #6689b2;border-radius:10px;background:linear-gradient(135deg,#285b88,#142d49);color:#fff;font-size:14px;font-weight:900;box-shadow:0 4px 12px #0006">EDIT</button><button class="tn-tool-btn" type="button" onclick="window.toggleNotesDeleteMode()" style="min-height:40px;padding:9px 16px;border:1px solid #e07878;border-radius:10px;background:linear-gradient(135deg,#a94450,#54212c);color:#fff;font-size:14px;font-weight:900;box-shadow:0 4px 12px #0006">DELETE</button><button class="tn-tool-btn tn-save-btn" type="button" onclick="window.saveTextNote()" style="min-height:40px;padding:9px 16px;border:1px solid #f1ca69;border-radius:10px;background:linear-gradient(135deg,#bd923b,#6e4c12);color:#fff8df;font-size:14px;font-weight:900;box-shadow:0 4px 12px #0006">SAVE</button>'+(canEditText?'<button class="tn-tool-btn tn-format-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteFormat(\'bold\')" title="Bold"><b>B</b></button><button class="tn-tool-btn tn-format-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteFormat(\'italic\')" title="Italic"><i>I</i></button><button class="tn-tool-btn tn-format-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteFormat(\'underline\')" title="Underline"><u>U</u></button><button class="tn-tool-btn tn-format-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteFormat(\'formatBlock\',\'<h3>\')" title="Heading">H</button><button class="tn-tool-btn tn-format-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteFormat(\'insertUnorderedList\')" title="Bullet list">• List</button><button class="tn-tool-btn tn-format-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteFormat(\'insertOrderedList\')" title="Numbered list">1. List</button><button class="tn-tool-btn tn-format-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteAddRow('below')" title="नीचे Row">＋ Row</button><button class="tn-tool-btn tn-format-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteAddRow('above')" title="ऊपर Row">↑ Row</button><button class="tn-tool-btn tn-format-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteAddColumn('left')" title="बायाँ Column">← Col</button><button class="tn-tool-btn tn-format-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteAddColumn('right')" title="दायाँ Column">Col →</button><button class="tn-tool-btn tn-format-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteDeleteColumn()" title="Column हटाएँ">− Col</button><button class="tn-tool-btn tn-format-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteMergeCells()" title="Cells Merge करें">Merge</button><button class="tn-tool-btn tn-format-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteSplitCell()" title="Cell Split करें">Split</button><button class="tn-tool-btn tn-format-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteCellColor()" title="Cell का रंग">🎨 Cell</button><button class="tn-tool-btn tn-format-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteAddTable()" title="नई Table">＋ Table</button><button class="tn-tool-btn tn-format-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteFormat(\'justifyLeft\')" title="Align left">≡←</button><button class="tn-tool-btn tn-format-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteFormat(\'justifyCenter\')" title="Center">≡</button><button class="tn-tool-btn tn-format-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteFormat(\'justifyRight\')" title="Align right">→≡</button><button class="tn-tool-btn tn-format-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteFormat(\'undo\')" title="Undo">↶</button><button class="tn-tool-btn tn-format-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteFormat(\'redo\')" title="Redo">↷</button>':'')+'':'')+'</div>'+(type==='html'?'':'<h2 style="margin:14px 0 5px">'+esc(x.title)+'</h2><p class="muted">'+esc(x.category||x.unit||'Notes')+'</p>')+body;
 
  if(type==='text'){
   if(!$('textNotesPremiumStyle')){
@@ -2651,18 +2655,100 @@ function openGeneralStudyResource(id){
    const root=document.getElementById('textNoteContent');if(!root)return;
    let n=0;root.querySelectorAll('tbody tr').forEach(tr=>{const first=tr.cells[0];if(first&&!first.classList.contains('tn-delete-cell'))first.textContent=String(++n);});
   };
-  window.noteAddRow=function(){
+  window.noteCurrentCell=function(){
+   const root=document.getElementById('textNoteContent');if(!root)return null;
+   return root.querySelector('td.tn-cell-active,th.tn-cell-active')||root.querySelector('td.tn-cell-selected,th.tn-cell-selected')||null;
+  };
+  window.noteGrid=function(table){
+   const grid=[],rows=[...table.rows];
+   rows.forEach((row,ri)=>{grid[ri]=grid[ri]||[];let ci=0;
+    [...row.cells].forEach(cell=>{
+     while(grid[ri][ci])ci++;
+     const rs=Math.max(1,cell.rowSpan||1),cs=Math.max(1,cell.colSpan||1);
+     for(let r=ri;r<ri+rs;r++){grid[r]=grid[r]||[];for(let k=ci;k<ci+cs;k++)grid[r][k]=cell;}
+     ci+=cs;
+    });
+   });
+   return {grid,rows,cols:Math.max(0,...grid.map(r=>r.length))};
+  };
+  window.noteAddRow=function(where){
    const root=document.getElementById('textNoteContent');if(!root)return;
-   const sel=window.getSelection();let table=sel&&sel.anchorNode&&((sel.anchorNode.nodeType===1?sel.anchorNode:sel.anchorNode.parentElement)?.closest('table'));
+   const active=window.noteCurrentCell();let table=active&&active.closest('table');
    if(!table)table=root.querySelector('.tn-table-wrap:last-of-type table')||root.querySelector('table:last-of-type');
    if(!table){window.noteAddTable();return;}
-   let body=table.tBodies[0];if(!body)body=table.createTBody();
-   const tr=body.insertRow(-1),n=root.querySelectorAll('tbody tr').length;
-   const num=tr.insertCell(-1),fact=tr.insertCell(-1);
-   num.textContent=String(n);fact.contentEditable='true';fact.classList.add('tn-editable');
-   fact.style.minWidth='100px';fact.focus();
-   window.noteRenumberRows(table);
+   const {grid,rows,cols}=window.noteGrid(table);const row=active?active.parentElement:rows[rows.length-1];
+   const idx=Math.max(0,rows.indexOf(row)+(where==='above'?0:1));
+   const section=row.parentElement;const tr=section.insertRow(idx);
+   for(let i=0;i<cols;i++){const cell=tr.insertCell(-1);cell.contentEditable='true';cell.classList.add('tn-editable');}
+   window.noteRenumberRows(table);tr.cells[0]?.focus();
   };
+  window.noteAddColumn=function(where){
+   const active=window.noteCurrentCell();if(!active){alert('पहले टेबल के किसी सेल पर टैप करें।');return;}
+   const table=active.closest('table'),{grid,rows,cols}=window.noteGrid(table);
+   const r=rows.indexOf(active.parentElement),c=grid[r].indexOf(active);
+   const at=where==='left'?c:c+1;
+   rows.forEach((row,ri)=>{
+    const anchor=grid[ri][Math.min(at,Math.max(0,cols-1))];
+    if(anchor&&grid[ri][Math.max(0,at-1)]===anchor){anchor.colSpan=(anchor.colSpan||1)+1;return;}
+    const ref=anchor||row.cells[row.cells.length-1];
+    const cell=row.insertCell(ref?Array.prototype.indexOf.call(row.cells,ref)+(where==='right'&&anchor?0:0):row.cells.length);
+    cell.contentEditable='true';cell.classList.add('tn-editable');
+    if(row.parentElement.tagName==='THEAD')cell.textContent='नया कॉलम'; 
+   });
+  };
+  window.noteDeleteColumn=function(){
+   const active=window.noteCurrentCell();if(!active){alert('पहले जिस कॉलम को हटाना है उसमें टैप करें।');return;}
+   const table=active.closest('table'),{grid,rows}=window.noteGrid(table),r=rows.indexOf(active.parentElement),col=grid[r].indexOf(active);
+   if(!confirm('क्या चुना हुआ कॉलम हटाना है?'))return;
+   const done=new Set();
+   rows.forEach(row=>{const cell=grid[rows.indexOf(row)][col];if(!cell||done.has(cell))return;done.add(cell);if(cell.colSpan>1)cell.colSpan--;else cell.remove();});
+   root= document.getElementById('textNoteContent');window.noteRenumberRows(table);
+  };
+  window.noteMergeCells=function(){
+   const root=document.getElementById('textNoteContent');if(!root)return;
+   const cells=[...root.querySelectorAll('.tn-cell-selected')];if(cells.length<2){alert('Merge के लिए Shift दबाकर कम-से-कम दो पास-पास के Cells चुनें।');return;}
+   const table=cells[0].closest('table');if(cells.some(c=>c.closest('table')!==table)){alert('एक ही टेबल के सेल चुनें।');return;}
+   const {grid}=window.noteGrid(table),positions=[];
+   cells.forEach(cell=>grid.forEach((row,r)=>row.forEach((v,col)=>{if(v===cell)positions.push([r,col]);})));
+   const minR=Math.min(...positions.map(p=>p[0])),maxR=Math.max(...positions.map(p=>p[0])),minC=Math.min(...positions.map(p=>p[1])),maxC=Math.max(...positions.map(p=>p[1]));
+   for(let r=minR;r<=maxR;r++)for(let col=minC;col<=maxC;col++)if(!cells.includes(grid[r]?.[col])){alert('केवल आयताकार और साथ-साथ के Cells Merge किए जा सकते हैं।');return;}
+   const keeper=grid[minR][minC],texts=cells.map(cell=>cell.innerText.trim()).filter(Boolean);
+   keeper.textContent=texts.join(' | ');keeper.rowSpan=maxR-minR+1;keeper.colSpan=maxC-minC+1;
+   cells.forEach(cell=>{if(cell!==keeper)cell.remove();});
+   root.querySelectorAll('.tn-cell-selected,.tn-cell-active').forEach(el=>el.classList.remove('tn-cell-selected','tn-cell-active'));
+   keeper.classList.add('tn-cell-active');
+  };
+  window.noteSplitCell=function(){
+   const cell=window.noteCurrentCell();if(!cell){alert('पहले मर्ज किए हुए सेल पर टैप करें।');return;}
+   const rs=cell.rowSpan||1,cs=cell.colSpan||1;if(rs===1&&cs===1){alert('यह सेल मर्ज नहीं है।');return;}
+   const table=cell.closest('table'),row=cell.parentElement,ri=[...table.rows].indexOf(row),ci=[...row.cells].indexOf(cell),text=cell.innerText;
+   cell.rowSpan=1;cell.colSpan=1;cell.textContent=text;
+   for(let r=0;r<rs;r++){
+    const target=table.rows[ri+r];if(!target)continue;
+    for(let col=0;col<cs;col++){
+     if(r===0&&col===0)continue;
+     const blank=target.insertCell(Math.min(ci+col,target.cells.length));blank.contentEditable='true';blank.classList.add('tn-editable');
+    }
+   }
+  };
+  window.noteCellColor=function(){
+   const cell=window.noteCurrentCell();if(!cell){alert('पहले किसी सेल पर टैप करें।');return;}
+   const colors=['#203b5b','#34465f','#4b3b25','#263f35','#4a2934','#111827'];
+   const current=cell.dataset.colorIndex?Number(cell.dataset.colorIndex):0,next=(current+1)%colors.length;
+   cell.dataset.colorIndex=String(next);cell.style.background=colors[next];
+  };
+  window.noteSelectCell=function(cell,event){
+   const root=document.getElementById('textNoteContent');if(!root)return;
+   const table=cell.closest('table');
+   if(event.shiftKey){
+    const first=root.querySelector('.tn-cell-active')||cell;
+    if(first.closest('table')===table){
+     const {grid}=window.noteGrid(table),a=grid.flatMap((row,r)=>row.map((v,col)=>({v,r,col}))).find(x=>x.v===first),b=grid.flatMap((row,r)=>row.map((v,col)=>({v,r,col}))).find(x=>x.v===cell);
+     if(a&&b){const loR=Math.min(a.r,b.r),hiR=Math.max(a.r,b.r),loC=Math.min(a.col,b.col),hiC=Math.max(a.col,b.col);root.querySelectorAll('.tn-cell-selected').forEach(x=>x.classList.remove('tn-cell-selected'));for(let r=loR;r<=hiR;r++)for(let col=loC;col<=hiC;col++){const target=grid[r]?.[col];if(target)target.classList.add('tn-cell-selected');}}
+    }
+   }else{root.querySelectorAll('.tn-cell-selected').forEach(x=>x.classList.remove('tn-cell-selected'));root.querySelectorAll('.tn-cell-active').forEach(x=>x.classList.remove('tn-cell-active'));cell.classList.add('tn-cell-active');}
+  };
+  window.noteAddTable=function(){
   window.noteAddTable=function(){
    const root=document.getElementById('textNoteContent');if(!root)return;
    const wrap=document.createElement('div');wrap.className='tn-table-wrap';
@@ -2674,6 +2760,10 @@ function openGeneralStudyResource(id){
   window.toggleNotesEditMode=function(){
    const root=document.getElementById('textNoteContent');if(!root)return;
    root.querySelectorAll('h1,h2,h3,h4,p,li,thead th,tbody th,tbody td:not(.tn-delete-cell)').forEach(cell=>{cell.contentEditable=cell.contentEditable!=='true'?'true':'false';cell.classList.toggle('tn-editable',cell.contentEditable==='true');});
+   if(!root.dataset.cellSelectBound){
+    root.dataset.cellSelectBound='1';
+    root.addEventListener('click',event=>{const cell=event.target.closest('td,th');if(cell&&root.contains(cell)&&!cell.classList.contains('tn-delete-cell'))window.noteSelectCell(cell,event);});
+   }
    const del=root.querySelector('.tn-delete-mode');if(del)window.toggleNotesDeleteMode(false);
   };
   window.toggleNotesDeleteMode=function(force){
