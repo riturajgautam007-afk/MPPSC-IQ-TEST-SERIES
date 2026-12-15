@@ -2702,8 +2702,10 @@ function openGeneralStudyResource(id){
     const tag=node.tagName.toLowerCase();
     if(tag==='br')return ' ';
     const inner=[...node.childNodes].map(serializeInline).join('');
-    if(tag==='strong'||tag==='b')return '**'+inner+'**';
+    if(tag==='strong'||tag==='b'||/^h[1-6]$/.test(tag))return '**'+inner+'**';
     if(tag==='em'||tag==='i')return '*'+inner+'*';
+    if(tag==='u')return '__'+inner+'__';
+    if(tag==='ul'||tag==='ol')return [...node.children].filter(x=>x.tagName==='LI').map((li,i)=>(tag==='ol'?(i+1)+'. ':'• ')+serializeInline(li).trim()).join(' ; ');
     return inner;
    };
    const serializeBlock=el=>{
