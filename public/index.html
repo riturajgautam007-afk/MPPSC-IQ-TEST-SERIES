@@ -2814,7 +2814,6 @@ function openGeneralStudyResource(id){
    }else{root.querySelectorAll('.tn-cell-selected').forEach(x=>x.classList.remove('tn-cell-selected'));root.querySelectorAll('.tn-cell-active').forEach(x=>x.classList.remove('tn-cell-active'));cell.classList.add('tn-cell-active');}
   };
   window.noteAddTable=function(){
-  window.noteAddTable=function(){
    const root=document.getElementById('textNoteContent');if(!root)return;
    const wrap=document.createElement('div');wrap.className='tn-table-wrap';
    const table=document.createElement('table');
