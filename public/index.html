@@ -2540,7 +2540,7 @@ function renderGeneralStudies(){
 }
 window.openGeneralStudyResource=function(id){
  const x=resources.find(v=>Number(v.id)===Number(id));if(!x)return;
- const host=$('notesContentView'),type=String(x.resource_type||'pdf').trim().toLowerCase();
+ const host=$('notesContentView'),rawType=String(x.resource_type||'pdf').trim().toLowerCase(),type=(['txt','plain','plaintext','markdown','md'].includes(rawType)?'text':(['htm','webpage'].includes(rawType)?'html':rawType));
  window.activeTextNoteId=Number(x.id);
  let body='';
  if(type==='text')body='<div id="textNoteContent" class="text-note-premium"></div>';
@@ -2823,7 +2823,8 @@ window.openGeneralStudyResource=function(id){
    const cell=table.querySelector('tbody td[contenteditable="true"]');if(cell){cell.focus();const range=document.createRange();range.selectNodeContents(cell);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range);}
   };
   window.toggleNotesEditMode=function(){
-   const root=document.getElementById('textNoteContent');if(!root)return;
+   const root=document.getElementById('textNoteContent')||document.getElementById('htmlNoteContent');if(!root)return;
+   if(root.id==='htmlNoteContent'){const on=root.contentEditable!=='true';root.contentEditable=on?'true':'false';root.style.outline=on?'2px dashed #d3ad59':'none';root.querySelectorAll('td,th,p,li,h1,h2,h3,h4').forEach(el=>{el.contentEditable=on?'true':'false';el.classList.toggle('tn-editable',on);});return;}
    root.querySelectorAll('h1,h2,h3,h4,p,li,thead th,tbody th,tbody td:not(.tn-delete-cell)').forEach(cell=>{cell.contentEditable=cell.contentEditable!=='true'?'true':'false';cell.classList.toggle('tn-editable',cell.contentEditable==='true');});
    if(!root.dataset.cellSelectBound){
     root.dataset.cellSelectBound='1';
