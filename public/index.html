@@ -2584,7 +2584,9 @@ function openGeneralStudyResource(id){
   const isPipeRow=line=>line.includes('|')&&splitCells(line).length>=2;
   const factTable=items=>'<div class="tn-table-wrap"><table><thead><tr><th style="width:58px;text-align:center">क्र.</th><th>महत्वपूर्ण तथ्य / विवरण</th></tr></thead><tbody>'+items.map((v,i)=>'<tr><td>'+(i+1)+'</td><td>'+inlineMarkdown(v)+'</td></tr>').join('')+'</tbody></table></div>';
   let html='';
-  const hasStructuredMarkup=/^(?:#{1,6}\s|\|.*\||<table\b|[-*•▪◦]\s|\d+[.)、]\s)/m.test(raw);
+  // A legacy header marker may precede Markdown that has been joined to other text.
+  // Detect structural tokens anywhere in the body, not only at the start of a line.
+  const hasStructuredMarkup=/(?:#{1,6}\s)|(?:\|\s*[^|\n]+\s*\|)|(?:<table\b)|(?:^|\n)\s*[-*•▪◦]\s|(?:^|\n)\s*\d+[.)、]\s/m.test(raw);
   if(headerLine&&!hasStructuredMarkup){
    const legacyRows=lines.map(v=>v.trim()).filter(Boolean);
    if(legacyRows.length){
