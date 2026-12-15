@@ -2591,6 +2591,10 @@ function openGeneralStudyResource(id){
    .replace(/\\*\\*(.+?)\\*\\*/g,'<strong>$1</strong>')
    .replace(/__(.+?)__/g,'<strong>$1</strong>')
    .replace(/\\*(.+?)\\*/g,'<em>$1</em>')
+   // Safely render legacy HTML formatting tags that were stored as literal note text.
+   .replace(/&lt;(strong|b)&gt;([\\s\\S]*?)&lt;\\/(strong|b)&gt;/gi,'<strong>$2</strong>')
+   .replace(/&lt;(em|i)&gt;([\\s\\S]*?)&lt;\\/(em|i)&gt;/gi,'<em>$2</em>')
+   .replace(/&lt;u&gt;([\\s\\S]*?)&lt;\\/u&gt;/gi,'<u>$1</u>')
    .replace(/@@U@@([\\s\\S]*?)@@\/U@@/g,'<u>$1</u>')
    .replace(/@@C:(#[0-9a-f]{6})@@([\\s\\S]*?)@@\/C@@/gi,'<span style="color:$1">$2</span>')
    .replace(/@@H:(#[0-9a-f]{6})@@([\\s\\S]*?)@@\/H@@/gi,'<span style="background-color:$1">$2</span>')
