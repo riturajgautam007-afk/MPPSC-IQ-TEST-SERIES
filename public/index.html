@@ -2584,7 +2584,8 @@ function openGeneralStudyResource(id){
   const isPipeRow=line=>line.includes('|')&&splitCells(line).length>=2;
   const factTable=items=>'<div class="tn-table-wrap"><table><thead><tr><th style="width:58px;text-align:center">क्र.</th><th>महत्वपूर्ण तथ्य / विवरण</th></tr></thead><tbody>'+items.map((v,i)=>'<tr><td>'+(i+1)+'</td><td>'+inlineMarkdown(v)+'</td></tr>').join('')+'</tbody></table></div>';
   let html='';
-  if(headerLine){
+  const hasStructuredMarkup=/^(?:#{1,6}\s|\|.*\||<table\b|[-*•▪◦]\s|\d+[.)、]\s)/m.test(raw);
+  if(headerLine&&!hasStructuredMarkup){
    const legacyRows=lines.map(v=>v.trim()).filter(Boolean);
    if(legacyRows.length){
     html+='<div class="tn-table-wrap"><table><thead><tr><th>'+esc(tableHeaders[0]||'क्र.')+'</th><th>'+esc(tableHeaders[1]||'महत्वपूर्ण तथ्य / विवरण')+'</th></tr></thead><tbody>'+
