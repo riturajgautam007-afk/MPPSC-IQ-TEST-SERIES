@@ -2369,6 +2369,10 @@ window.loadGeneralStudies = async function(){
 .text-note-premium li{margin:6px 0;padding-left:3px;line-height:1.8}
 .text-note-premium hr{border:0;border-top:1px solid #756039;margin:16px 0}
 .text-note-premium .tn-editable{outline:1px dashed #d3ad59;outline-offset:-3px;border-radius:5px;background:#25334a!important;color:#f0f2f5!important}
+.text-note-premium.tn-editing-active{outline:2px solid #d4a83f;outline-offset:3px;border-radius:8px}
+.text-note-premium.tn-editing-active [contenteditable="true"]{min-height:28px;cursor:text;caret-color:#ffd84f;user-select:text;-webkit-user-select:text}
+.tn-toolbar .tn-edit-btn[aria-pressed="true"]{background:linear-gradient(135deg,#26734b,#17472f)!important;border-color:#73d69c!important}
+
 .text-note-premium th,.text-note-premium td{overflow-wrap:anywhere;word-break:normal}
 .tn-toolbar{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;margin:0 0 10px;overflow-x:auto;scrollbar-width:none}
 .tn-toolbar::-webkit-scrollbar{display:none}
@@ -2734,8 +2738,20 @@ function openGeneralStudyResource(id){
   window.noteDeleteColumn=function(){const root=document.getElementById('textNoteContent');if(!root)return;const table=root.querySelector('table');if(!table||!table.rows.length)return;const sel=window.getSelection(),node=sel&&sel.anchorNode,cell=node&&(node.nodeType===1?node:node.parentElement)?.closest('th,td');const index=cell?cell.cellIndex:table.rows[0].cells.length-1;if(table.rows[0].cells.length<=1)return;[...table.rows].forEach(r=>{if(r.cells[index])r.deleteCell(index);});};
   window.toggleNotesEditMode=function(){
    const root=document.getElementById('textNoteContent');if(!root)return;
-   root.querySelectorAll('h1,h2,h3,h4,p,li,thead th,tbody th,tbody td:not(.tn-delete-cell)').forEach(cell=>{cell.contentEditable=cell.contentEditable!=='true'?'true':'false';cell.classList.toggle('tn-editable',cell.contentEditable==='true');});
+   const turnOn=root.dataset.noteEditing!=='1';
+   root.dataset.noteEditing=turnOn?'1':'0';
+   root.querySelectorAll('h1,h2,h3,h4,p,li,th,td:not(.tn-delete-cell)').forEach(cell=>{
+    cell.contentEditable=turnOn?'true':'false';
+    cell.classList.toggle('tn-editable',turnOn);
+    cell.setAttribute('spellcheck','false');
+   });
+   const btn=document.querySelector('.tn-edit-btn');
+   if(btn){btn.textContent=turnOn?'✓ EDIT ON':'✎ EDIT';btn.setAttribute('aria-pressed',turnOn?'true':'false');}
+   root.classList.toggle('tn-editing-active',turnOn);
+   if(!turnOn){root.querySelectorAll('[contenteditable="true"]').forEach(el=>el.contentEditable='false');}
    const del=root.querySelector('.tn-delete-mode');if(del)window.toggleNotesDeleteMode(false);
+   const status=document.getElementById('tnEditStatus');
+   if(status)status.textContent=turnOn?'✎ एडिटिंग चालू है — टेक्स्ट/सेल पर टैप करके बदलाव करें।':'एडिटिंग बंद है।';
   };
   window.toggleNotesDeleteMode=function(force){
    const root=document.getElementById('textNoteContent');if(!root)return;
