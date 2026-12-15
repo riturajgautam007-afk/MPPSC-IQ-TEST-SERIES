@@ -2591,10 +2591,10 @@ function openGeneralStudyResource(id){
    .replace(/\\*\\*(.+?)\\*\\*/g,'<strong>$1</strong>')
    .replace(/__(.+?)__/g,'<strong>$1</strong>')
    .replace(/\\*(.+?)\\*/g,'<em>$1</em>')
-   .replace(/@@U@@([\\s\\S]*?)@@\\/U@@/g,'<u>$1</u>')
-   .replace(/@@C:(#[0-9a-f]{6})@@([\\s\\S]*?)@@\\/C@@/gi,'<span style="color:$1">$2</span>')
-   .replace(/@@H:(#[0-9a-f]{6})@@([\\s\\S]*?)@@\\/H@@/gi,'<span style="background-color:$1">$2</span>')
-   .replace(/@@S:((?:[8-9]|[1-4][0-9]|5[0-6])px)@@([\\s\\S]*?)@@\\/S@@/g,'<span style="font-size:$1">$2</span>');
+   .replace(/@@U@@([\\s\\S]*?)@@\/U@@/g,'<u>$1</u>')
+   .replace(/@@C:(#[0-9a-f]{6})@@([\\s\\S]*?)@@\/C@@/gi,'<span style="color:$1">$2</span>')
+   .replace(/@@H:(#[0-9a-f]{6})@@([\\s\\S]*?)@@\/H@@/gi,'<span style="background-color:$1">$2</span>')
+   .replace(/@@S:((?:[8-9]|[1-4][0-9]|5[0-6])px)@@([\\s\\S]*?)@@\/S@@/g,'<span style="font-size:$1">$2</span>');
   const splitCells=line=>line.trim().replace(/^\|/,'').replace(/\|$/,'').split(/(?<!\\)\|/).map(v=>v.trim().replace(/\\\|/g,'|'));
   const isTableDivider=line=>/^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/.test(line.trim());
   const isPipeRow=line=>line.includes('|')&&splitCells(line).length>=2;
