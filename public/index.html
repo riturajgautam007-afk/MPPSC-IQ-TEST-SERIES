@@ -2599,11 +2599,23 @@ function openGeneralStudyResource(id){
      continue;
     }
     if(/^[-*•▪◦]\s+/.test(t)){
-     const items=[];while(i<lines.length&&/^[-*•▪◦]\s+/.test(lines[i].trim())){items.push(lines[i].trim().replace(/^[-*•▪◦]\s+/,''));i++;}
+     const items=[];
+     while(i<lines.length){
+      if(!lines[i].trim()){i++;continue;}
+      const item=lines[i].trim();
+      if(!/^[-*•▪◦]\s+/.test(item))break;
+      items.push(item.replace(/^[-*•▪◦]\s+/,''));i++;
+     }
      html+=factTable(items);continue;
     }
     if(/^\d+[.)、]\s+/.test(t)){
-     const items=[];while(i<lines.length&&/^\d+[.)、]\s+/.test(lines[i].trim())){items.push(lines[i].trim().replace(/^\d+[.)、]\s+/,''));i++;}
+     const items=[];
+     while(i<lines.length){
+      if(!lines[i].trim()){i++;continue;}
+      const item=lines[i].trim();
+      if(!/^\d+[.)、]\s+/.test(item))break;
+      items.push(item.replace(/^\d+[.)、]\s+/,''));i++;
+     }
      html+=factTable(items);continue;
     }
     const paragraph=[t];i++;
