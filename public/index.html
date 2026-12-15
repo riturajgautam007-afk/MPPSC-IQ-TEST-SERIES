@@ -2361,6 +2361,14 @@ window.loadGeneralStudies = async function(){
   host.onclick=ev=>{const b=ev.target.closest('[data-fallback-open]');if(!b)return;const x=data.find(v=>Number(v.id)===Number(b.dataset.fallbackOpen));if(!x)return;const view=document.getElementById('notesContentView');if(!view)return;view.hidden=false;host.hidden=true;document.getElementById('generalstudies').classList.add('notes-reading-mode');const type=String(x.resource_type||'pdf').toLowerCase();let content='';if(type==='text'){
  const cssId='textNotesPremiumStyle';
  if(!document.getElementById(cssId)){const st=document.createElement('style');st.id=cssId;st.textContent=`.text-note-premium{width:100%;max-width:100%;padding:8px 0 14px;background:#0b111b;color:#e6eaf0;font-size:16px;line-height:1.72}.text-note-premium .tn-section{margin:12px 0;padding:11px 14px;border:1.5px solid #b99545;border-radius:12px;background:linear-gradient(135deg,#17263b,#101a2a);color:#f7d77e;font-weight:900;box-shadow:0 5px 18px rgba(0,0,0,.28)}.text-note-premium .tn-table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0 16px;border:1.5px solid #b99545;border-radius:13px;background:#111b2a;box-shadow:0 7px 22px rgba(0,0,0,.32)}.text-note-premium table{width:100%;min-width:100%;border-collapse:separate;border-spacing:0;table-layout:auto;background:#111b2a;color:#e6eaf0;border:0}.text-note-premium th{padding:12px 13px;background:linear-gradient(135deg,#213a59,#14263e);color:#ffdc82;text-align:left;font-size:15px;font-weight:900;border-right:1px solid #8f7139;border-bottom:1px solid #8f7139}.text-note-premium th:first-child{width:58px;min-width:58px;text-align:center}.text-note-premium td{padding:12px 13px;vertical-align:top;background:#121e2e;color:#e6eaf0;font-weight:500;border-right:1px solid #66552f;border-bottom:1px solid #66552f}.text-note-premium tr:nth-child(even) td{background:#18263a}.text-note-premium td:first-child{width:58px;min-width:58px;text-align:center;color:#d9bd75;font-weight:600;font-variant-numeric:tabular-nums}.text-note-premium td:last-child,.text-note-premium th:last-child{border-right:0}.text-note-premium tr:last-child td{border-bottom:0}.text-note-premium strong,.text-note-premium b{color:#ffdf83!important;font-weight:900!important}.text-note-premium strong{color:#f2ca68;font-weight:850}.text-note-premium .tn-empty{height:5px}
+.text-note-premium h1,.text-note-premium h2,.text-note-premium h3,.text-note-premium h4{margin:18px 0 10px;padding:10px 13px;border-left:4px solid #e2b94e;border-radius:8px;background:linear-gradient(135deg,#17263b,#101a2a);color:#ffda78;font-weight:900;line-height:1.45}
+.text-note-premium h1{font-size:22px}.text-note-premium h2{font-size:20px}.text-note-premium h3{font-size:18px}.text-note-premium h4{font-size:16px}
+.text-note-premium p{margin:9px 0 13px;color:#e6eaf0;line-height:1.85;overflow-wrap:anywhere}
+.text-note-premium ul,.text-note-premium ol{margin:8px 0 16px;padding-left:25px;color:#e6eaf0}
+.text-note-premium li{margin:6px 0;padding-left:3px;line-height:1.8}
+.text-note-premium hr{border:0;border-top:1px solid #756039;margin:16px 0}
+.text-note-premium .tn-editable{outline:1px dashed #d3ad59;outline-offset:-3px;border-radius:5px;background:#25334a!important;color:#f0f2f5!important}
+.text-note-premium th,.text-note-premium td{overflow-wrap:anywhere;word-break:normal}
 .tn-toolbar{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;margin:0 0 10px;overflow-x:auto;scrollbar-width:none}
 .tn-toolbar::-webkit-scrollbar{display:none}
 .tn-toolbar .tn-tool-back{flex:0 0 auto;min-height:34px!important;padding:6px 11px!important;font-size:12px!important;border-radius:9px!important}
@@ -2558,25 +2566,51 @@ function openGeneralStudyResource(id){
   let tableHeaders=['क्र.','महत्वपूर्ण तथ्य / विवरण'];
   const headerLine=raw.match(/^@@MPPSC_TABLE_HEADERS@@([^\n]*)(?:\n|$)/);
   if(headerLine){try{const h=JSON.parse(headerLine[1]);if(Array.isArray(h)&&h.length>=2)tableHeaders=h;}catch(e){}raw=raw.slice(headerLine[0].length);}
-  const lines=raw.split(/\n/);let rows=[],html='';
-  const flush=()=>{if(!rows.length)return;html+='<div class="tn-table-wrap"><table><thead><tr><th style="width:48px;text-align:center">'+esc(tableHeaders[0]||'क्र.')+'</th><th>'+esc(tableHeaders[1]||'महत्वपूर्ण तथ्य / विवरण')+'</th></tr></thead><tbody>'+rows.map((v,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(v).replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>')+'</td></tr>').join('')+'</tbody></table></div>';rows=[];};
-  const addHeading=t=>{flush();};
-  lines.forEach(line=>{
-   let t=line.trim();if(!t){flush();return;}
-   t=t.replace(/^[-•▪◦*]+\s*/,'');
-   const heading=t.match(/^(?:#{1,4}\s*)?(\d+[.)、]\s+)(.{2,100})$/);
-   if(heading&&!/[।.!?]$/.test(heading[2])){addHeading(heading[2].replace(/[：:]$/,''));return;}
-   if(/^#{1,4}\s+/.test(t)){addHeading(t.replace(/^#{1,4}\s+/,''));return;}
-   const parts=t.split(/\s+-\s+|\s*[•▪◦]\s*|(?<=।)\s+/u).map(v=>v.trim()).filter(Boolean);
-   parts.forEach((part,index)=>{
-    part=part.replace(/^[-•▪◦*]+\s*/,'').trim();
-    const sectionTitle=part.match(/^\d+[.)、]\s+(.{2,100})$/);
-    if(index===0&&sectionTitle&&!/[।.!?]$/.test(sectionTitle[1]))return;
-    part=part.replace(/^\d+[.)、-]\s*/,'').trim();
-    if(part)rows.push(part);
-   });
-  });
-  flush();root.innerHTML=html||'<p>इस नोट में प्रदर्शित करने योग्य सामग्री नहीं मिली।</p>';
+  const lines=raw.split(/\n/);
+  const inlineMarkdown=value=>esc(value)
+   .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+   .replace(/__(.+?)__/g,'<strong>$1</strong>')
+   .replace(/\*(.+?)\*/g,'<em>$1</em>');
+  const splitCells=line=>line.trim().replace(/^\|/,'').replace(/\|$/,'').split(/(?<!\\)\|/).map(v=>v.trim().replace(/\\\|/g,'|'));
+  const isTableDivider=line=>/^\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?$/.test(line.trim());
+  const isPipeRow=line=>line.includes('|')&&splitCells(line).length>=2;
+  let html='';
+  if(headerLine){
+   const legacyRows=lines.map(v=>v.trim()).filter(Boolean);
+   if(legacyRows.length){
+    html+='<div class="tn-table-wrap"><table><thead><tr><th>'+esc(tableHeaders[0]||'क्र.')+'</th><th>'+esc(tableHeaders[1]||'महत्वपूर्ण तथ्य / विवरण')+'</th></tr></thead><tbody>'+
+     legacyRows.map((v,i)=>'<tr><td>'+(i+1)+'</td><td>'+inlineMarkdown(v)+'</td></tr>').join('')+'</tbody></table></div>';
+   }
+  }else{
+   let i=0;
+   while(i<lines.length){
+    const t=lines[i].trim();
+    if(!t){i++;continue;}
+    const heading=t.match(/^(#{1,6})\s+(.+)$/);
+    if(heading){const level=Math.min(heading[1].length,4);html+='<h'+level+' class="tn-section">'+inlineMarkdown(heading[2])+'</h'+level+'>';i++;continue;}
+    if(/^(\*\s*\*\s*\*|-{3,}|_{3,})$/.test(t)){html+='<hr>';i++;continue;}
+    if(isPipeRow(t)&&i+1<lines.length&&isTableDivider(lines[i+1])){
+     const headers=splitCells(t);i+=2;const body=[];
+     while(i<lines.length&&isPipeRow(lines[i].trim())){body.push(splitCells(lines[i]));i++;}
+     const colCount=Math.max(headers.length,...body.map(r=>r.length));
+     html+='<div class="tn-table-wrap"><table><thead><tr>'+Array.from({length:colCount},(_,j)=>'<th>'+inlineMarkdown(headers[j]||'')+'</th>').join('')+'</tr></thead><tbody>'+
+      body.map(row=>'<tr>'+Array.from({length:colCount},(_,j)=>'<td>'+inlineMarkdown(row[j]||'')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+     continue;
+    }
+    if(/^[-*•▪◦]\s+/.test(t)){
+     const items=[];while(i<lines.length&&/^[-*•▪◦]\s+/.test(lines[i].trim())){items.push(lines[i].trim().replace(/^[-*•▪◦]\s+/,''));i++;}
+     html+='<ul>'+items.map(v=>'<li>'+inlineMarkdown(v)+'</li>').join('')+'</ul>';continue;
+    }
+    if(/^\d+[.)、]\s+/.test(t)){
+     const items=[];while(i<lines.length&&/^\d+[.)、]\s+/.test(lines[i].trim())){items.push(lines[i].trim().replace(/^\d+[.)、]\s+/,''));i++;}
+     html+='<ol>'+items.map(v=>'<li>'+inlineMarkdown(v)+'</li>').join('')+'</ol>';continue;
+    }
+    const paragraph=[t];i++;
+    while(i<lines.length&&lines[i].trim()&&!/^#{1,6}\s+/.test(lines[i].trim())&&!/^[-*•▪◦]\s+/.test(lines[i].trim())&&!/^\d+[.)、]\s+/.test(lines[i].trim())&&!(isPipeRow(lines[i].trim())&&i+1<lines.length&&isTableDivider(lines[i+1]))){paragraph.push(lines[i].trim());i++;}
+    html+='<p>'+inlineMarkdown(paragraph.join(' '))+'</p>';
+   }
+  }
+  root.innerHTML=html||'<p>इस नोट में प्रदर्शित करने योग्य सामग्री नहीं मिली।</p>';
   if(canEditText){
    root.querySelectorAll('tbody tr').forEach((tr,i)=>{tr.dataset.noteRow='1';tr.cells[0].textContent=String(i+1);});
   }
@@ -2586,13 +2620,13 @@ function openGeneralStudyResource(id){
    const root=document.getElementById('textNoteContent');if(!root)return;
    const sel=window.getSelection();if(!sel||sel.rangeCount===0)return;
    const range=sel.getRangeAt(0);if(!root.contains(range.commonAncestorContainer))return;
-   if(range.collapsed){const node=range.startContainer;const el=node.nodeType===1?node:node.parentElement;const cell=el&&el.closest('td[contenteditable="true"]');if(!cell)return;}
+   if(range.collapsed){const node=range.startContainer;const el=node.nodeType===1?node:node.parentElement;const editable=el&&el.closest('[contenteditable="true"]');if(!editable||!root.contains(editable))return;}
    document.execCommand('bold',false,null);
    root.querySelectorAll('strong,b').forEach(el=>{el.style.color='#ffdf83';el.style.fontWeight='900';});
   };
   window.toggleNotesEditMode=function(){
    const root=document.getElementById('textNoteContent');if(!root)return;
-   root.querySelectorAll('thead th,tbody td:not(.tn-delete-cell)').forEach(cell=>{cell.contentEditable=cell.contentEditable!=='true'?'true':'false';cell.classList.toggle('tn-editable',cell.contentEditable==='true');});
+   root.querySelectorAll('h1,h2,h3,h4,p,li,thead th,tbody th,tbody td:not(.tn-delete-cell)').forEach(cell=>{cell.contentEditable=cell.contentEditable!=='true'?'true':'false';cell.classList.toggle('tn-editable',cell.contentEditable==='true');});
    const del=root.querySelector('.tn-delete-mode');if(del)window.toggleNotesDeleteMode(false);
   };
   window.toggleNotesDeleteMode=function(force){
@@ -2615,11 +2649,32 @@ function openGeneralStudyResource(id){
   window.saveTextNote=async function(){
    const root=document.getElementById('textNoteContent'),id=window.activeTextNoteId;
    const item=resources.find(v=>Number(v.id)===Number(id));if(!root||!item)return;
-   const headers=[...root.querySelectorAll('thead th')].map(th=>th.innerText.trim());
-   const serializeCell=cell=>{const walk=node=>{if(node.nodeType===3)return node.nodeValue||'';if(node.nodeType!==1)return '';const tag=node.tagName.toLowerCase();if(tag==='br')return ' ';const inner=[...node.childNodes].map(walk).join('');return (tag==='strong'||tag==='b')?'**'+inner+'**':inner;};return walk(cell).replace(/[\\t ]+/g,' ').trim();};
-   const rows=[...root.querySelectorAll('tbody tr')].map(tr=>serializeCell(tr.cells[1]||document.createElement('td'))).filter(Boolean);
-   if(!rows.length)return;
-   const content='@@MPPSC_TABLE_HEADERS@@'+JSON.stringify(headers)+'\n'+rows.join('\n');
+   const serializeInline=node=>{
+    if(node.nodeType===3)return node.nodeValue||'';
+    if(node.nodeType!==1)return '';
+    const tag=node.tagName.toLowerCase();
+    if(tag==='br')return ' ';
+    const inner=[...node.childNodes].map(serializeInline).join('');
+    if(tag==='strong'||tag==='b')return '**'+inner+'**';
+    if(tag==='em'||tag==='i')return '*'+inner+'*';
+    return inner;
+   };
+   const serializeBlock=el=>{
+    const tag=el.tagName.toLowerCase();
+    if(tag==='table'){
+     const rows=[...el.querySelectorAll('tr')].map(tr=>[...tr.cells].filter(c=>!c.classList.contains('tn-delete-cell')).map(serializeInline).map(v=>v.trim()));
+     if(!rows.length)return '';
+     const widths=Math.max(...rows.map(r=>r.length));
+     const line=row=>'| '+Array.from({length:widths},(_,i)=>row[i]||'').join(' | ')+' |';
+     return [line(rows[0]),'| '+Array(widths).fill('---').join(' | ')+' |',...rows.slice(1).map(line)].join('\n');
+    }
+    if(tag==='ul'||tag==='ol')return [...el.children].filter(x=>x.tagName==='LI').map((li,i)=>(tag==='ol'?(i+1)+'. ':'- ')+serializeInline(li).trim()).join('\n');
+    if(/^h[1-4]$/.test(tag))return '#'.repeat(Number(tag[1]))+' '+serializeInline(el).trim();
+    if(tag==='hr')return '---';
+    return serializeInline(el).trim();
+   };
+   const content=[...root.children].map(serializeBlock).filter(Boolean).join('\n\n');
+   if(!content.trim())return;
    const saveBtn=document.querySelector('.tn-save-btn');if(saveBtn&&saveBtn.dataset.saving==='1')return;if(saveBtn){saveBtn.dataset.saving='1';saveBtn.disabled=true;saveBtn.textContent='…';}window.showNoteSaveToast('बदलाव सेव हो रहे हैं…',false);
    try{
     await api('/admin/resources/'+encodeURIComponent(id),{method:'PUT',body:JSON.stringify({title:item.title,category:item.category||item.unit||'Notes',resource_type:'text',content,published:item.published!==false})});
