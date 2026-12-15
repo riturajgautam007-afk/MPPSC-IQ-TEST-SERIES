@@ -2540,7 +2540,7 @@ function renderGeneralStudies(){
 }
 function openGeneralStudyResource(id){
  const x=resources.find(v=>Number(v.id)===Number(id));if(!x)return;
- const host=$('notesContentView'),type=String(x.resource_type||'pdf').toLowerCase();
+ const host=$('notesContentView'),type=String(x.resource_type||'pdf').trim().toLowerCase();
  window.activeTextNoteId=Number(x.id);
  let body='';
  if(type==='text')body='<div id="textNoteContent" class="text-note-premium"></div>';
@@ -2570,7 +2570,7 @@ function openGeneralStudyResource(id){
   }
   const root=$('textNoteContent');let raw=String(x.content||'');
   // Accept both real line breaks and escaped \n sequences from older saves.
-  raw=raw.replace(/\r\n?/g,'\n').replace(/\\r\\n|\\n/g,'\n');
+  raw=raw.replace(/\r\n?/g,'\n').replace(/\\+r?\\n/g,'\n');
   let tableHeaders=['क्र.','महत्वपूर्ण तथ्य / विवरण'];
   const headerLine=raw.match(/^@@MPPSC_TABLE_HEADERS@@([^\n]*)(?:\n|$)/);
   if(headerLine){try{const h=JSON.parse(headerLine[1]);if(Array.isArray(h)&&h.length>=2)tableHeaders=h;}catch(e){}raw=raw.slice(headerLine[0].length);}
