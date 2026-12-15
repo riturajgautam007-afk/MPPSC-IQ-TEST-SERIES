@@ -2598,8 +2598,8 @@ function openGeneralStudyResource(id){
     const heading=t.match(/^(#{1,6})\s+(.+)$/);
     if(heading){const level=Math.min(heading[1].length,4);html+='<h'+level+' class="tn-section">'+inlineMarkdown(heading[2])+'</h'+level+'>';i++;continue;}
     if(/^(\*\s*\*\s*\*|-{3,}|_{3,})$/.test(t)){html+='<hr>';i++;continue;}
-    if(/^<table\\b/i.test(t)){
-     const block=[];while(i<lines.length){block.push(lines[i]);if(/<\\/table>/i.test(lines[i])){i++;break;}i++;}
+    if(/^<table\b/i.test(t)){
+     const block=[];while(i<lines.length){block.push(lines[i]);if(/<\/table>/i.test(lines[i])){i++;break;}i++;}
      const parsed=new DOMParser().parseFromString(block.join(' '),'text/html'),sourceTable=parsed.querySelector('table');
      if(sourceTable){
       const safeTable=document.createElement('table');
