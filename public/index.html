@@ -2661,8 +2661,9 @@ function openGeneralStudyResource(id){
    };
    const serializeBlock=el=>{
     const tag=el.tagName.toLowerCase();
-    if(tag==='table'){
-     const rows=[...el.querySelectorAll('tr')].map(tr=>[...tr.cells].filter(c=>!c.classList.contains('tn-delete-cell')).map(serializeInline).map(v=>v.trim()));
+    const table=tag==='table'?el:el.querySelector('table');
+    if(table){
+     const rows=[...table.querySelectorAll('tr')].map(tr=>[...tr.cells].filter(c=>!c.classList.contains('tn-delete-cell')).map(serializeInline).map(v=>v.trim()));
      if(!rows.length)return '';
      const widths=Math.max(...rows.map(r=>r.length));
      const line=row=>'| '+Array.from({length:widths},(_,i)=>row[i]||'').join(' | ')+' |';
