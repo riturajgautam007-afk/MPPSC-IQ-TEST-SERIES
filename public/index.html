@@ -2672,9 +2672,8 @@ function openGeneralStudyResource(id){
    root.querySelectorAll('strong,b').forEach(el=>{el.style.color='#ffdf83';el.style.fontWeight='900';});
   };
   window.noteRenumberRows=function(table){
-   const target=table||document.getElementById('textNoteContent')?.querySelector('table');
-   if(!target)return;
-   let n=0;[...target.querySelectorAll('tbody tr')].forEach(tr=>{const first=[...tr.cells].find(cell=>!cell.classList.contains('tn-delete-cell'));if(first&&first.tagName==='TD')first.textContent=String(++n);});
+   const root=document.getElementById('textNoteContent');if(!root)return;
+   let n=0;root.querySelectorAll('tbody tr').forEach(tr=>{const first=tr.cells[0];if(first&&!first.classList.contains('tn-delete-cell'))first.textContent=String(++n);});
   };
   window.noteCurrentCell=function(){
    const root=document.getElementById('textNoteContent');if(!root)return null;
@@ -2867,21 +2866,15 @@ function openGeneralStudyResource(id){
     const tag=el.tagName.toLowerCase();
     const table=tag==='table'?el:el.querySelector('table');
     if(table){
-     const safeStyle=(style,allowed)=>{
-      const out=[];
-      allowed.forEach(key=>{const value=style&&style.getPropertyValue(key);if(value&&/^(#[0-9a-f]{3,8}|[a-z]{3,20}|rgba?\\([0-9.,% ]+\\)|[0-9.]+px|left|right|center|justify)$/i.test(value.trim()))out.push(key+':'+value.trim());});
-      return out.length?' style="'+out.join(';')+'"':'';
-     };
      const serializeHtmlInline=node=>{
       if(node.nodeType===3)return esc(node.nodeValue||'');
       if(node.nodeType!==1)return '';
       const name=node.tagName.toLowerCase(),inner=[...node.childNodes].map(serializeHtmlInline).join('');
       if(['strong','b','em','i','u'].includes(name))return '<'+name+'>'+inner+'</'+name+'>';
-      if(name==='span')return '<span'+safeStyle(node.style,['color','font-size','background-color'])+'>'+inner+'</span>';
       if(name==='br')return '<br>';
       return inner;
      };
-     const rows=[...table.querySelectorAll('tr')].map(tr=>'<tr>'+[...tr.cells].filter(cell=>!cell.classList.contains('tn-delete-cell')).map(cell=>{const tag=cell.tagName.toLowerCase()==='th'?'th':'td';return '<'+tag+(cell.colSpan>1?' colspan="'+cell.colSpan+'"':'')+(cell.rowSpan>1?' rowspan="'+cell.rowSpan+'"':'')+safeStyle(cell.style,['background-color','text-align','width'])+'>'+serializeHtmlInline(cell)+'</'+tag+'>';}).join('')+'</tr>');
+     const rows=[...table.querySelectorAll('tr')].map(tr=>'<tr>'+[...tr.cells].filter(cell=>!cell.classList.contains('tn-delete-cell')).map(cell=>{const tag=cell.tagName.toLowerCase()==='th'?'th':'td';return '<'+tag+(cell.colSpan>1?' colspan="'+cell.colSpan+'"':'')+(cell.rowSpan>1?' rowspan="'+cell.rowSpan+'"':'')+'>'+serializeHtmlInline(cell)+'</'+tag+'>';}).join('')+'</tr>');
      if(!rows.length)return '';
      return '<table>'+rows.join('')+'</table>';
     }
@@ -2896,11 +2889,8 @@ function openGeneralStudyResource(id){
    try{
     await api('/admin/resources/'+encodeURIComponent(id),{method:'PUT',body:JSON.stringify({title:item.title,category:item.category||item.unit||'Notes',resource_type:'text',content,published:item.published!==false})});
     item.content=content;window.showNoteSaveToast('✓ बदलाव सेव हो गए',false);
-    root.querySelectorAll('table').forEach(table=>window.noteRenumberRows(table));
-    root.querySelectorAll('[contenteditable="true"]').forEach(el=>{el.contentEditable='false';el.classList.remove('tn-editable');});
-    root.classList.remove('tn-delete-mode');root.dataset.cellSelectionMode='0';
-    root.querySelectorAll('.tn-delete-cell').forEach(cell=>cell.remove());
-    root.querySelectorAll('.tn-cell-selected,.tn-cell-active').forEach(cell=>cell.classList.remove('tn-cell-selected','tn-cell-active'));
+    root.querySelectorAll('tbody tr').forEach((tr,i)=>{tr.cells[0].textContent=String(i+1);const cell=tr.cells[1];if(cell){cell.contentEditable='false';cell.classList.remove('tn-editable');}});
+    root.classList.remove('tn-delete-mode');root.querySelectorAll('.tn-delete-cell').forEach(c=>c.remove());
    }catch(e){window.showNoteSaveToast('सेव नहीं हुआ — दोबारा प्रयास करें',true);console.error('Text note save failed',e);}
    finally{if(saveBtn){saveBtn.disabled=false;saveBtn.textContent='SAVE';delete saveBtn.dataset.saving;}}
   };
