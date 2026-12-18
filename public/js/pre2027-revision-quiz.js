@@ -87,7 +87,7 @@ async function setUnit(n){
  if(saved&&restoreUnitSession(n,saved)){}
  else{
   activeUnit=n;isMixedMode=false;isUnitShuffled=false;
-  DATA=(UNIT_DATA_MAP[n]||[]).map((q,i)=>({...q,__unit:n,__qid:`\${n}:\${i}`}));
+  DATA=(UNIT_DATA_MAP[n]||[]).map((q,i)=>({...q,__unit:n,__qid:`${n}:${i}`}));
   resetQuizState();
  }
  updateUnitButtons(n);
