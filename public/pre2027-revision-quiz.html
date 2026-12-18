@@ -850,6 +850,23 @@ body>.topsticky>.langbar>#moreOptionsNotice:not([hidden]){
      render();
      scheduleRevisionProgressSync();
      window.scrollTo({top:0,behavior:'smooth'});
+     // First-open safeguard for WebViews that paint the unit header before question cards.
+     const ensureUnitQuestionsVisible=()=>{
+       try{
+         if(activeUnit!==n || isMixedMode) return;
+         const box=document.getElementById('questions');
+         if(box && !box.querySelector('.card')){
+           const items=UNIT_DATA_MAP[n]||[];
+           if((!Array.isArray(DATA)||!DATA.length) && items.length){
+             DATA=items.map((q,i)=>({...q,__unit:n,__qid:`${n}:${i}`}));
+           }
+           render();
+         }
+       }catch(e){console.warn('Unit first-render retry:',e);}
+     };
+     requestAnimationFrame(ensureUnitQuestionsVisible);
+     setTimeout(ensureUnitQuestionsVisible,180);
+     setTimeout(ensureUnitQuestionsVisible,650);
      if(!questionBankAdditionsLoaded && !syncRunning){
        syncRunning=true;
        originalLoad().then(()=>{
