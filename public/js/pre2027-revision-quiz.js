@@ -79,7 +79,25 @@ function performanceSummary(){const records=Object.values(performanceData.questi
 DATA=UNIT2_DATA.map((q,i)=>({...q,__unit:2,__qid:`2:${i}`}));
 function resetQuizState(){answers={};page=0;currentIndex=0;reviewMode=false;reviewIds=[];reviewPos=0;unitWrongMode=false;clearTimeout(autoTimer);}
 function updateUnitButtons(n){for(let i=1;i<=10;i++){const b=document.getElementById('unit'+i+'Btn');if(b)b.classList.toggle('active',i===n);}const pyq=document.getElementById('pyqBtn');if(pyq)pyq.classList.toggle('active',n===11);const analysis=document.getElementById('analysisBtn');if(analysis)analysis.classList.toggle('active',n===12);}
-async function setUnit(n){revisionUnitManuallySelected=true;await loadQuestionBankAdditions().catch(()=>{});persistRevisionLocalSession();if(activeUnit>=1&&activeUnit<=10)scheduleRevisionProgressSync();const saved=revisionUnitSessions[String(n)];if(saved&&restoreUnitSession(n,saved)){}else{activeUnit=n;isMixedMode=false;isUnitShuffled=false;DATA=(UNIT_DATA_MAP[n]||[]).map((q,i)=>({...q,__unit:n,__qid:`${n}:${i}`}));resetQuizState();}updateUnitButtons(n);document.querySelector('.title').textContent='MPPSC PRE 2027 PROGRAM';render();scheduleRevisionProgressSync();window.scrollTo({top:0,behavior:'auto'});}
+async function setUnit(n){
+ revisionUnitManuallySelected=true;
+ persistRevisionLocalSession();
+ if(activeUnit>=1&&activeUnit<=10)scheduleRevisionProgressSync();
+ const saved=revisionUnitSessions[String(n)];
+ if(saved&&restoreUnitSession(n,saved)){}
+ else{
+  activeUnit=n;isMixedMode=false;isUnitShuffled=false;
+  DATA=(UNIT_DATA_MAP[n]||[]).map((q,i)=>({...q,__unit:n,__qid:`\${n}:\${i}`}));
+  resetQuizState();
+ }
+ updateUnitButtons(n);
+ document.querySelector('.title').textContent='MPPSC PRE 2027 PROGRAM';
+ render();
+ scheduleRevisionProgressSync();
+ window.scrollTo({top:0,behavior:'auto'});
+ // Load server additions in the background; never block the first local render.
+ loadQuestionBankAdditions().catch(()=>{});
+}
 function setPYQs(){activeUnit=11;isMixedMode=false;isUnitShuffled=false;DATA=[];resetQuizState();updateUnitButtons(0);document.getElementById('pyqBtn').classList.add('active');document.querySelector('.title').textContent='MPPSC PRE 2027 | PREVIOUS YEAR QUESTIONS (PYQs)';render();window.scrollTo({top:0,behavior:'auto'});}
 async function showAnalysis(){await loadQuestionBankAdditions().catch(()=>{});activeUnit=12;isMixedMode=false;isUnitShuffled=false;DATA=[];resetQuizState();updateUnitButtons(12);document.querySelector('.title').textContent='MPPSC PRE 2027 PROGRAM';render();window.scrollTo({top:0,behavior:'auto'});}
 function shuffleArray(items){const a=items.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
