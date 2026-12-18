@@ -2166,6 +2166,41 @@ body>.topsticky>#unitbar>button{
 }
 </style>
 
+
+<style id="mppsc-viewport-edge-anchor-v12">
+/* Anchor both visible panel borders to the viewport, not the padded sticky content box. */
+body>.topsticky>.header,
+body>.topsticky>#unitbar{
+  position:relative!important;
+  left:50%!important;
+  right:auto!important;
+  transform:translateX(-50%)!important;
+  width:calc(100vw - 8px)!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  box-sizing:border-box!important;
+}
+body>.topsticky>.header{
+  margin-top:7px!important;
+  margin-bottom:8px!important;
+}
+body>.topsticky>#unitbar{
+  margin-top:0!important;
+  margin-bottom:8px!important;
+  display:grid!important;
+  grid-template-columns:repeat(6,minmax(0,1fr))!important;
+  overflow:hidden!important;
+}
+body>.topsticky>#unitbar>button{
+  min-width:0!important;
+  max-width:100%!important;
+  box-sizing:border-box!important;
+  transform:none!important;
+}
+</style>
+
 </body>
 </html>
 
