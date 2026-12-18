@@ -2434,6 +2434,61 @@ Object.assign(window,{setUnit,setPYQs,showAnalysis,setLang,changePage,showWrong,
     #revisionQuizNative #revisionQuizRoot.quiz-unit-menu .unitbar{display:grid!important}
   `;
   document.head.appendChild(unitPickerVisibility);
+  /* Direct-root override: prior ancestor-scoped rules did not match the mounted quiz. */
+  const unitGridFinal=document.createElement('style');
+  unitGridFinal.id='mppsc-unit-grid-direct-final';
+  unitGridFinal.textContent=`
+    html body #revisionQuizRoot.quiz-unit-menu #unitbar,
+    html body #revisionQuizRoot.quiz-unit-menu .unitbar{
+      display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+      grid-template-rows:repeat(3,40px)!important;grid-auto-rows:40px!important;
+      gap:5px!important;padding:6px!important;margin:4px 0 6px!important;
+      height:auto!important;min-height:0!important;max-height:none!important;
+      overflow:visible!important;align-content:start!important;
+    }
+    html body #revisionQuizRoot.quiz-unit-menu #unitbar>button,
+    html body #revisionQuizRoot.quiz-unit-menu .unitbar>button{
+      display:flex!important;align-items:center!important;justify-content:center!important;
+      width:100%!important;min-width:0!important;height:40px!important;
+      min-height:40px!important;max-height:40px!important;margin:0!important;
+      padding:2px!important;border-radius:8px!important;font-size:10px!important;
+      line-height:1.05!important;gap:0!important;box-shadow:none!important;
+    }
+    html body #revisionQuizRoot.quiz-unit-menu #unitbar .native-unit-icon{display:none!important}
+    html body #revisionQuizRoot.quiz-unit-menu #nativeQuizLanguage{
+      display:grid!important;position:relative!important;top:auto!important;bottom:auto!important;
+      grid-template-columns:repeat(4,minmax(0,1fr))!important;
+      grid-template-rows:repeat(2,28px)!important;grid-auto-rows:28px!important;
+      gap:4px!important;padding:5px!important;margin:5px 0!important;
+      height:auto!important;min-height:0!important;max-height:none!important;
+      overflow:visible!important;box-shadow:none!important;backdrop-filter:none!important;
+      -webkit-backdrop-filter:none!important;
+    }
+    html body #revisionQuizRoot.quiz-unit-menu #nativeQuizLanguage>button{
+      display:flex!important;position:relative!important;grid-column:auto!important;grid-row:auto!important;
+      width:100%!important;min-width:0!important;height:28px!important;
+      min-height:28px!important;max-height:28px!important;margin:0!important;
+      padding:1px 2px!important;border-radius:7px!important;font-size:9px!important;
+      line-height:1!important;white-space:nowrap!important;box-shadow:none!important;
+    }
+    @media(max-width:520px){
+      html body #revisionQuizRoot.quiz-unit-menu #unitbar,
+      html body #revisionQuizRoot.quiz-unit-menu .unitbar{
+        grid-template-rows:repeat(3,38px)!important;grid-auto-rows:38px!important;
+      }
+      html body #revisionQuizRoot.quiz-unit-menu #unitbar>button,
+      html body #revisionQuizRoot.quiz-unit-menu .unitbar>button{
+        height:38px!important;min-height:38px!important;max-height:38px!important;
+      }
+      html body #revisionQuizRoot.quiz-unit-menu #nativeQuizLanguage{
+        grid-template-rows:repeat(2,27px)!important;grid-auto-rows:27px!important;
+      }
+      html body #revisionQuizRoot.quiz-unit-menu #nativeQuizLanguage>button{
+        height:27px!important;min-height:27px!important;max-height:27px!important;
+      }
+    }
+  `;
+  document.head.appendChild(unitGridFinal);
   root.appendChild(runner);
  }catch(error){nativeRevisionQuizReady=false;host.innerHTML='<div class="notice" role="alert"><strong>क्विज़ लोड नहीं हो सका।</strong><p>'+esc(error.message||'कृपया इंटरनेट कनेक्शन जाँचें।')+'</p><button type="button" class="quiz-load-retry" onclick="mountNativeRevisionQuiz()">↻ दोबारा प्रयास करें</button></div>';console.error('Native quiz build failed',error);}})();
 }
