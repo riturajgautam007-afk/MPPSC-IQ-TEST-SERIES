@@ -93,6 +93,18 @@ async function setUnit(n){
  updateUnitButtons(n);
  document.querySelector('.title').textContent='MPPSC PRE 2027 PROGRAM';
  render();
+ // Android WebView first-open recovery: retry if the first paint omitted question cards.
+ const ensureFirstUnitPaint=()=>{
+  try{
+   if(activeUnit!==n||isMixedMode||!Array.isArray(DATA)||!DATA.length)return;
+   const box=document.getElementById('questions');
+   if(box&&!box.querySelector('.card'))render();
+  }catch(e){console.warn('First unit render retry failed:',e);}
+ };
+ requestAnimationFrame(ensureFirstUnitPaint);
+ setTimeout(ensureFirstUnitPaint,120);
+ setTimeout(ensureFirstUnitPaint,350);
+ setTimeout(ensureFirstUnitPaint,800);
  scheduleRevisionProgressSync();
  window.scrollTo({top:0,behavior:'auto'});
  // Load server additions in the background; never block the first local render.
