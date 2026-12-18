@@ -2131,3 +2131,42 @@ html,body{max-width:100%!important;overflow-x:hidden!important}
   }
 }
 </style>
+
+
+<style id="mppsc-header-edge-and-brand-cleanup-v2">
+/* Align the top brand panel with the unit-navigation frame and remove decorative stars. */
+body>.topsticky{
+  padding:5px!important;
+  box-sizing:border-box!important;
+}
+body>.topsticky>.header{
+  width:100%!important;
+  max-width:100%!important;
+  margin:0 0 6px!important;
+  box-sizing:border-box!important;
+  border:2px solid var(--iq-gold,#e9c96c)!important;
+  border-radius:20px!important;
+}
+body>.topsticky>.header .brand:before,
+body>.topsticky>.header .brand:after{
+  content:none!important;
+  display:none!important;
+  margin:0!important;
+}
+body>.topsticky>.header .brand{
+  letter-spacing:1.5px!important;
+  padding-left:18px!important;
+  padding-right:18px!important;
+}
+@media(max-width:600px){
+  body>.topsticky{padding:4px!important}
+  body>.topsticky>.header{
+    margin:0 0 5px!important;
+    border-radius:16px!important;
+  }
+  body>.topsticky>.header .brand{
+    padding-left:14px!important;
+    padding-right:14px!important;
+  }
+}
+</style>
