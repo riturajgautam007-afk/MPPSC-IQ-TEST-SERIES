@@ -2168,14 +2168,14 @@ body>.topsticky>#unitbar>button{
 
 
 <style id="mppsc-viewport-edge-anchor-v12">
-/* Anchor both visible panel borders to the viewport, not the padded sticky content box. */
+/* Match the header + unit panel outer edges to the gold vertical page frame (body::after inset:3px). */
 body>.topsticky>.header,
 body>.topsticky>#unitbar{
   position:relative!important;
   left:50%!important;
   right:auto!important;
   transform:translateX(-50%)!important;
-  width:calc(100vw - 8px)!important;
+  width:calc(100vw - 6px)!important;
   max-width:none!important;
   min-width:0!important;
   margin-left:0!important;
