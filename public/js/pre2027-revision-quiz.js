@@ -102,8 +102,10 @@ async function setUnit(n){
   requestAnimationFrame(()=>{
    if(activeUnit!==n||isMixedMode)return;
    if(box&&!box.querySelector('.card,.one-liner-card')){
+    const answersByQuestionId=new Map((DATA||[]).map((q,i)=>[String(q&&q.__qid||''),answers[i]]).filter(([id,value])=>id&&value!==undefined));
     DATA=base.map((q,i)=>({...q,__unit:n,__qid:`${n}:${i}`}));
-    answers={};currentIndex=0;page=0;reviewMode=false;reviewIds=[];reviewPos=0;unitWrongMode=false;
+    answers={};DATA.forEach((q,i)=>{const value=answersByQuestionId.get(q.__qid);if(value!==undefined)answers[i]=value;});
+    currentIndex=Math.min(Math.max(0,currentIndex||0),Math.max(0,DATA.length-1));page=Math.floor(currentIndex/PER);reviewMode=false;reviewIds=[];reviewPos=0;unitWrongMode=false;
     try{render();}catch(e){console.error('Clean unit render retry failed:',e);}
    }
   });
