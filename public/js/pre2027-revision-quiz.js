@@ -241,18 +241,31 @@ function programAnalysisHTML(){
 }
 
 let analysisTab='overview';
-function setAnalysisTab(tab){analysisTab=tab;document.querySelectorAll('.analysis-tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));document.querySelectorAll('.analysis-pane').forEach(p=>p.classList.toggle('active',p.dataset.pane===tab));}
+function setAnalysisTab(tab){
+ analysisTab=tab;
+ document.querySelectorAll('.analysis-tab').forEach(b=>{const active=b.dataset.tab===tab;b.classList.toggle('active',active);b.setAttribute('aria-selected',active?'true':'false');});
+ document.querySelectorAll('.analysis-pane').forEach(p=>{const active=p.dataset.pane===tab;p.classList.toggle('active',active);p.style.display=active?'block':'none';});
+}
 function downloadMistakesCSV(){const a=performanceSummary();const head=lang==='hi'?['यूनिट','प्रश्न','गलत प्रयास','सही प्रयास','सही उत्तर']:['Unit','Question','Wrong Attempts','Correct Attempts','Correct Answer'];const rows=a.allMistakes.map(m=>[m.unit,m.question,m.wrong,m.correct,m.rightAnswer]);const csv='\uFEFF'+[head,...rows].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='MPPSC_IQ_Wrong_Questions.csv';document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);}
 let html2canvasLoader=null;
 function ensureHtml2Canvas(){
  if(window.html2canvas)return Promise.resolve(window.html2canvas);
  if(html2canvasLoader)return html2canvasLoader;
+ const sources=[
+  'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
+  'https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js',
+  'https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js'
+ ];
  html2canvasLoader=new Promise((resolve,reject)=>{
-  const sc=document.createElement('script');
-  sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
-  sc.onload=()=>window.html2canvas?resolve(window.html2canvas):reject(new Error('PNG library unavailable'));
-  sc.onerror=()=>reject(new Error('PNG library could not be loaded'));
-  document.head.appendChild(sc);
+  let index=0;
+  const loadNext=()=>{
+   if(window.html2canvas)return resolve(window.html2canvas);
+   if(index>=sources.length)return reject(new Error('PNG library could not be loaded from available sources'));
+   const sc=document.createElement('script');sc.src=sources[index++];sc.async=true;
+   sc.onload=()=>window.html2canvas?resolve(window.html2canvas):loadNext();
+   sc.onerror=loadNext;document.head.appendChild(sc);
+  };
+  loadNext();
  });
  return html2canvasLoader;
 }
@@ -263,10 +276,16 @@ async function downloadUltraPNG(targetId,fileBase){
  buttons.forEach(b=>{b.disabled=true;if(b.dataset.busy!=='1'){b.dataset.oldText=b.textContent;b.textContent='PNG तैयार हो रही है…';b.dataset.busy='1';}});
  try{
   const capture=await ensureHtml2Canvas();
-  const canvas=await capture(target,{scale:3,useCORS:true,allowTaint:false,backgroundColor:'#0b1424',logging:false,scrollX:0,scrollY:0,windowWidth:Math.max(document.documentElement.clientWidth,target.scrollWidth),onclone:(doc)=>{const el=doc.querySelector('.'+targetId);if(el){el.style.transform='none';el.style.maxWidth=getComputedStyle(target).maxWidth;}}});
+  const canvas=await capture(target,{scale:Math.min(2,Math.max(1,window.devicePixelRatio||1)),useCORS:true,allowTaint:false,backgroundColor:'#0b1424',logging:false,scrollX:0,scrollY:0,windowWidth:Math.max(document.documentElement.clientWidth,target.scrollWidth),windowHeight:Math.max(document.documentElement.clientHeight,target.scrollHeight),onclone:(doc)=>{const el=doc.querySelector('.'+targetId);if(el){el.style.transform='none';el.style.maxWidth='none';el.style.width=getComputedStyle(target).width;el.style.overflow='visible';}}});
   const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('PNG creation failed')),'image/png'));
-  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=fileBase+'_ULTRA_HD.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
- }catch(err){console.error(err);alert('PNG डाउनलोड नहीं हो पाया। इंटरनेट कनेक्शन जाँचकर दोबारा प्रयास करें।');}
+  const filename=fileBase+'_ULTRA_HD.png';
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=filename;a.rel='noopener';a.style.display='none';document.body.appendChild(a);
+  a.click();
+  setTimeout(()=>{a.remove();URL.revokeObjectURL(url);},10000);
+  if(!/Android|iPhone|iPad/i.test(navigator.userAgent))return;
+  setTimeout(()=>{if(document.visibilityState==='visible'){const opened=window.open(url,'_blank');if(!opened)console.info('PNG saved through browser download action; if not visible, use browser menu to save image.');}},700);
+ }catch(err){console.error('[MPPSC IQ PNG]',err);alert('PNG डाउनलोड नहीं हो पाया: '+(err&&err.message?err.message:'कृपया दोबारा प्रयास करें।'));}
  finally{buttons.forEach(b=>{b.disabled=false;if(b.dataset.oldText){b.textContent=b.dataset.oldText;delete b.dataset.oldText;}delete b.dataset.busy;});}
 }
 function printPerformanceReport(){window.print();}
@@ -423,3 +442,12 @@ async function detectRevisionAdmin(){if(window.__MPPSC_FORCE_STUDENT_REVISION===
 render();
 setTimeout(()=>restoreRevisionCloudState(),700);
 detectRevisionAdmin();
+window.setAnalysisTab=setAnalysisTab;
+window.downloadUltraPNG=downloadUltraPNG;
+window.printPerformanceReport=printPerformanceReport;
+document.addEventListener('click',function(ev){
+ const tab=ev.target&&ev.target.closest?ev.target.closest('.analysis-tab'):null;
+ if(tab){ev.preventDefault();ev.stopPropagation();setAnalysisTab(tab.dataset.tab);return;}
+ const png=ev.target&&ev.target.closest?ev.target.closest('.ultra-png-btn'):null;
+ if(png){ev.preventDefault();ev.stopPropagation();const target=png.closest('.png-export-row')?.previousElementSibling?.classList.contains('performance-panel')?'performance-panel':(png.closest('.png-export-row')?.previousElementSibling?.classList.contains('program-analysis')?'program-analysis':(png.classList.contains('candidate-png-row')?'performance-panel':''));const cls=png.closest('.candidate-png-row')?'performance-panel':(png.dataset.target||target);if(cls)downloadUltraPNG(cls,cls==='program-analysis'?'MPPSC_IQ_Program_Analysis':'MPPSC_IQ_Candidate_Performance');return;}
+},true);
