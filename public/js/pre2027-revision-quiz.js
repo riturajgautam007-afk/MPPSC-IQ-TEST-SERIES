@@ -103,6 +103,8 @@ function updateLanguageControls(){
 function setLang(){lang='hi';try{localStorage.setItem('app_lang',lang);}catch(e){}updateLanguageControls();render();}
 function toggleQuizLanguage(){lang=lang==='hi'?'en':'hi';try{localStorage.setItem('app_lang',lang);}catch(e){}updateLanguageControls();render();}
 window.toggleQuizLanguage=toggleQuizLanguage;
+window.__mppscQuizActions=window.__mppscQuizActions||{};
+window.__mppscQuizActions.toggleLanguage=toggleQuizLanguage;
 function toggleOneLinerMode(){oneLinerMode=!oneLinerMode;render();window.scrollTo({top:0,behavior:'auto'});}
 window.toggleOneLinerMode=toggleOneLinerMode;
 function choose(i,k){
