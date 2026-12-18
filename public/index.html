@@ -1074,7 +1074,7 @@ function mountNativeRevisionQuiz(){
       ev.preventDefault();ev.stopPropagation();
       const actions={quizThemeBtn:()=>applyTheme(document.body.classList.contains('light')?'dark':'light'),
         oneLinerModeBtn:()=>runQuizAction('toggleOneLiner'),
-        quizLangBtn:()=>setLanguage(document.body.classList.contains('english-ui')?'hi':'en'),
+        quizLangBtn:()=>{if(typeof window.toggleQuizLanguage==='function'){window.toggleQuizLanguage();const b=root.querySelector('#quizLangBtn');if(b)b.textContent=(localStorage.getItem('app_lang')==='en'?'हिंदी':'English');}else console.warn('[MPPSC IQ] Quiz language toggle is not ready');},
         quizMoreBtn:()=>{if(morePanel)morePanel.hidden=!morePanel.hidden;},
         quizPrevBtn:()=>runQuizAction('changePage',-1),quizNextBtn:()=>runQuizAction('changePage',1),
         quizWrongBtn:()=>runQuizAction('showWrong'),quizRefreshBtn:()=>runQuizAction('refreshAll')};
