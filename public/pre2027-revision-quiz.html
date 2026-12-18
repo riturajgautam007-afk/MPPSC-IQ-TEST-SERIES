@@ -2168,15 +2168,24 @@ body>.topsticky>#unitbar>button{
 
 
 <style id="mppsc-viewport-edge-anchor-v12">
-/* Match the header + unit panel outer edges to the gold vertical page frame (body::after inset:3px). */
+/* Align the entire quiz header stack to the yellow outer side rails. */
+body>.topsticky{
+  left:3px!important;
+  right:3px!important;
+  width:auto!important;
+  max-width:none!important;
+  padding-left:0!important;
+  padding-right:0!important;
+  box-sizing:border-box!important;
+}
 body>.topsticky>.header,
 body>.topsticky>#unitbar{
   position:relative!important;
-  left:50%!important;
+  left:auto!important;
   right:auto!important;
-  transform:translateX(-50%)!important;
-  width:calc(100vw - 6px)!important;
-  max-width:none!important;
+  transform:none!important;
+  width:100%!important;
+  max-width:100%!important;
   min-width:0!important;
   margin-left:0!important;
   margin-right:0!important;
