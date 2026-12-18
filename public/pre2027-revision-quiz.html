@@ -865,8 +865,19 @@ body>.topsticky>.langbar>#moreOptionsNotice:not([hidden]){
        }catch(e){console.warn('Unit first-render retry:',e);}
      };
      requestAnimationFrame(ensureUnitQuestionsVisible);
-     setTimeout(ensureUnitQuestionsVisible,180);
-     setTimeout(ensureUnitQuestionsVisible,650);
+     // WebView can finish the first unit transition before its question DOM is ready.
+     // Keep checking briefly; stop as soon as cards are actually present.
+     let firstPaintAttempts=0;
+     const retryFirstUnitPaint=()=>{
+       if(activeUnit!==n || isMixedMode) return;
+       const box=document.getElementById('questions');
+       if(box && box.querySelector('.card,.one-liner-card')) return;
+       ensureUnitQuestionsVisible();
+       firstPaintAttempts++;
+       if(firstPaintAttempts<24) setTimeout(retryFirstUnitPaint,250);
+     };
+     [120,350,650,1000].forEach(ms=>setTimeout(ensureUnitQuestionsVisible,ms));
+     setTimeout(retryFirstUnitPaint,150);
      if(!questionBankAdditionsLoaded && !syncRunning){
        syncRunning=true;
        originalLoad().then(()=>{
