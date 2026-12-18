@@ -2132,91 +2132,37 @@ html,body{max-width:100%!important;overflow-x:hidden!important}
 }
 </style>
 
-<style id="mppsc-miniapp-overflow-recovery-v8">
-/* Recover mobile width: remove inherited horizontal padding/offsets that pushed the unit grid off-screen. */
-html,body{max-width:100%!important;overflow-x:hidden!important}
+
+<style id="mppsc-common-frame-final-v11">
+/* One source of truth: header and unit-nav outer edges align with the page's outer frame (4px inset). */
+html,body{
+  width:100%!important;max-width:100%!important;overflow-x:hidden!important;
+}
 body>.topsticky{
-  left:0!important;right:0!important;width:100%!important;
+  position:fixed!important;top:0!important;left:0!important;right:0!important;
+  width:100%!important;max-width:100%!important;
   margin:0!important;padding:0!important;
-  box-sizing:border-box!important;overflow-x:hidden!important;
+  box-sizing:border-box!important;overflow-x:visible!important;
+}
+body>.topsticky>.header,
+body>.topsticky>#unitbar{
+  position:relative!important;left:auto!important;right:auto!important;
+  width:calc(100% - 8px)!important;
+  max-width:calc(100% - 8px)!important;min-width:0!important;
+  margin-left:4px!important;margin-right:4px!important;
+  box-sizing:border-box!important;
 }
 body>.topsticky>.header{
-  position:relative!important;left:auto!important;
-  width:auto!important;max-width:none!important;
-  margin:7px 12px 5px!important;
-  box-sizing:border-box!important;
-}
-body>.topsticky>.unitbar{
-  position:relative!important;left:auto!important;
-  display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;
-  width:auto!important;max-width:none!important;min-width:0!important;
-  margin:0 12px 8px!important;
-  padding:4px 9px 8px!important;gap:5px!important;
-  box-sizing:border-box!important;overflow:hidden!important;
-}
-body>.topsticky>.unitbar>button{
-  min-width:0!important;width:100%!important;max-width:100%!important;
-  box-sizing:border-box!important;
-}
-body>.topsticky>.langbar,
-body>.topsticky>#stickyMeta{
-  width:auto!important;max-width:none!important;min-width:0!important;
-  margin-left:12px!important;margin-right:12px!important;
-  box-sizing:border-box!important;
-}
-body>.topsticky>.langbar{margin-top:0!important}
-body>.topsticky>#stickyMeta{margin-bottom:0!important}
-</style>
-
-
-<style id="mppsc-miniapp-id-specific-width-fix-v9">
-/* ID-specific correction: #unitbar had a stronger earlier width:100% rule, causing right overflow beside margins. */
-html,body{width:100%!important;max-width:100%!important;overflow-x:hidden!important}
-body>.topsticky{
-  left:0!important;right:0!important;width:100%!important;max-width:100%!important;
-  padding:0!important;margin:0!important;box-sizing:border-box!important;overflow-x:hidden!important;
+  margin-top:7px!important;margin-bottom:8px!important;
 }
 body>.topsticky>#unitbar{
+  margin-top:0!important;margin-bottom:8px!important;
   display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;
-  position:relative!important;left:auto!important;
-  width:calc(100% - 24px)!important;max-width:calc(100% - 24px)!important;min-width:0!important;
-  margin:0 12px 8px!important;padding:4px 9px 8px!important;gap:5px!important;
-  box-sizing:border-box!important;overflow:hidden!important;
+  overflow:hidden!important;
 }
 body>.topsticky>#unitbar>button{
   width:100%!important;min-width:0!important;max-width:100%!important;
   box-sizing:border-box!important;
-}
-body>.topsticky>.header{
-  left:auto!important;width:calc(100% - 24px)!important;max-width:calc(100% - 24px)!important;
-  margin:7px 12px 5px!important;box-sizing:border-box!important;
-}
-body>.topsticky>.langbar,
-body>.topsticky>#stickyMeta{
-  width:calc(100% - 24px)!important;max-width:calc(100% - 24px)!important;
-  min-width:0!important;margin-left:12px!important;margin-right:12px!important;
-  box-sizing:border-box!important;
-}
-</style>
-
-
-<style id="mppsc-header-unitbar-align-outer-frame-v10">
-/* Small inward correction: keep header and unit panel edges 8px inside the outer gold frame. */
-body>.topsticky>.header,
-body>.topsticky>#unitbar{
-  position:relative!important;
-  left:auto!important;
-  width:calc(100% - 16px)!important;
-  max-width:calc(100% - 16px)!important;
-  min-width:0!important;
-  margin-left:8px!important;
-  margin-right:8px!important;
-  box-sizing:border-box!important;
-}
-body>.topsticky>.header{margin-top:7px!important;margin-bottom:8px!important}
-body>.topsticky>#unitbar{margin-top:0!important;margin-bottom:8px!important}
-body>.topsticky>#unitbar>button{
-  min-width:0!important;max-width:100%!important;box-sizing:border-box!important;
 }
 </style>
 
