@@ -1124,6 +1124,7 @@ function mountNativeRevisionQuiz(){
     set(controls,'gap','7px');set(controls,'width','100%');set(controls,'box-sizing','border-box');
     set(controls,'padding','9px');set(controls,'border-radius','16px');
     const buttons=Array.from(controls.children);
+    const backToUnitsButton=root.querySelector('#nativeQuizBack');
     const syncQuizToolbar=()=>{
       const quizActive=!!(backToUnitsButton&&!backToUnitsButton.hidden&&root.querySelector('#questions .qtext, #questions .one-liner-question'));
       const slots={quizThemeBtn:[1,1],oneLinerModeBtn:[2,1],quizLangBtn:[3,1],quizMoreBtn:[4,1],quizPrevBtn:[1,2],quizNextBtn:[2,2],quizWrongBtn:[3,2],quizRefreshBtn:[4,2]};
@@ -1145,7 +1146,6 @@ function mountNativeRevisionQuiz(){
     });
     syncQuizToolbar();
     const toolbarVisibilityObserver=new MutationObserver(syncQuizToolbar);
-    const backToUnitsButton=root.querySelector('#nativeQuizBack');
     if(backToUnitsButton)toolbarVisibilityObserver.observe(backToUnitsButton,{attributes:true,attributeFilter:['hidden']});
     const toolbarQuestionArea=root.querySelector('#questions');
     if(toolbarQuestionArea)toolbarVisibilityObserver.observe(toolbarQuestionArea,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
