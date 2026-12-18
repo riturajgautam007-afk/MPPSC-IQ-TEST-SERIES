@@ -2104,3 +2104,30 @@ html,body{max-width:100%!important;overflow-x:hidden!important}
 </style>
 </body>
 </html>
+
+<style id="mppsc-miniapp-outer-border-unitbar-align">
+/* Mini App outer-frame alignment: match the unit-bar border edges on narrow screens. */
+@media (max-width: 600px) {
+  body > .topsticky {
+    left: 12px !important;
+    right: 12px !important;
+    width: auto !important;
+    box-sizing: border-box !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+  body > .topsticky > .unitbar {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    box-sizing: border-box !important;
+  }
+  body > .topsticky > .header,
+  body > .topsticky > .langbar,
+  body > .topsticky > #stickyMeta {
+    box-sizing: border-box !important;
+    max-width: 100% !important;
+  }
+}
+</style>
