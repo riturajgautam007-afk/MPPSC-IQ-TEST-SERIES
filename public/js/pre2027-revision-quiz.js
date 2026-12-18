@@ -83,32 +83,49 @@ async function setUnit(n){
  revisionUnitManuallySelected=true;
  persistRevisionLocalSession();
  if(activeUnit>=1&&activeUnit<=10)scheduleRevisionProgressSync();
+ const base=Array.isArray(UNIT_DATA_MAP[n])?UNIT_DATA_MAP[n].filter(q=>q&&typeof q==='object'&&Array.isArray(q.options)):[];
  const saved=revisionUnitSessions[String(n)];
- if(saved&&restoreUnitSession(n,saved)){}
- else{
+ let restored=false;
+ try{restored=!!(saved&&restoreUnitSession(n,saved)&&Array.isArray(DATA)&&DATA.length);}
+ catch(e){console.warn('Saved unit session restore failed:',e);}
+ if(!restored){
   activeUnit=n;isMixedMode=false;isUnitShuffled=false;
-  DATA=(UNIT_DATA_MAP[n]||[]).map((q,i)=>({...q,__unit:n,__qid:`${n}:${i}`}));
+  DATA=base.map((q,i)=>({...q,__unit:n,__qid:`${n}:${i}`}));
   resetQuizState();
  }
  updateUnitButtons(n);
  document.querySelector('.title').textContent='MPPSC PRE 2027 PROGRAM';
- render();
- // Android WebView first-open recovery: retry if the first paint omitted question cards.
- const ensureFirstUnitPaint=()=>{
-  try{
-   if(activeUnit!==n||isMixedMode||!Array.isArray(DATA)||!DATA.length)return;
-   const box=document.getElementById('questions');
-   if(box&&!box.querySelector('.card'))render();
-  }catch(e){console.warn('First unit render retry failed:',e);}
+ const paintUnit=()=>{
+  if(activeUnit!==n||isMixedMode)return;
+  const box=document.getElementById('questions');
+  try{render();}catch(e){console.error('Unit render failed:',e);}
+  requestAnimationFrame(()=>{
+   if(activeUnit!==n||isMixedMode)return;
+   if(box&&!box.querySelector('.card,.one-liner-card')){
+    DATA=base.map((q,i)=>({...q,__unit:n,__qid:`${n}:${i}`}));
+    answers={};currentIndex=0;page=0;reviewMode=false;reviewIds=[];reviewPos=0;unitWrongMode=false;
+    try{render();}catch(e){console.error('Clean unit render retry failed:',e);}
+   }
+  });
  };
- requestAnimationFrame(ensureFirstUnitPaint);
- setTimeout(ensureFirstUnitPaint,120);
- setTimeout(ensureFirstUnitPaint,350);
- setTimeout(ensureFirstUnitPaint,800);
+ paintUnit();
+ requestAnimationFrame(paintUnit);
+ setTimeout(paintUnit,100);
+ setTimeout(paintUnit,300);
+ setTimeout(paintUnit,700);
  scheduleRevisionProgressSync();
  window.scrollTo({top:0,behavior:'auto'});
- // Load server additions in the background; never block the first local render.
- loadQuestionBankAdditions().catch(()=>{});
+ loadQuestionBankAdditions().then(()=>{
+  if(activeUnit===n&&!isMixedMode){
+   const latest=UNIT_DATA_MAP[n]||[];
+   if(latest.length>(DATA||[]).length){
+    const keepAnswers=answers,currentPos=currentIndex;
+    DATA=latest.map((q,i)=>({...q,__unit:n,__qid:`${n}:${i}`}));
+    answers=keepAnswers;currentIndex=Math.min(currentPos,Math.max(0,DATA.length-1));page=Math.floor(currentIndex/PER);
+    paintUnit();
+   }
+  }
+ }).catch(()=>{});
 }
 function setPYQs(){activeUnit=11;isMixedMode=false;isUnitShuffled=false;DATA=[];resetQuizState();updateUnitButtons(0);document.getElementById('pyqBtn').classList.add('active');document.querySelector('.title').textContent='MPPSC PRE 2027 | PREVIOUS YEAR QUESTIONS (PYQs)';render();window.scrollTo({top:0,behavior:'auto'});}
 async function showAnalysis(){await loadQuestionBankAdditions().catch(()=>{});activeUnit=12;isMixedMode=false;isUnitShuffled=false;DATA=[];resetQuizState();updateUnitButtons(12);document.querySelector('.title').textContent='MPPSC PRE 2027 PROGRAM';render();window.scrollTo({top:0,behavior:'auto'});}
