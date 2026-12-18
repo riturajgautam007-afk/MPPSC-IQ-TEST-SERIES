@@ -2201,37 +2201,22 @@ body>.topsticky>#stickyMeta{
 
 
 <style id="mppsc-header-unitbar-align-outer-frame-v10">
-/* Final edge alignment: header and unit navigation panels line up with the page's outer gold frame. */
-body>.topsticky>.header{
-  position:relative!important;
-  left:auto!important;
-  width:calc(100% - 8px)!important;
-  max-width:calc(100% - 8px)!important;
-  margin:7px 4px 8px!important;
-  box-sizing:border-box!important;
-}
+/* Small inward correction: keep header and unit panel edges 8px inside the outer gold frame. */
+body>.topsticky>.header,
 body>.topsticky>#unitbar{
   position:relative!important;
   left:auto!important;
-  width:calc(100% - 8px)!important;
-  max-width:calc(100% - 8px)!important;
+  width:calc(100% - 16px)!important;
+  max-width:calc(100% - 16px)!important;
   min-width:0!important;
-  margin:0 4px 8px!important;
+  margin-left:8px!important;
+  margin-right:8px!important;
   box-sizing:border-box!important;
 }
+body>.topsticky>.header{margin-top:7px!important;margin-bottom:8px!important}
+body>.topsticky>#unitbar{margin-top:0!important;margin-bottom:8px!important}
 body>.topsticky>#unitbar>button{
-  min-width:0!important;
-  max-width:100%!important;
-  box-sizing:border-box!important;
-}
-@media(max-width:600px){
-  body>.topsticky>.header,
-  body>.topsticky>#unitbar{
-    width:calc(100% - 8px)!important;
-    max-width:calc(100% - 8px)!important;
-    margin-left:4px!important;
-    margin-right:4px!important;
-  }
+  min-width:0!important;max-width:100%!important;box-sizing:border-box!important;
 }
 </style>
 
