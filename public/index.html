@@ -1074,7 +1074,7 @@ function mountNativeRevisionQuiz(){
       ev.preventDefault();ev.stopPropagation();
       const actions={quizThemeBtn:()=>applyTheme(document.body.classList.contains('light')?'dark':'light'),
         oneLinerModeBtn:()=>runQuizAction('toggleOneLiner'),
-        quizLangBtn:()=>{if(typeof window.toggleQuizLanguage==='function'){window.toggleQuizLanguage();const b=root.querySelector('#quizLangBtn');if(b)b.textContent=(localStorage.getItem('app_lang')==='en'?'हिंदी':'English');}else console.warn('[MPPSC IQ] Quiz language toggle is not ready');},
+        quizLangBtn:()=>{const a=window.__mppscQuizActions;if(a&&typeof a.toggleLanguage==='function'){a.toggleLanguage();const b=document.getElementById('quizLangBtn');if(b){const current=localStorage.getItem('app_lang')||'hi';b.textContent=current==='en'?'हिंदी':'English';b.setAttribute('aria-pressed',current==='en'?'true':'false');}}else if(typeof window.toggleQuizLanguage==='function'){window.toggleQuizLanguage();}else{console.warn('[MPPSC IQ] Quiz language toggle is not ready');}},
         quizMoreBtn:()=>{if(morePanel)morePanel.hidden=!morePanel.hidden;},
         quizPrevBtn:()=>runQuizAction('changePage',-1),quizNextBtn:()=>runQuizAction('changePage',1),
         quizWrongBtn:()=>runQuizAction('showWrong'),quizRefreshBtn:()=>runQuizAction('refreshAll')};
