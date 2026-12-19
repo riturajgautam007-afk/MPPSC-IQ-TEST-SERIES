@@ -56,7 +56,7 @@ function createTranslationService(db) {
       const response = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 MPPSC-IQ/1.0" }, signal: AbortSignal.timeout(10000) });
       if (!response.ok) throw new Error("Google Translate HTTP " + response.status);
       const translated = decodeGoogle(await response.json());
-      if (!translated || /[\\u0900-\\u097f]/.test(translated)) throw new Error("Google Translate returned incomplete English text");
+      if (!translated || /[\u0900-\u097f]/.test(translated)) throw new Error("Google Translate returned incomplete English text");
       return translated;
     };
     const task = googleQueue.then(run, run);
