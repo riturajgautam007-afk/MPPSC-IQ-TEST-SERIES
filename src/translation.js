@@ -17,6 +17,7 @@ function decodeGoogle(payload) {
 function createTranslationService(db) {
   const inFlight = new Map();
   let nextGoogleRequestAt = 0;
+  let googleQueue = Promise.resolve();
   let myMemoryBlockedUntil = 0;
 
   async function cached(text) {
@@ -46,18 +47,22 @@ function createTranslationService(db) {
   }
 
   async function googleTranslate(text) {
-    const wait = Math.max(0, nextGoogleRequestAt - Date.now());
-    if (wait) await new Promise(resolve => setTimeout(resolve, wait));
-    nextGoogleRequestAt = Date.now() + 250;
-    const url = new URL(GOOGLE_ENDPOINT);
-    url.search = new URLSearchParams({ client: "gtx", sl: "hi", tl: "en", dt: "t", q: text }).toString();
-    const response = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 MPPSC-IQ/1.0" }, signal: AbortSignal.timeout(10000) });
-    if (!response.ok) throw new Error("Google Translate HTTP " + response.status);
-    const translated = decodeGoogle(await response.json());
-    if (!translated || /[\u0900-\u097f]/.test(translated)) throw new Error("Google Translate returned incomplete English text");
-    return translated;
+    const run = async () => {
+      const wait = Math.max(0, nextGoogleRequestAt - Date.now());
+      if (wait) await new Promise(resolve => setTimeout(resolve, wait));
+      nextGoogleRequestAt = Date.now() + 250;
+      const url = new URL(GOOGLE_ENDPOINT);
+      url.search = new URLSearchParams({ client: "gtx", sl: "hi", tl: "en", dt: "t", q: text }).toString();
+      const response = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 MPPSC-IQ/1.0" }, signal: AbortSignal.timeout(10000) });
+      if (!response.ok) throw new Error("Google Translate HTTP " + response.status);
+      const translated = decodeGoogle(await response.json());
+      if (!translated || /[\\u0900-\\u097f]/.test(translated)) throw new Error("Google Translate returned incomplete English text");
+      return translated;
+    };
+    const task = googleQueue.then(run, run);
+    googleQueue = task.catch(() => {});
+    return task;
   }
-
   async function myMemoryTranslate(text) {
     if (Date.now() < myMemoryBlockedUntil) throw new Error("MyMemory cooldown active");
     const url = new URL(MYMEMORY_ENDPOINT);
