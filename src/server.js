@@ -54,8 +54,55 @@ app.post("/api/wrong-questions/:id/resolve",requireAuth,studentOnly,ar(async(q,s
 app.get("/api/attempts/mine",requireAuth,studentOnly,ar(async(q,s)=>{const r=await db.query("SELECT a.id,a.score,a.total,a.created_at,a.review_marks_json,t.title,t.unit FROM attempts a JOIN tests t ON t.id=a.test_id WHERE a.student_id=$1 ORDER BY a.id DESC",[+q.auth.sub]);s.json(r.rows);}));
 app.get("/api/attempts/:id/review",requireAuth,studentOnly,ar(async(q,s)=>{const attempt=(await db.query("SELECT a.id,a.test_id,a.score,a.total,a.answers_json,a.review_marks_json,a.created_at,t.title,t.unit FROM attempts a JOIN tests t ON t.id=a.test_id WHERE a.id=$1 AND a.student_id=$2",[+q.params.id,+q.auth.sub])).rows[0];if(!attempt)return s.status(404).json({error:"यह टेस्ट रिकॉर्ड नहीं मिला"});let answers=attempt.answers_json||{};if(typeof answers==="string"){try{answers=JSON.parse(answers)}catch{answers={}}}const rows=(await db.query("SELECT id,question_hi,question_en,options_json,correct_index,explanation FROM questions WHERE test_id=$1 ORDER BY sort_order,id",[attempt.test_id])).rows;s.json({...attempt,review_marks_json:attempt.review_marks_json||[],questions:rows.map(x=>({id:x.id,question_hi:x.question_hi,question_en:x.question_en,options:Array.isArray(x.options_json)?x.options_json:(typeof x.options_json==="string"?JSON.parse(x.options_json):[]),selected_index:answers[String(x.id)]??null,correct_index:x.correct_index,explanation:x.explanation||""}))});}));
 app.get("/api/question-bank-overrides",ar(async(_q,s)=>{const [r,a]=await Promise.all([db.query("SELECT unit,question_index,question_json FROM question_bank_edits"),db.query("SELECT unit,question_json FROM question_bank_additions ORDER BY id")]);const edits={},additions={};for(const x of r.rows)edits[String(x.unit)+":"+String(x.question_index)]=x.question_json;for(const x of a.rows)(additions[String(x.unit)]??=[]).push(x.question_json);s.json({edits,additions});}));
-app.post("/api/admin/question-bank/:unit/append",requireAuth,requireAdmin,ar(async(q,s)=>{const unit=Number(q.params.unit),items=q.body?.questions;if(!Number.isInteger(unit)||unit<1||unit>10)return s.status(400).json({error:"Unit 1 से 10 चुनें"});if(!Array.isArray(items)||!items.length||items.length>1000)return s.status(400).json({error:"कम से कम एक और अधिकतम 1000 प्रश्न भेजें"});const clean=[];for(let i=0;i<items.length;i++){const x=items[i]||{},opts=x.options,optsEn=Array.isArray(x.options_en)?x.options_en.map(v=>String(v||"").trim()):[];if(typeof x.question_hi!=="string"||!x.question_hi.trim()||!Array.isArray(opts)||opts.length!==4||opts.some(v=>typeof v!=="string"||!v.trim())||!Number.isInteger(Number(x.correct_index))||Number(x.correct_index)<0||Number(x.correct_index)>3)return s.status(400).json({error:"प्रश्न "+(i+1)+" में प्रश्न, चार विकल्प और सही उत्तर जाँचें"});clean.push({q:x.question_hi.trim(),en:String(x.question_en||"").trim(),options:opts.map(v=>v.trim()),options_en:optsEn,answer:Number(x.correct_index),explanation:String(x.explanation||""),explanation_en:String(x.explanation_en||"").trim()});}const norm=v=>String(v||"").normalize("NFKC").toLocaleLowerCase("hi").replace(/[\\s\\p{P}]+/gu," ").trim();const missing=clean.map((x,i)=>({x,i})).filter(({x})=>!x.en||x.options_en.length!==4||x.options_en.some(v=>!v)||(!x.explanation_en&&x.explanation));const translations=await translateMany(missing.map(({x})=>({q:x.q,options:x.options,explanation:x.explanation})));for(let j=0;j<missing.length;j++){const {x,i}=missing[j],tr=translations[j];if(tr){if(!x.en)x.en=tr.question;if(x.options_en.length!==4||x.options_en.some(v=>!v))x.options_en=tr.options;if(!x.explanation_en)x.explanation_en=tr.explanation;}}for(const item of clean)item.translation_status=item.en&&item.options_en.length===4&&item.options_en.every(Boolean)?"done":"pending";const existing=(await db.query("SELECT question_json FROM question_bank_additions WHERE unit=$1",[unit])).rows.map(x=>norm(x.question_json?.q));const seen=new Set(existing),fresh=[],duplicates=[];for(let i=0;i<clean.length;i++){const key=norm(clean[i].q);if(seen.has(key)){duplicates.push(i+1);continue;}seen.add(key);fresh.push(clean[i]);}const c=await db.pool.connect();try{await c.query("BEGIN");for(const item of fresh)await c.query("INSERT INTO question_bank_additions(unit,question_json) VALUES($1,$2)",[unit,JSON.stringify(item)]);await c.query("COMMIT");s.json({ok:true,unit,imported:fresh.length,skipped:duplicates.length,duplicateRows:duplicates,duplicateDetails:duplicates.map(row=>({row,question:clean[row-1]?.q||"",reason:"यह प्रश्न इस यूनिट के प्रश्न बैंक में पहले से मौजूद है"}))});}catch(e){await c.query("ROLLBACK");throw e;}finally{c.release();}}));
-app.put("/api/admin/question-bank/:unit/:index",requireAuth,requireAdmin,ar(async(q,s)=>{
+app.post("/api/admin/question-bank/:unit/append",requireAuth,requireAdmin,ar(async(q,s)=>{
+ const unit=Number(q.params.unit),items=q.body?.questions;
+ if(!Number.isInteger(unit)||unit<1||unit>10)return s.status(400).json({error:"Unit 1 से 10 चुनें"});
+ if(!Array.isArray(items)||!items.length||items.length>1000)return s.status(400).json({error:"कम से कम एक और अधिकतम 1000 प्रश्न भेजें"});
+ const clean=[];
+ for(let i=0;i<items.length;i++){
+  const x=items[i]||{},opts=x.options,optsEn=Array.isArray(x.options_en)?x.options_en.map(v=>String(v||"").trim()):[];
+  if(typeof x.question_hi!=="string"||!x.question_hi.trim()||!Array.isArray(opts)||opts.length!==4||opts.some(v=>typeof v!=="string"||!v.trim())||!Number.isInteger(Number(x.correct_index))||Number(x.correct_index)<0||Number(x.correct_index)>3)return s.status(400).json({error:"प्रश्न "+(i+1)+" में प्रश्न, चार विकल्प और सही उत्तर जाँचें"});
+  clean.push({q:x.question_hi.trim(),en:String(x.question_en||"").trim(),options:opts.map(v=>v.trim()),options_en:optsEn,answer:Number(x.correct_index),explanation:String(x.explanation||""),explanation_en:String(x.explanation_en||"").trim()});
+ }
+ const norm=v=>String(v||"").normalize("NFKC").toLocaleLowerCase("hi").replace(/^\\s*(?:(?:प्रश्न|question|q)\\s*#?\\s*\\d+\\s*[.):：-])\\s*/i,"").replace(/[\\s\\p{P}]+/gu," ").trim();
+ const variants=v=>String(v||"").split(/\\s*\\/\\s*/).map(norm).filter(x=>x.length>=8);
+ const keys=new Map();
+ const addExisting=(values,where)=>{for(const value of values)for(const key of variants(value))if(!keys.has(key))keys.set(key,where);};
+ const [bankRows,testRows]=await Promise.all([
+  db.query("SELECT unit,question_json FROM question_bank_additions"),
+  db.query("SELECT t.title AS test_title,q.question_hi,q.question_en FROM questions q JOIN tests t ON t.id=q.test_id")
+ ]);
+ for(const row of bankRows.rows)addExisting([row.question_json?.q,row.question_json?.en],"UNIT "+row.unit+" के प्रश्न बैंक में पहले से मौजूद");
+ for(const row of testRows.rows)addExisting([row.question_hi,row.question_en],"टेस्ट "+row.test_title+" में पहले से मौजूद");
+ const seen=new Set(keys.keys()),fresh=[],duplicates=[];
+ for(let i=0;i<clean.length;i++){
+  const x=clean[i],candidate=variants(x.q).concat(variants(x.en)),match=candidate.find(key=>seen.has(key));
+  if(match){duplicates.push({row:i+1,question:x.q,reason:keys.get(match)||"यह प्रश्न पहले से उपलब्ध है"});continue;}
+  fresh.push(x);for(const key of candidate)seen.add(key);
+ }
+ const missing=fresh.map((x,i)=>({x,i})).filter(({x})=>!x.en||x.options_en.length!==4||x.options_en.some(v=>!v)||(!x.explanation_en&&x.explanation));
+ const translations=await translateMany(missing.map(({x})=>({q:x.q,options:x.options,explanation:x.explanation})));
+ for(let j=0;j<missing.length;j++){const {x}=missing[j],tr=translations[j];if(tr){if(!x.en)x.en=tr.question;if(x.options_en.length!==4||x.options_en.some(v=>!v))x.options_en=tr.options;if(!x.explanation_en)x.explanation_en=tr.explanation;}}
+ for(const item of fresh)item.translation_status=item.en&&item.options_en.length===4&&item.options_en.every(Boolean)?"done":"pending";
+ const c=await db.pool.connect();
+ try{
+  await c.query("BEGIN");
+  await c.query("SELECT pg_advisory_xact_lock(904211)");
+  // Recheck after acquiring the import lock so simultaneous Admin imports cannot add the same question.
+  const [latestBank,latestTests]=await Promise.all([
+   c.query("SELECT unit,question_json FROM question_bank_additions"),
+   c.query("SELECT t.title AS test_title,q.question_hi,q.question_en FROM questions q JOIN tests t ON t.id=q.test_id")
+  ]);
+  const latestKeys=new Map();
+  for(const row of latestBank.rows)for(const key of variants(row.question_json?.q).concat(variants(row.question_json?.en)))if(!latestKeys.has(key))latestKeys.set(key,"UNIT "+row.unit+" के प्रश्न बैंक में पहले से मौजूद");
+  for(const row of latestTests.rows)for(const key of variants(row.question_hi).concat(variants(row.question_en)))if(!latestKeys.has(key))latestKeys.set(key,"टेस्ट "+row.test_title+" में पहले से मौजूद");
+  const finalFresh=[];
+  for(const item of fresh){const match=variants(item.q).concat(variants(item.en)).find(key=>latestKeys.has(key));if(match)duplicates.push({row:items.indexOf(item)+1,question:item.q,reason:latestKeys.get(match)});else{finalFresh.push(item);for(const key of variants(item.q).concat(variants(item.en)))latestKeys.set(key,"इसी Import में पहले जोड़ा गया");}}
+  for(const item of finalFresh)await c.query("INSERT INTO question_bank_additions(unit,question_json) VALUES($1,$2)",[unit,JSON.stringify(item)]);
+  await c.query("COMMIT");
+  s.json({ok:true,unit,imported:finalFresh.length,skipped:duplicates.length,duplicateRows:duplicates.map(x=>x.row),duplicateDetails:duplicates});
+ }catch(e){await c.query("ROLLBACK");throw e;}finally{c.release();}
+}));app.put("/api/admin/question-bank/:unit/:index",requireAuth,requireAdmin,ar(async(q,s)=>{
  const unit=Number(q.params.unit),index=Number(q.params.index),x=q.body||{},question=String(x.q||"").trim(),options=Array.isArray(x.options)?x.options.map(v=>String(v||"").trim()):[],answer=Number(x.answer);
  if(!Number.isInteger(unit)||unit<1||unit>10||!Number.isInteger(index)||index<0)return s.status(400).json({error:"Unit या प्रश्न क्रमांक सही नहीं है"});
  if(!question||options.length!==4||options.some(v=>!v)||!Number.isInteger(answer)||answer<0||answer>3)return s.status(400).json({error:"प्रश्न, चार विकल्प और सही उत्तर A-D आवश्यक हैं"});
