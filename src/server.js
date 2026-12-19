@@ -64,7 +64,7 @@ app.post("/api/admin/question-bank/:unit/append",requireAuth,requireAdmin,ar(asy
   if(typeof x.question_hi!=="string"||!x.question_hi.trim()||!Array.isArray(opts)||opts.length!==4||opts.some(v=>typeof v!=="string"||!v.trim())||!Number.isInteger(Number(x.correct_index))||Number(x.correct_index)<0||Number(x.correct_index)>3)return s.status(400).json({error:"प्रश्न "+(i+1)+" में प्रश्न, चार विकल्प और सही उत्तर जाँचें"});
   clean.push({q:x.question_hi.trim(),en:String(x.question_en||"").trim(),options:opts.map(v=>v.trim()),options_en:optsEn,answer:Number(x.correct_index),explanation:String(x.explanation||""),explanation_en:String(x.explanation_en||"").trim()});
  }
- const norm=v=>String(v||"").normalize("NFKC").toLocaleLowerCase("hi").replace(/^\s*(?:(?:प्रश्न|question|q)\s*#?\s*\\d+\s*[.):：-])\s*/i,"").replace(/[\s\p{P}]+/gu," ").trim();
+ const norm=v=>String(v||"").normalize("NFKC").toLocaleLowerCase("hi").replace(/^\s*(?:(?:प्रश्न|question|q)\s*#?\s*\d+\s*[.):：-])\s*/i,"").replace(/[\s\p{P}]+/gu," ").trim();
  const variants=v=>String(v||"").split(/\s*\/\s*/).map(norm).filter(x=>x.length>=8);
  const keys=new Map();
  const addExisting=(values,where)=>{for(const value of values)for(const key of variants(value))if(!keys.has(key))keys.set(key,where);};
