@@ -263,7 +263,7 @@ function parseQuestionText(raw){
  const clean=String(raw||"").replace(/\r/g,"").replace(/\u00a0/g," ").replace(/\*\*/g,"").trim();
  const lines=clean.split("\n"),blocks=[];let current=[];
  const qhead=/^\s*(?:(?:प्रश्न|question|q)\s*#?\s*\d+\s*[.):：-]|प्रश्न\s*संख्या\s*\d+)/i;
- const ans=/ (?:उत्तर|सही\s*(?:उत्तर|विकल्प)|ans(?:wer)?|correct\s*answer)\s*[:：= -]*\(?\s*[A-D]\s*\)?/i;
+ const ans=/(?:^|\n|\s)(?:उत्तर|सही\s*(?:उत्तर|विकल्प)|ans(?:wer)?|correct\s*answer)\s*[:：=–—-]*\s*(?:विकल्प\s*)?\(?\s*[A-D]\s*\)?/im;
  const opt=/\(\s*([A-D])\s*\)|(?:^|\s)([A-D])\s*[).:：-]/gim;
  lines.forEach(line=>{const explicit=qhead.test(line);const bare=/^\s*\d+\s*[.)]\s*\S/.test(line)&&current.join("\n").trim()&&ans.test(current.join("\n"))&&[..."ABCD"].every(ch=>new RegExp("\\("+ch+"\\)|(?:^|\\s)"+ch+"\\s*[).:：-]","im").test(current.join("\n")));if((explicit||bare)&&current.join("\n").trim()){blocks.push(current.join("\n"));current=[];}current.push(line);});
  if(current.join("\n").trim())blocks.push(current.join("\n"));
