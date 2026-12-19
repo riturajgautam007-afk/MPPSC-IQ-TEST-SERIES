@@ -1177,12 +1177,25 @@ function translationKey(q,i){
    const jobKey=key+'|'+sourceSnapshot;
    if(jobs.has(jobKey)){await jobs.get(jobKey);return;}
    const task=(async()=>{
-     const response=await fetch(REVISION_API_ORIGIN+'/api/translate-question',{
-       method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',
-       body:JSON.stringify({question:String(q.q||'').split(/\s*\/\s*/)[0],options:sourceOptions(q),explanation:String(q.explanation||'').split(/\s*\/\s*/)[0]})
-     });
-     if(!response.ok)throw new Error('Translation API '+response.status);
-     const result=await response.json();
+     let result=null,lastError=null;
+     const requestBody=JSON.stringify({question:String(q.q||'').split(/\s*\/\s*/)[0],options:sourceOptions(q),explanation:String(q.explanation||'').split(/\s*\/\s*/)[0]});
+     // Mobile WebViews and free hosting can briefly fail or wake from sleep; retry transient failures.
+     for(let attempt=1;attempt<=3;attempt++){
+      if(lang!=='en'||DATA!==unitData||activeUnit!==unitId||generation!==token)return;
+      try{
+       const response=await fetch(REVISION_API_ORIGIN+'/api/translate-question',{
+        method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',
+        body:requestBody
+       });
+       if(!response.ok)throw new Error('Translation API '+response.status);
+       result=await response.json();
+       break;
+      }catch(error){
+       lastError=error;
+       if(attempt<3)await new Promise(resolve=>setTimeout(resolve,attempt*900));
+      }
+     }
+     if(!result)throw lastError||new Error('Translation service unavailable');
      // Never allow a late English response to overwrite the currently selected Hindi view.
      // The request may finish after a unit/page/language change; discard it before mutating question data.
      if(lang!=='en'||DATA!==unitData||activeUnit!==unitId||generation!==token)return;
@@ -1230,7 +1243,13 @@ function translationKey(q,i){
     if(q&&!complete(cached,q)&&!sourceComplete(q))tasks.push(translateOne(q,i,dataRef,unitId,token));
     else if(q&&complete(cached,q))apply(q,cached);
    }
-   await Promise.all(tasks);
+   // Each question handles its own errors; one failure must never cancel its neighbours.
+   await Promise.allSettled(tasks);
+   if(lang!=='en'||DATA!==dataRef||activeUnit!==unitId||generation!==token)return;
+   const ready=order.filter(i=>{const q=dataRef[i];return q&&(sourceComplete(q)||complete(englishTranslationCache[keyFor(q,i)],q));}).length;
+   // Show successful translations immediately instead of waiting for the entire page.
+   originalRender();
+   setTranslationBusy(true,'English translation: '+ready+' / '+order.length+' questions ready…');
   }
   if(lang!=='en'||DATA!==dataRef||activeUnit!==unitId||generation!==token)return;
   const missing=order.filter(i=>{const q=dataRef[i];return q&&!sourceComplete(q)&&!complete(englishTranslationCache[keyFor(q,i)],q);});
