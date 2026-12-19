@@ -14,5 +14,6 @@ await pool.query("ALTER TABLE sureshot_questions ADD COLUMN IF NOT EXISTS catego
 await pool.query("ALTER TABLE attempts ADD COLUMN IF NOT EXISTS review_marks_json JSONB NOT NULL DEFAULT '[]'::jsonb");
 await pool.query("ALTER TABLE resources ADD COLUMN IF NOT EXISTS category TEXT NOT NULL DEFAULT ''; ALTER TABLE resources ADD COLUMN IF NOT EXISTS resource_type TEXT NOT NULL DEFAULT 'pdf'; ALTER TABLE resources ADD COLUMN IF NOT EXISTS content TEXT NOT NULL DEFAULT ''; ALTER TABLE resources ADD COLUMN IF NOT EXISTS published BOOLEAN NOT NULL DEFAULT TRUE; UPDATE resources SET category=unit WHERE category='' AND unit IS NOT NULL;");await pool.query("ALTER TABLE questions ADD COLUMN IF NOT EXISTS options_en JSONB NOT NULL DEFAULT '[]'::jsonb; ALTER TABLE questions ADD COLUMN IF NOT EXISTS explanation_en TEXT NOT NULL DEFAULT ''; ALTER TABLE questions ADD COLUMN IF NOT EXISTS translation_status TEXT NOT NULL DEFAULT 'pending'");
 
+await pool.query("CREATE TABLE IF NOT EXISTS translation_cache(cache_key TEXT PRIMARY KEY,source_text TEXT NOT NULL,translated_text TEXT NOT NULL,provider TEXT NOT NULL DEFAULT '',updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()); CREATE INDEX IF NOT EXISTS idx_translation_cache_updated ON translation_cache(updated_at)");
 }
 module.exports={query:(...args)=>pool.query(...args),init,pool};
