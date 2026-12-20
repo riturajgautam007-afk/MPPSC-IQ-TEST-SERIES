@@ -368,23 +368,16 @@ function previewMoreTextImport(){
 async function importMoreTextQuestions(){
  try{if(!selectedMoreQuestionUnit)throw Error("पहले More Unit चुनें");if(!moreTextRows.length)previewMoreTextImport();if(!moreTextRows.length)throw Error("पहले वैध प्रश्नों का Preview करें");if(!confirm(moreTextRows.length+" प्रश्न More · UNIT "+selectedMoreQuestionUnit+" में जोड़ें?"))return;const d=await api("/admin/more-question-bank/"+selectedMoreQuestionUnit+"/append",{method:"POST",body:JSON.stringify({questions:moreTextRows})});toast("More Bank में "+d.imported+" प्रश्न जुड़े · "+d.skipped+" डुप्लिकेट छोड़े गए");$("moreQuestionText").value="";moreTextRows=[];$("moreTextPreview").textContent="";$("moreTextStatus").textContent="Import पूरा हुआ।";$("moreTextImportBtn").disabled=true;await refreshMoreBankCounts();}catch(e){toast(e.message);$("moreTextStatus").textContent=e.message;}
 }
-function previewMoreExcel(){
+async function previewMoreExcel(){
  try{
   if(!selectedMoreQuestionUnit)throw Error("पहले More Unit चुनें");
   const f=$("moreExcel").files[0];if(!f)throw Error("Excel या CSV फाइल चुनें");if(!window.XLSX)throw Error("Excel Preview library लोड नहीं हुई। Refresh करें।");
-  const wb=XLSX.read(f.name.toLowerCase().endsWith(".csv")?new TextDecoder().decode(new Uint8Array([])):undefined,{type:"array"});
- }catch(e){
-  try{
-   const f=$("moreExcel").files[0];if(!f)throw e;
-   f.arrayBuffer().then(buf=>{
-    const wb=XLSX.read(buf,{type:"array"}),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:""});
-    if(!rows.length)throw Error("Excel/CSV शीट खाली है");
-    const pick=(r,keys)=>{const k=Object.keys(r).find(x=>keys.includes(x.trim().toLowerCase()));return k?r[k]:"";},map={A:0,B:1,C:2,D:3,"1":0,"2":1,"3":2,"4":3},seen=new Set(),valid=[],bad=[],dups=[];
-    rows.forEach((r,i)=>{const question_hi=String(pick(r,["question_hi","question","प्रश्न"])||"").trim(),question_en=String(pick(r,["question_en"])||"").trim(),options=["a","b","c","d"].map(k=>String(pick(r,[k,"option_"+k])||"").trim()),correct_index=map[String(pick(r,["answer","correct_answer","उत्तर"])||"").trim().toUpperCase()],explanation=String(pick(r,["explanation","व्याख्या"])||"").trim();if(!question_hi||options.some(x=>!x)||correct_index===undefined){bad.push(i+2);return;}const key=excelKey(question_hi);if(seen.has(key)){dups.push(i+2);return;}seen.add(key);valid.push({question_hi,question_en,options,correct_index,explanation});});
-    moreExcelRows=valid;$("moreExcelPreview").innerHTML="<b>कुल पंक्तियाँ:</b> "+rows.length+" · <b>तैयार:</b> "+valid.length+" · <b>अमान्य:</b> "+bad.length+" · <b>डुप्लिकेट:</b> "+dups.length;$("moreExcelImportBtn").disabled=!valid.length;
-   }).catch(err=>{$("moreExcelPreview").textContent=err.message;});
-  }catch(err){moreExcelRows=[];$("moreExcelImportBtn").disabled=true;$("moreExcelPreview").textContent=err.message;}
- }
+  const wb=XLSX.read(await f.arrayBuffer(),{type:"array"}),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:""});
+  if(!rows.length)throw Error("Excel/CSV शीट खाली है");
+  const pick=(r,keys)=>{const k=Object.keys(r).find(x=>keys.includes(x.trim().toLowerCase()));return k?r[k]:"";},map={A:0,B:1,C:2,D:3,"1":0,"2":1,"3":2,"4":3},seen=new Set(),valid=[],bad=[],dups=[];
+  rows.forEach((r,i)=>{const question_hi=String(pick(r,["question_hi","question","प्रश्न"])||"").trim(),question_en=String(pick(r,["question_en"])||"").trim(),options=["a","b","c","d"].map(k=>String(pick(r,[k,"option_"+k])||"").trim()),correct_index=map[String(pick(r,["answer","correct_answer","उत्तर"])||"").trim().toUpperCase()],explanation=String(pick(r,["explanation","व्याख्या"])||"").trim();if(!question_hi||options.some(x=>!x)||correct_index===undefined){bad.push(i+2);return;}const key=excelKey(question_hi);if(seen.has(key)){dups.push(i+2);return;}seen.add(key);valid.push({question_hi,question_en,options,correct_index,explanation});});
+  moreExcelRows=valid;$("moreExcelPreview").innerHTML="<b>कुल पंक्तियाँ:</b> "+rows.length+" · <b>तैयार:</b> "+valid.length+" · <b>अमान्य:</b> "+bad.length+" · <b>डुप्लिकेट:</b> "+dups.length+(bad.length?"<br><small>अमान्य पंक्तियाँ: "+bad.slice(0,20).join(", ")+"</small>":"")+(dups.length?"<br><small>डुप्लिकेट पंक्तियाँ: "+dups.slice(0,20).join(", ")+"</small>":"");$("moreExcelImportBtn").disabled=!valid.length;
+ }catch(e){moreExcelRows=[];$("moreExcelImportBtn").disabled=true;$("moreExcelPreview").textContent=e.message;toast(e.message);}
 }
 async function importMoreExcel(){
  try{if(!selectedMoreQuestionUnit)throw Error("पहले More Unit चुनें");if(!moreExcelRows.length)throw Error("पहले Excel / CSV Preview करें");if(!confirm(moreExcelRows.length+" प्रश्न More · UNIT "+selectedMoreQuestionUnit+" में जोड़ें?"))return;const d=await api("/admin/more-question-bank/"+selectedMoreQuestionUnit+"/append",{method:"POST",body:JSON.stringify({questions:moreExcelRows})});toast("More Bank में "+d.imported+" प्रश्न जुड़े · "+d.skipped+" डुप्लिकेट छोड़े गए");$("moreExcel").value="";moreExcelRows=[];$("moreExcelPreview").textContent="Import पूरा हुआ।";$("moreExcelImportBtn").disabled=true;await refreshMoreBankCounts();}catch(e){toast(e.message);}
