@@ -1555,8 +1555,7 @@ function mountNativeRevisionQuiz(){
     if(!button)return;
     const unit=Number(button.dataset.moreUnit||0);
     if(unit>=1&&unit<=10){
-      if(typeof window.setUnit==='function')window.setUnit(unit);
-      else root.querySelector('#unit'+unit+'Btn')?.click();
+      window.location.href='/more-revision-quiz.html?unit='+unit;
       morePanel.hidden=true;
       return;
     }
