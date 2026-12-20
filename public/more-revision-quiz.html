@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10263d"><title>MPPSC IQ · More Revision</title>
+<style>
+:root{color-scheme:light;--navy:#10263d;--blue:#1f527b;--gold:#d9b44a;--ink:#17283b;--muted:#66788a;--line:#dce5ed;--paper:#f3f6fa;--green:#16734d;--red:#b52e45}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}
+.top{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff;padding:12px max(14px,env(safe-area-inset-left));box-shadow:0 2px 10px #10263d24}
+.topline{max-width:900px;margin:auto;display:flex;align-items:center;gap:10px}.back,.tool{border:1px solid #ffffff40;background:#ffffff12;color:#fff;border-radius:10px;padding:9px 12px;font-weight:700}.heading{min-width:0;flex:1}.heading b{display:block;font-size:15px;letter-spacing:.3px}.heading small{color:#c4d3e1}
+main{width:min(900px,100%);margin:0 auto;padding:14px 12px 32px}.meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin:4px 2px 12px}
+.track{height:6px;border-radius:8px;background:#dbe4ed;overflow:hidden;margin-bottom:14px}.fill{height:100%;width:0;background:var(--gold);transition:width .2s}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:clamp(15px,3vw,24px);box-shadow:0 4px 16px #17314a0a}
+.qno{color:var(--blue);font-weight:800;font-size:13px;margin-bottom:10px}.question{font-size:clamp(17px,2.4vw,21px);font-weight:750;line-height:1.55;white-space:pre-wrap}
+.options{display:grid;gap:10px;margin-top:20px}.option{width:100%;display:flex;align-items:flex-start;gap:10px;text-align:left;border:1px solid #d8e1e9;border-radius:12px;background:#fff;padding:13px;color:var(--ink);font-size:15px;line-height:1.5}.letter{flex:0 0 27px;height:27px;border-radius:8px;background:#edf2f7;display:grid;place-items:center;font-weight:800;color:#31516d}.option.correct{border-color:#1c9860;background:#effaf4}.option.correct .letter{background:#1c9860;color:#fff}.option.wrong{border-color:#d55b6e;background:#fff3f4}.option.wrong .letter{background:#d55b6e;color:#fff}.option:disabled{opacity:1}
+.feedback{display:none;margin-top:15px;padding:13px;border-radius:11px;font-size:14px;line-height:1.55}.feedback.show{display:block}.feedback.good{background:#effaf4;color:#145d3e}.feedback.bad{background:#fff3f4;color:#92243a}.explain{margin-top:8px;color:inherit}
+.controls{display:flex;gap:10px;margin-top:15px}.controls button{flex:1;min-height:44px;border:0;border-radius:11px;font-weight:800;font-size:14px}.prev{background:#e8eef4;color:#29445d}.next{background:var(--blue);color:#fff}.next:disabled,.prev:disabled{opacity:.45}
+.empty{text-align:center;padding:38px 15px;color:var(--muted)}.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:8px}
+@media(min-width:700px){main{padding-top:22px}.options{grid-template-columns:1fr 1fr}.option{min-height:62px}}
+body.dark{--paper:#0d1825;--ink:#e8eef5;--muted:#a7b5c3;--line:#2a3c50;color:var(--ink);color-scheme:dark}.dark .card,.dark .option{background:#142438;border-color:#2a3c50;color:var(--ink)}.dark .letter{background:#243a52;color:#dce9f5}.dark .option.correct{background:#123b2d;border-color:#26865d}.dark .option.wrong{background:#48202b;border-color:#a74a5b}.dark .prev{background:#26394d;color:#e8eef5}.dark .track{background:#293b50}
+</style></head>
+<body>
+<header class="top"><div class="topline"><button class="back" id="backBtn" type="button">← वापस</button><div class="heading"><b>MPPSC IQ · MORE REVISION</b><small id="unitTitle">अलग प्रश्न बैंक</small></div><button class="tool" id="langBtn" type="button">English</button><button class="tool" id="themeBtn" type="button">☾</button></div></header>
+<main><div class="meta"><span id="progressText">प्रश्न लोड हो रहे हैं…</span><span id="scoreText">स्कोर: 0</span></div><div class="track"><div class="fill" id="progressFill"></div></div><section class="card" id="questionCard"><div class="empty">प्रश्न लोड हो रहे हैं…</div></section><div class="controls"><button class="prev" id="prevBtn" type="button" disabled>← पिछला</button><button class="next" id="nextBtn" type="button" disabled>अगला →</button></div></main>
+<script>
+(()=>{
+ const params=new URLSearchParams(location.search),unit=Number(params.get("unit"));
+ const $=id=>document.getElementById(id),letters=["A","B","C","D"];
+ let questions=[],index=0,answers={},lang="hi",score=0;const safeGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},safeSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};lang=safeGet("app_lang")==="en"?"en":"hi";
+ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const english=s=>{const a=String(s||"").split(/\s*\/\s*/);return a.length>1?a.slice(1).join(" / "):a[0];};
+ const hindi=s=>String(s||"").split(/\s*\/\s*/)[0];
+ function field(q){return lang==="en"?(q.en||english(q.q)):q.q;}
+ function optionText(q,i){const arr=Array.isArray(q.options_en)&&q.options_en.length===4&&q.options_en.every(Boolean)?q.options_en:q.options;return lang==="en"?(arr===q.options?english(arr[i]):arr[i]):hindi(q.options[i]);}
+ function render(){
+  const q=questions[index];if(!q)return;
+  const selected=answers[index],done=selected!==undefined,correct=Number(q.answer);
+  $("progressText").textContent=(lang==="hi"?"प्रश्न ":"Question ")+(index+1)+" / "+questions.length;
+  $("scoreText").textContent=(lang==="hi"?"स्कोर: ":"Score: ")+score;
+  $("progressFill").style.width=((index+1)/questions.length*100)+"%";
+  $("questionCard").innerHTML='<div class="qno">'+(lang==="hi"?"प्रश्न ":"QUESTION ")+(index+1)+'</div><div class="question">'+esc(field(q))+'</div><div class="options">'+q.options.map((o,i)=>{const isCorrect=i===correct,isWrong=done&&i===selected&&!isCorrect;return '<button type="button" class="option '+(done&&isCorrect?"correct":isWrong?"wrong":"")+'" data-answer="'+i+'" '+(done?"disabled":"")+'><span class="letter">'+letters[i]+'</span><span>'+esc(optionText(q,i))+'</span></button>';}).join("")+'</div><div class="feedback '+(done?"show "+(selected===correct?"good":"bad"):"")+'">'+(done?(selected===correct?(lang==="hi"?"✓ सही उत्तर! +3 अंक":"✓ Correct! +3 points"):(lang==="hi"?"✕ गलत उत्तर। सही उत्तर: ":"✕ Incorrect. Correct answer: ")+letters[correct]+". "+esc(optionText(q,correct)))+(q.explanation?'<div class="explain"><b>'+(lang==="hi"?"व्याख्या: ":"Explanation: ")+'</b>'+esc(lang==="en"?(q.explanation_en||english(q.explanation)):q.explanation)+'</div>':""):"")+'</div>';
+  $("questionCard").querySelectorAll("[data-answer]").forEach(b=>b.addEventListener("click",()=>choose(Number(b.dataset.answer))));
+  $("prevBtn").disabled=index===0;$("nextBtn").disabled=index===questions.length-1;
+  $("nextBtn").textContent=index===questions.length-1?(lang==="hi"?"अंतिम प्रश्न":"Last question"):(lang==="hi"?"अगला →":"Next →");
+ }
+ function choose(value){if(answers[index]!==undefined)return;answers[index]=value;const ok=value===Number(questions[index].answer);score+=ok?3:-1;render();}
+ async function load(){
+  if(!Number.isInteger(unit)||unit<1||unit>10){$("questionCard").innerHTML='<div class="empty"><b>अमान्य यूनिट</b>कृपया More मेन्यू से Unit चुनें।</div>';return;}
+  $("unitTitle").textContent="UNIT "+String(unit).padStart(2,"0")+" · More Question Bank";
+  try{const r=await fetch("/api/more-question-bank/"+unit,{credentials:"same-origin",cache:"no-store"}),d=await r.json();if(!r.ok)throw Error(d.error||"प्रश्न लोड नहीं हुए");questions=Array.isArray(d.questions)?d.questions:[];if(!questions.length){$("questionCard").innerHTML='<div class="empty"><b>इस यूनिट में अभी प्रश्न उपलब्ध नहीं हैं।</b>प्रश्न Admin Panel के “More · अलग UNIT-WISE प्रश्न बैंक” से जोड़े जा सकते हैं।</div>'; $("progressText").textContent="0 प्रश्न";return;}render();}
+  catch(e){$("questionCard").innerHTML='<div class="empty"><b>प्रश्न लोड नहीं हो पाए</b>'+esc(e.message)+'</div>';}
+ }
+ $("prevBtn").addEventListener("click",()=>{index=Math.max(0,index-1);render();});
+ $("nextBtn").addEventListener("click",()=>{index=Math.min(questions.length-1,index+1);render();});
+ $("backBtn").addEventListener("click",()=>{if(history.length>1)history.back();else location.href="/pre2027-revision-quiz.html";});
+ $("langBtn").addEventListener("click",()=>{lang=lang==="hi"?"en":"hi";safeSet("app_lang",lang);$("langBtn").textContent=lang==="hi"?"English":"हिंदी";render();});
+ $("themeBtn").addEventListener("click",()=>{document.body.classList.toggle("dark");safeSet("mppscIqTheme",document.body.classList.contains("dark")?"dark":"light");});
+ if(safeGet("mppscIqTheme")==="dark")document.body.classList.add("dark");
+ $("langBtn").textContent=lang==="hi"?"English":"हिंदी";load();
+})();
+</script></body></html>
