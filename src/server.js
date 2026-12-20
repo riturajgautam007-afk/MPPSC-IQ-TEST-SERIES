@@ -340,7 +340,7 @@ body:not(.iq-authenticated)>:not(#studentLoginGate):not(#adminInsideApp){visibil
     s.type("html").send(page);
   });
 });
-app.get("/app",requireAuth,(q,s)=>{s.set("Cache-Control","no-store, no-cache, must-revalidate, proxy-revalidate");s.set("Pragma","no-cache");s.set("Expires","0");s.sendFile(path.join(__dirname,"..","public","index.html"));});
+app.get("/app",(q,s)=>{const cookies=Object.fromEntries((q.headers.cookie||"").split(";").map(x=>x.trim()).filter(Boolean).map(x=>{const i=x.indexOf("=");return [x.slice(0,i),decodeURIComponent(x.slice(i+1))]}));try{const token=cookies.mppsc_iq_token;if(!token)throw new Error("Login required");require("jsonwebtoken").verify(token,secret,{issuer:"mppsc-iq"});}catch(_e){s.set("Cache-Control","no-store");return s.redirect(302,"/");}s.set("Cache-Control","no-store, no-cache, must-revalidate, proxy-revalidate");s.set("Pragma","no-cache");s.set("Expires","0");s.sendFile(path.join(__dirname,"..","public","index.html"));});
 // Protect the admin HTML shell itself; API routes remain independently protected.
 app.get("/admin.html",(q,s,n)=>{
  requireAuth(q,s,()=>{
