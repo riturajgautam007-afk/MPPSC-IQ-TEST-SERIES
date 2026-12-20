@@ -2254,6 +2254,48 @@ function mountNativeRevisionQuiz(){
       html body #revisionQuizNative #revisionQuizRoot .analysis-table{min-width:560px!important}
     }
   `;
+  typeStyle.textContent+=`
+    /* Fix clipped performance metrics: reserve real space for both metric rows */
+    html body #revisionQuizNative #revisionQuizRoot .unit-quick-card{
+      height:auto!important;min-height:238px!important;max-height:none!important;
+      aspect-ratio:auto!important;overflow:visible!important;
+      display:flex!important;flex-direction:column!important;gap:6px!important;
+    }
+    html body #revisionQuizNative #revisionQuizRoot .unit-quick-metrics{
+      display:grid!important;flex:0 0 auto!important;min-height:0!important;
+      grid-template-columns:repeat(2,minmax(0,1fr))!important;
+      grid-template-rows:repeat(2,38px)!important;gap:5px!important;
+      overflow:visible!important;
+    }
+    html body #revisionQuizNative #revisionQuizRoot .unit-quick-metrics>div{
+      min-height:38px!important;height:38px!important;overflow:visible!important;
+      padding:3px 2px!important;justify-content:center!important;
+    }
+    html body #revisionQuizNative #revisionQuizRoot .unit-quick-metrics b{
+      font-size:clamp(12px,1.7vw,18px)!important;line-height:1.15!important;
+      white-space:nowrap!important;overflow:visible!important;
+    }
+    html body #revisionQuizNative #revisionQuizRoot .unit-quick-metrics small{
+      margin-top:2px!important;font-size:clamp(7px,.95vw,10px)!important;
+      line-height:1.2!important;white-space:nowrap!important;overflow:visible!important;
+    }
+    html body #revisionQuizNative #revisionQuizRoot .unit-quick-card>button{
+      margin-top:auto!important;flex:0 0 auto!important;min-height:34px!important;
+    }
+    @media(max-width:700px){
+      html body #revisionQuizNative #revisionQuizRoot .unit-quick-card{
+        min-height:238px!important;padding:8px 6px!important;
+      }
+      html body #revisionQuizNative #revisionQuizRoot .unit-quick-metrics{
+        grid-template-rows:repeat(2,40px)!important;gap:5px!important;
+      }
+      html body #revisionQuizNative #revisionQuizRoot .unit-quick-metrics>div{
+        height:40px!important;min-height:40px!important;
+      }
+      html body #revisionQuizNative #revisionQuizRoot .unit-quick-metrics b{font-size:clamp(12px,2vw,16px)!important}
+      html body #revisionQuizNative #revisionQuizRoot .unit-quick-metrics small{font-size:clamp(7px,1.25vw,10px)!important}
+    }
+  `;
   document.head.appendChild(typeStyle);
 
   // Prevent unit changes from forcibly jumping the page to the top.
