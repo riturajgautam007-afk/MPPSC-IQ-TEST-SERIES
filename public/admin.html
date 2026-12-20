@@ -350,10 +350,12 @@ async function importTextQuestions(){
 let selectedMoreQuestionUnit=0,moreTextRows=[],moreExcelRows=[];
 function selectMoreQuestionUnit(unit,btn){
  selectedMoreQuestionUnit=Number(unit);
+ moreTextRows=[];moreExcelRows=[];
  document.querySelectorAll("#moreUnitButtons button").forEach(b=>b.classList.toggle("active",b===btn));
  $("moreSelectedUnitLabel").textContent="More · UNIT "+String(unit).padStart(2,"0")+" चुना गया। यह Main App के प्रश्नों से अलग सेव होगा।";
- $("moreTextImportBtn").disabled=!moreTextRows.length;
- $("moreExcelImportBtn").disabled=!moreExcelRows.length;
+ $("moreTextImportBtn").disabled=true;$("moreExcelImportBtn").disabled=true;
+ $("moreTextPreview").textContent="नए चुने गए Unit के लिए Text Preview करें।";
+ $("moreExcelPreview").textContent="नए चुने गए Unit के लिए Excel / CSV Preview करें।";
 }
 function previewMoreTextImport(){
  try{
