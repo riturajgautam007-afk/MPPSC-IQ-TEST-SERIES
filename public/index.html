@@ -2005,723 +2005,253 @@ function mountNativeRevisionQuiz(){
   `;
 
   typeStyle.textContent+=`
-    /* MPPSC IQ Analysis: compact, mobile-first layout */
+    /* Unified analytics layout — one source of truth */
     html body #revisionQuizNative #revisionQuizRoot .program-analysis,
     html body #revisionQuizNative #revisionQuizRoot .performance-panel{
-      width:100%!important;max-width:100%!important;min-width:0!important;
-      padding:12px 10px!important;margin:8px 0!important;border-radius:15px!important;
-      box-shadow:0 4px 12px rgba(0,0,0,.16)!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .program-analysis:after{inset:5px!important;border-radius:11px!important}
-    html body #revisionQuizNative #revisionQuizRoot .program-analysis .program-kicker,
-    html body #revisionQuizNative #revisionQuizRoot .performance-panel .analysis-kicker{
-      margin:0 auto 7px!important;padding:5px 12px!important;border-radius:9px!important;
-      font-size:11px!important;letter-spacing:1px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .program-analysis h2,
-    html body #revisionQuizNative #revisionQuizRoot .performance-panel>h2{
-      font-size:clamp(17px,4.5vw,22px)!important;line-height:1.25!important;margin:5px 0 7px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .program-analysis .program-analysis-label{
-      max-width:220px!important;margin:6px auto 8px!important;padding:5px 0!important;
-      font-size:10px!important;letter-spacing:1.3px!important;border-width:1px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .program-analysis>p,
-    html body #revisionQuizNative #revisionQuizRoot .analysis-sub{
-      font-size:10px!important;line-height:1.4!important;margin:3px 0 7px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .program-summary{
-      display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
-      gap:6px!important;margin:9px 0 12px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .program-summary>div{
-      min-width:0!important;padding:8px 5px!important;border-radius:10px!important;
-      box-shadow:none!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .program-summary b{font-size:18px!important;line-height:1.15!important}
-    html body #revisionQuizNative #revisionQuizRoot .program-summary span{font-size:8px!important;letter-spacing:.2px!important;margin-top:2px!important}
-    html body #revisionQuizNative #revisionQuizRoot .program-analysis h3{
-      font-size:13px!important;margin:10px 0 7px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .program-units{
-      display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .program-unit{
-      min-height:0!important;height:auto!important;padding:8px 6px!important;border-radius:11px!important;
-      box-shadow:none!important;gap:3px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .program-bar-count{font-size:13px!important}
-    html body #revisionQuizNative #revisionQuizRoot .program-bar-area{
-      height:42px!important;max-height:42px!important;margin:4px auto!important;border-radius:6px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .program-bar-label{font-size:9px!important}
-    html body #revisionQuizNative #revisionQuizRoot .program-bar-share{font-size:8px!important}
-    html body #revisionQuizNative #revisionQuizRoot .program-bar-open{
-      margin-top:4px!important;padding:5px 3px!important;font-size:9px!important;border-radius:7px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .performance-panel{padding:11px 9px!important}
-    html body #revisionQuizNative #revisionQuizRoot .analysis-tabs{
-      display:flex!important;flex-wrap:nowrap!important;justify-content:flex-start!important;
-      gap:5px!important;overflow-x:auto!important;overflow-y:hidden!important;
-      margin:8px 0 9px!important;padding:5px 0 8px!important;
-      -webkit-overflow-scrolling:touch!important;scrollbar-width:none!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .analysis-tab{
-      flex:0 0 auto!important;width:auto!important;min-width:max-content!important;
-      padding:7px 9px!important;font-size:10px!important;line-height:1.2!important;border-radius:8px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .analysis-note{
-      padding:8px 9px!important;margin:6px 0 9px!important;font-size:10px!important;line-height:1.45!important;border-radius:8px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .unit-quick-grid{
-      grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .unit-quick-card{
-      min-width:0!important;padding:8px!important;border-radius:10px!important;box-shadow:none!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .unit-quick-metrics{gap:3px!important}
-    html body #revisionQuizNative #revisionQuizRoot .unit-quick-metrics>div{padding:5px 2px!important}
-    html body #revisionQuizNative #revisionQuizRoot .unit-quick-metrics b{font-size:12px!important}
-    html body #revisionQuizNative #revisionQuizRoot .unit-quick-metrics small{font-size:7px!important}
-    html body #revisionQuizNative #revisionQuizRoot .unit-quick-card button{
-      margin-top:6px!important;padding:6px!important;font-size:9px!important;border-radius:7px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .wrong-unit-grid{
-      grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .wrong-unit-button{
-      min-height:0!important;padding:8px 5px!important;border-radius:9px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .wrong-unit-button strong{font-size:17px!important}
-    html body #revisionQuizNative #revisionQuizRoot .analysis-table-wrap{
-      width:100%!important;max-width:100%!important;overflow-x:auto!important;
-      -webkit-overflow-scrolling:touch!important;border-radius:9px!important;margin:7px 0 10px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .analysis-table{
-      min-width:460px!important;width:100%!important;font-size:10px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .analysis-table th,
-    html body #revisionQuizNative #revisionQuizRoot .analysis-table td{
-      padding:6px 7px!important;line-height:1.35!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .analysis-section-title{
-      font-size:12px!important;margin:11px 0 6px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .trend-chart{padding:8px 5px!important;border-radius:9px!important}
-    html body #revisionQuizNative #revisionQuizRoot .trend-day{min-width:0!important}
-    html body #revisionQuizNative #revisionQuizRoot .png-export-row{
-      margin:5px 0 8px!important;padding:0!important;text-align:right!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .ultra-png-btn,
-    html body #revisionQuizNative #revisionQuizRoot .revision-actions button{
-      padding:7px 9px!important;font-size:9px!important;border-radius:8px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .program-analysis img,
-    html body #revisionQuizNative #revisionQuizRoot .performance-panel img{
-      display:block!important;max-width:100%!important;width:auto!important;
-      max-height:110px!important;height:auto!important;object-fit:contain!important;margin:5px auto!important;
-    }
-    @media(max-width:380px){
-      html body #revisionQuizNative #revisionQuizRoot .program-analysis,
-      html body #revisionQuizNative #revisionQuizRoot .performance-panel{padding:9px 7px!important}
-      html body #revisionQuizNative #revisionQuizRoot .program-unit{padding:7px 4px!important}
-      html body #revisionQuizNative #revisionQuizRoot .analysis-tab{padding:6px 7px!important;font-size:9px!important}
-    }
-  `;
-
-  typeStyle.textContent+=`
-    /* Final mobile compact pass: question-bank distribution */
-    html body #revisionQuizNative #revisionQuizRoot .program-analysis{
-      padding:10px 9px!important;margin:5px 0 8px!important;border-radius:13px!important;
-      box-shadow:0 3px 10px rgba(0,0,0,.14)!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .program-analysis:after{inset:4px!important;border-radius:10px!important}
-    html body #revisionQuizNative #revisionQuizRoot .program-analysis .program-kicker{font-size:9px!important;margin:0 0 3px!important;padding:0!important}
-    html body #revisionQuizNative #revisionQuizRoot .program-analysis h2{font-size:16px!important;line-height:1.2!important;margin:3px 0 5px!important}
-    html body #revisionQuizNative #revisionQuizRoot .program-analysis .program-analysis-label{
-      max-width:170px!important;font-size:8px!important;letter-spacing:1px!important;
-      padding:3px 0!important;margin:4px auto 5px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .program-analysis>p{font-size:9px!important;margin:2px 0 5px!important}
-    html body #revisionQuizNative #revisionQuizRoot .program-summary{gap:5px!important;margin:6px 0 8px!important}
-    html body #revisionQuizNative #revisionQuizRoot .program-summary>div{padding:6px 4px!important;border-radius:8px!important}
-    html body #revisionQuizNative #revisionQuizRoot .program-summary b{font-size:15px!important}
-    html body #revisionQuizNative #revisionQuizRoot .program-summary span{font-size:7px!important}
-    html body #revisionQuizNative #revisionQuizRoot .program-analysis h3{font-size:11px!important;margin:7px 0 5px!important}
-    html body #revisionQuizNative #revisionQuizRoot .program-units{
-      grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .program-unit{
-      display:flex!important;flex-direction:column!important;align-items:stretch!important;
-      justify-content:flex-start!important;gap:2px!important;
-      height:108px!important;min-height:108px!important;max-height:108px!important;
-      padding:7px 8px!important;margin:0!important;border-radius:10px!important;
-      box-shadow:none!important;overflow:hidden!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .program-bar-area{display:none!important}
-    html body #revisionQuizNative #revisionQuizRoot .program-bar-count{
-      font-size:15px!important;line-height:1.15!important;margin:0!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .program-bar-label{
-      font-size:10px!important;line-height:1.2!important;margin-top:3px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .program-bar-share{
-      font-size:8px!important;line-height:1.1!important;margin:0!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .program-bar-open{
-      width:100%!important;min-height:25px!important;height:25px!important;
-      margin:auto 0 0!important;padding:3px 5px!important;font-size:9px!important;
-      line-height:1!important;border-radius:7px!important;box-shadow:none!important;
-    }
-
-    /* Candidate analytics: compact tabs and short unit tiles */
-    html body #revisionQuizNative #revisionQuizRoot .performance-panel{
-      padding:10px 9px!important;margin:7px 0!important;border-radius:13px!important;
-      box-shadow:0 3px 10px rgba(0,0,0,.12)!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .performance-panel .analysis-kicker{
-      padding:4px 8px!important;margin:0 auto 5px!important;font-size:9px!important;
-      line-height:1.25!important;letter-spacing:1px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .performance-panel>h2{
-      font-size:17px!important;line-height:1.25!important;margin:5px 0 3px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .analysis-sub{
-      font-size:9px!important;line-height:1.35!important;margin:0 0 5px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .analysis-tabs{
-      justify-content:flex-start!important;gap:4px!important;margin:5px 0 7px!important;
-      padding:4px 0 6px!important;overflow-x:auto!important;flex-wrap:nowrap!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .analysis-tab{
-      flex:0 0 auto!important;padding:6px 8px!important;font-size:9px!important;
-      line-height:1.15!important;border-radius:7px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .wrong-unit-heading{margin:4px 0 6px!important}
-    html body #revisionQuizNative #revisionQuizRoot .wrong-unit-heading b{font-size:11px!important}
-    html body #revisionQuizNative #revisionQuizRoot .wrong-unit-heading small{display:block;font-size:8px!important;line-height:1.3!important;margin-top:2px!important}
-    html body #revisionQuizNative #revisionQuizRoot .wrong-unit-grid{
-      display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .wrong-unit-button{
-      display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;
-      grid-template-rows:1fr 1fr!important;align-items:center!important;column-gap:5px!important;
-      width:100%!important;height:62px!important;min-height:62px!important;max-height:62px!important;
-      padding:6px 8px!important;margin:0!important;border-radius:9px!important;
-      text-align:left!important;box-shadow:none!important;overflow:hidden!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .wrong-unit-button b{
-      grid-column:1!important;grid-row:1!important;display:block!important;
-      font-size:9px!important;line-height:1.1!important;margin:0!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .wrong-unit-button strong{
-      grid-column:2!important;grid-row:1 / span 2!important;display:block!important;
-      font-size:17px!important;line-height:1!important;margin:0!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .wrong-unit-button span{
-      grid-column:1!important;grid-row:2!important;display:block!important;
-      font-size:8px!important;line-height:1.1!important;margin:0!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .png-export-row{
-      margin:3px 0 6px!important;text-align:right!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .ultra-png-btn{
-      min-height:28px!important;padding:5px 8px!important;font-size:8px!important;border-radius:7px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .analysis-foot{
-      padding-top:7px!important;margin:7px 0 0!important;font-size:8px!important;
-    }
-    @media(max-width:360px){
-      html body #revisionQuizNative #revisionQuizRoot .program-unit{height:102px!important;min-height:102px!important;max-height:102px!important;padding:6px!important}
-      html body #revisionQuizNative #revisionQuizRoot .wrong-unit-button{height:58px!important;min-height:58px!important;max-height:58px!important}
-    }
-  `;
-
-  typeStyle.textContent+=`
-    /* Screenshot-matched MPPSC IQ analytics design */
-    html body #revisionQuizNative #revisionQuizRoot .program-analysis,
-    html body #revisionQuizNative #revisionQuizRoot .performance-panel{
-      border:1px solid rgba(211,190,132,.72)!important;
-      border-radius:22px!important;
-      background:linear-gradient(155deg,#102c4b 0%,#0b2340 100%)!important;
+      box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;
+      padding:clamp(12px,2.2vw,22px)!important;margin:10px 0 16px!important;
+      border:1px solid rgba(211,190,132,.72)!important;border-radius:22px!important;
+      background:linear-gradient(155deg,#102c4b,#0b2340)!important;
       box-shadow:inset 0 0 0 7px rgba(186,205,223,.10),0 10px 28px rgba(0,0,0,.22)!important;
-      padding:22px 18px!important;margin:10px 0 16px!important;color:#eef4fb!important;
+      color:#eef4fb!important;overflow:visible!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .program-analysis:before,
     html body #revisionQuizNative #revisionQuizRoot .program-analysis:after{display:none!important}
     html body #revisionQuizNative #revisionQuizRoot .program-analysis .program-kicker,
     html body #revisionQuizNative #revisionQuizRoot .performance-panel .analysis-kicker{
-      display:block!important;width:max-content!important;max-width:90%!important;
-      margin:0 auto 14px!important;padding:9px 20px!important;
-      border:1px solid #d2bd83!important;border-radius:15px!important;
-      background:linear-gradient(145deg,#294767,#172f4c)!important;
-      color:#f4d98f!important;font-size:clamp(13px,2.2vw,22px)!important;
-      line-height:1.35!important;letter-spacing:1.5px!important;text-align:center!important;
-      box-shadow:inset 0 0 0 4px rgba(255,255,255,.04)!important;
+      display:block!important;width:max-content!important;max-width:92%!important;box-sizing:border-box!important;
+      margin:0 auto 12px!important;padding:8px 16px!important;border:1px solid #d2bd83!important;
+      border-radius:14px!important;background:linear-gradient(145deg,#294767,#172f4c)!important;
+      color:#f4d98f!important;font-size:clamp(12px,2vw,22px)!important;line-height:1.3!important;
+      letter-spacing:1.2px!important;text-align:center!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .program-analysis h2,
     html body #revisionQuizNative #revisionQuizRoot .performance-panel>h2{
-      color:#fff0c7!important;text-align:center!important;
-      font-size:clamp(19px,3.2vw,30px)!important;line-height:1.25!important;
-      font-weight:900!important;margin:8px 0 7px!important;
+      margin:8px 0!important;color:#fff0c7!important;text-align:center!important;
+      font-size:clamp(18px,3vw,30px)!important;line-height:1.25!important;font-weight:900!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .program-analysis .program-analysis-label{
-      display:block!important;max-width:320px!important;margin:10px auto 16px!important;
-      padding:8px 0!important;border-top:1px solid #c8ad69!important;
-      border-bottom:1px solid #c8ad69!important;color:#f0d68e!important;
-      text-align:center!important;font-size:clamp(10px,1.7vw,17px)!important;letter-spacing:2px!important;
+      display:block!important;max-width:320px!important;margin:10px auto 14px!important;padding:7px 0!important;
+      border-top:1px solid #c8ad69!important;border-bottom:1px solid #c8ad69!important;
+      color:#f0d68e!important;text-align:center!important;font-size:clamp(10px,1.7vw,17px)!important;letter-spacing:2px!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .program-analysis>p,
     html body #revisionQuizNative #revisionQuizRoot .analysis-sub{
-      color:#c5d2e2!important;text-align:center!important;
-      font-size:clamp(11px,1.8vw,18px)!important;line-height:1.5!important;margin:7px 0 15px!important;
+      margin:7px 0 14px!important;color:#c5d2e2!important;text-align:center!important;
+      font-size:clamp(10px,1.7vw,18px)!important;line-height:1.45!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .program-summary{
       display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
-      gap:10px!important;margin:18px 0 28px!important;
+      gap:clamp(5px,1vw,10px)!important;margin:16px 0 24px!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .program-summary>div{
-      min-width:0!important;padding:14px 7px!important;text-align:center!important;
-      border:1px solid #4c6b8a!important;border-radius:18px!important;
+      box-sizing:border-box!important;min-width:0!important;padding:12px 5px!important;text-align:center!important;
+      border:1px solid #4c6b8a!important;border-radius:15px!important;
       background:linear-gradient(150deg,#24486c,#173452)!important;
-      box-shadow:inset 0 0 0 5px rgba(255,255,255,.035)!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .program-summary b{
-      color:#f3d783!important;font-size:clamp(17px,2.8vw,28px)!important;line-height:1.2!important;
+      color:#f3d783!important;font-size:clamp(14px,2.5vw,28px)!important;line-height:1.2!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .program-summary span{
-      color:#d4e0ed!important;font-size:clamp(8px,1.3vw,13px)!important;margin-top:8px!important;
+      display:block!important;margin-top:6px!important;color:#d4e0ed!important;
+      font-size:clamp(7px,1.2vw,13px)!important;line-height:1.25!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .program-analysis h3{
-      color:#f1d78f!important;font-size:clamp(14px,2.1vw,22px)!important;
-      margin:18px 0 14px!important;text-align:left!important;
+      margin:18px 0 13px!important;color:#f1d78f!important;font-size:clamp(13px,2vw,22px)!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .program-units{
-      display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:10px!important;
+      display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+      grid-auto-rows:1fr!important;align-items:stretch!important;gap:clamp(5px,.9vw,10px)!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .program-unit{
-      display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
-      align-items:stretch!important;gap:7px!important;min-width:0!important;
-      height:310px!important;min-height:310px!important;max-height:310px!important;
-      padding:13px 8px!important;border:1px solid #466887!important;border-radius:17px!important;
+      position:relative!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+      align-items:stretch!important;justify-content:flex-start!important;min-width:0!important;
+      width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+      aspect-ratio:.56 / 1!important;padding:clamp(6px,1vw,12px) clamp(4px,.7vw,8px)!important;
+      gap:clamp(4px,.7vw,8px)!important;overflow:hidden!important;
+      border:1px solid #466887!important;border-radius:clamp(9px,1.5vw,17px)!important;
       background:linear-gradient(160deg,#20466b,#112d4c)!important;
-      box-shadow:inset 0 0 0 5px rgba(255,255,255,.035)!important;text-align:center!important;
+      box-shadow:inset 0 0 0 4px rgba(255,255,255,.035)!important;text-align:center!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .program-bar-count{
-      color:#f4d889!important;font-size:clamp(13px,2vw,21px)!important;font-weight:900!important;
+      flex:0 0 auto!important;color:#f4d889!important;font-size:clamp(11px,1.9vw,21px)!important;font-weight:900!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .program-bar-area{
-      display:flex!important;align-items:flex-end!important;justify-content:center!important;
-      width:100%!important;height:145px!important;max-height:145px!important;
-      margin:4px auto!important;border-radius:0!important;border-bottom:1px solid #7890a8!important;
-      background:transparent!important;overflow:hidden!important;
+      display:flex!important;flex:1 1 auto!important;align-items:flex-end!important;justify-content:center!important;
+      width:100%!important;min-height:0!important;height:auto!important;max-height:none!important;
+      margin:2px auto!important;border-bottom:1px solid #7890a8!important;background:transparent!important;overflow:hidden!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .program-bar-area i{
       display:block!important;width:42%!important;min-height:3px!important;
-      background:linear-gradient(180deg,#f6df9a,#c59a3d)!important;border-radius:14px 14px 0 0!important;
+      background:linear-gradient(180deg,#f6df9a,#c59a3d)!important;border-radius:12px 12px 0 0!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .program-bar-label{
-      color:#f3f6fa!important;font-size:clamp(9px,1.5vw,15px)!important;font-weight:900!important;
+      flex:0 0 auto!important;color:#f3f6fa!important;font-size:clamp(8px,1.35vw,15px)!important;font-weight:900!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .program-bar-share{
-      color:#c9d7e7!important;font-size:clamp(8px,1.3vw,13px)!important;
+      flex:0 0 auto!important;color:#c9d7e7!important;font-size:clamp(7px,1.15vw,13px)!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .program-bar-open{
-      margin:auto 0 0!important;width:100%!important;min-height:42px!important;height:42px!important;
-      padding:6px 3px!important;border:1px solid #f6df9b!important;border-radius:11px!important;
+      position:static!important;display:block!important;flex:0 0 auto!important;width:100%!important;
+      min-width:0!important;min-height:clamp(25px,3.8vw,42px)!important;height:auto!important;margin:2px 0 0!important;
+      padding:5px 2px!important;border:1px solid #f6df9b!important;border-radius:10px!important;
       background:linear-gradient(135deg,#f3d98c,#c99e45)!important;color:#172d45!important;
-      font-size:clamp(9px,1.4vw,14px)!important;font-weight:900!important;box-shadow:none!important;
+      font-size:clamp(7px,1.2vw,14px)!important;font-weight:900!important;line-height:1.15!important;
     }
 
-    html body #revisionQuizNative #revisionQuizRoot .performance-panel{
-      padding:20px 16px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .performance-panel .analysis-kicker{
-      white-space:normal!important;min-width:220px!important;
-    }
     html body #revisionQuizNative #revisionQuizRoot .analysis-tabs{
-      display:flex!important;flex-wrap:nowrap!important;justify-content:center!important;
-      gap:9px!important;margin:20px 0 16px!important;padding:0 0 16px!important;
-      border-bottom:1px solid rgba(205,190,145,.38)!important;overflow-x:auto!important;
-      -webkit-overflow-scrolling:touch!important;scrollbar-width:none!important;
+      display:flex!important;flex-wrap:nowrap!important;justify-content:center!important;gap:8px!important;
+      margin:16px 0 14px!important;padding:0 0 13px!important;border-bottom:1px solid rgba(205,190,145,.38)!important;
+      overflow-x:auto!important;overflow-y:hidden!important;-webkit-overflow-scrolling:touch!important;scrollbar-width:none!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .analysis-tab{
-      flex:0 0 auto!important;padding:11px 15px!important;border:1px solid #506b87!important;
-      border-radius:13px!important;background:linear-gradient(145deg,#203e5e,#152f4c)!important;
-      color:#e5edf6!important;font-size:clamp(10px,1.6vw,17px)!important;font-weight:850!important;
+      position:static!important;flex:0 0 auto!important;width:auto!important;min-width:max-content!important;
+      padding:10px 13px!important;border:1px solid #506b87!important;border-radius:12px!important;
+      background:linear-gradient(145deg,#203e5e,#152f4c)!important;color:#e5edf6!important;
+      font-size:clamp(9px,1.5vw,17px)!important;font-weight:850!important;line-height:1.2!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .analysis-tab.active{
-      border-color:#f1d98f!important;background:linear-gradient(135deg,#f2d987,#c79a42)!important;
-      color:#1b3048!important;box-shadow:none!important;
+      border-color:#f1d98f!important;background:linear-gradient(135deg,#f2d987,#c79a42)!important;color:#1b3048!important;
     }
+    html body #revisionQuizNative #revisionQuizRoot .analysis-pane{display:none;color:#f4f6fa!important}
+    html body #revisionQuizNative #revisionQuizRoot .analysis-pane.active{display:block!important}
     html body #revisionQuizNative #revisionQuizRoot .analysis-note{
-      padding:13px 14px!important;margin:12px 0 20px!important;
+      box-sizing:border-box!important;margin:12px 0 18px!important;padding:12px 14px!important;
       border:1px solid rgba(185,202,220,.38)!important;border-radius:13px!important;
       background:rgba(180,198,218,.12)!important;color:#c8d6e5!important;
-      font-size:clamp(10px,1.5vw,16px)!important;line-height:1.5!important;
+      font-size:clamp(9px,1.4vw,16px)!important;line-height:1.5!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .unit-quick-grid{
-      display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:10px!important;
+      display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+      grid-auto-rows:auto!important;align-items:stretch!important;gap:clamp(5px,.9vw,10px)!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .unit-quick-card{
-      display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
-      min-width:0!important;min-height:300px!important;padding:12px 8px!important;
-      border:1px solid #607b97!important;border-radius:17px!important;
+      position:relative!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+      align-items:stretch!important;justify-content:flex-start!important;min-width:0!important;width:100%!important;
+      height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:.66 / 1!important;
+      padding:clamp(6px,1vw,12px)!important;gap:clamp(4px,.7vw,8px)!important;overflow:hidden!important;
+      border:1px solid #607b97!important;border-radius:clamp(9px,1.5vw,17px)!important;
       background:linear-gradient(150deg,#203f60,#132e4d)!important;
-      box-shadow:inset 0 0 0 5px rgba(255,255,255,.035)!important;color:#edf3fa!important;
+      box-shadow:inset 0 0 0 4px rgba(255,255,255,.035)!important;color:#edf3fa!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .unit-quick-head{
-      display:flex!important;flex-direction:column!important;align-items:center!important;gap:7px!important;
+      display:flex!important;flex:0 0 auto!important;flex-direction:column!important;align-items:center!important;
+      justify-content:center!important;gap:4px!important;text-align:center!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .unit-quick-head b{
-      color:#f2d78d!important;font-size:clamp(10px,1.5vw,16px)!important;
+      color:#f2d78d!important;font-size:clamp(8px,1.4vw,16px)!important;line-height:1.2!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .unit-quick-head span{
-      color:#e1eaf4!important;font-size:clamp(11px,1.7vw,18px)!important;font-weight:900!important;
+      color:#e1eaf4!important;font-size:clamp(9px,1.55vw,18px)!important;font-weight:900!important;line-height:1.2!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .unit-quick-progress{
-      height:7px!important;margin:10px 0 12px!important;background:rgba(207,221,235,.2)!important;
+      display:block!important;position:static!important;flex:0 0 5px!important;width:100%!important;height:5px!important;
+      margin:2px 0!important;border-radius:9px!important;background:rgba(207,221,235,.2)!important;overflow:hidden!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .unit-quick-progress i{
-      background:linear-gradient(90deg,#e5c76d,#f5df9a)!important;
+      display:block!important;height:100%!important;border-radius:9px!important;background:linear-gradient(90deg,#e5c76d,#f5df9a)!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .unit-quick-metrics{
-      display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important;
+      display:grid!important;position:static!important;flex:1 1 auto!important;min-height:0!important;
+      grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;gap:4px!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .unit-quick-metrics>div{
-      display:flex!important;flex-direction:column!important;align-items:center!important;
-      justify-content:center!important;min-width:0!important;min-height:60px!important;
-      padding:6px 2px!important;border-radius:9px!important;
-      background:rgba(180,201,222,.13)!important;
+      position:static!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+      align-items:center!important;justify-content:center!important;min-width:0!important;min-height:0!important;
+      padding:4px 2px!important;border-radius:8px!important;background:rgba(180,201,222,.13)!important;overflow:hidden!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .unit-quick-metrics b{
-      color:#f0d582!important;font-size:clamp(14px,2vw,21px)!important;line-height:1.1!important;
+      display:block!important;color:#f0d582!important;font-size:clamp(11px,1.9vw,21px)!important;line-height:1.1!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .unit-quick-metrics small{
-      color:#d6e0eb!important;font-size:clamp(8px,1.2vw,12px)!important;margin-top:4px!important;
+      display:block!important;margin-top:3px!important;color:#d6e0eb!important;
+      font-size:clamp(6px,1vw,12px)!important;line-height:1.15!important;text-align:center!important;
     }
-    html body #revisionQuizNative #revisionQuizRoot .unit-quick-card button{
-      margin:auto 0 0!important;padding:10px 4px!important;border:1px solid #f4d98e!important;
-      border-radius:10px!important;background:linear-gradient(135deg,#f1d786,#c79a42)!important;
-      color:#172d45!important;font-size:clamp(9px,1.3vw,13px)!important;font-weight:900!important;
+    html body #revisionQuizNative #revisionQuizRoot .unit-quick-card>button{
+      position:static!important;display:block!important;flex:0 0 auto!important;width:100%!important;
+      min-width:0!important;height:auto!important;min-height:clamp(25px,3.5vw,40px)!important;margin:0!important;
+      padding:5px 2px!important;border:1px solid #f4d98e!important;border-radius:9px!important;
+      background:linear-gradient(135deg,#f1d786,#c79a42)!important;color:#172d45!important;
+      font-size:clamp(7px,1.1vw,13px)!important;font-weight:900!important;line-height:1.15!important;
+    }
+    html body #revisionQuizNative #revisionQuizRoot .revision-actions.report-download{
+      position:static!important;display:flex!important;clear:both!important;justify-content:center!important;
+      width:100%!important;margin:18px 0 12px!important;padding:0!important;
+    }
+    html body #revisionQuizNative #revisionQuizRoot .revision-actions.report-download button{
+      position:static!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+      width:auto!important;min-height:48px!important;margin:0!important;padding:10px 20px!important;
+      border:1px solid #f3d98d!important;border-radius:12px!important;
+      background:linear-gradient(135deg,#f1d786,#c79a42)!important;color:#172d45!important;font-weight:900!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .wrong-unit-heading{
-      margin:16px 0 18px!important;padding:20px 12px!important;text-align:center!important;
-      border:1px solid rgba(205,190,145,.5)!important;border-radius:18px!important;
-      background:rgba(180,198,218,.08)!important;
+      box-sizing:border-box!important;margin:14px 0 16px!important;padding:18px 12px!important;text-align:center!important;
+      border:1px solid rgba(205,190,145,.5)!important;border-radius:18px!important;background:rgba(180,198,218,.08)!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .wrong-unit-heading b{
-      display:block!important;color:#f0d58a!important;font-size:clamp(14px,2vw,21px)!important;
+      display:block!important;color:#f0d58a!important;font-size:clamp(13px,2vw,21px)!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .wrong-unit-heading small{
-      display:block!important;color:#cbd7e5!important;font-size:clamp(11px,1.6vw,17px)!important;margin-top:8px!important;
+      display:block!important;margin-top:7px!important;color:#cbd7e5!important;font-size:clamp(10px,1.5vw,17px)!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .wrong-unit-grid{
-      display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:10px!important;
+      display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+      grid-auto-rows:auto!important;align-items:stretch!important;gap:clamp(5px,.9vw,10px)!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .wrong-unit-button{
-      display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
-      min-width:0!important;width:100%!important;height:190px!important;min-height:190px!important;max-height:190px!important;
-      padding:12px 5px!important;margin:0!important;border:1px solid #b8a66f!important;border-radius:17px!important;
-      background:linear-gradient(150deg,#203e60,#142d4b)!important;
-      color:#eef3f9!important;text-align:center!important;box-shadow:none!important;
+      position:static!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+      align-items:center!important;justify-content:center!important;width:100%!important;height:auto!important;
+      min-width:0!important;min-height:0!important;max-height:none!important;aspect-ratio:1.05 / 1!important;
+      margin:0!important;padding:clamp(5px,.9vw,10px) 3px!important;overflow:hidden!important;
+      border:1px solid #b8a66f!important;border-radius:clamp(9px,1.5vw,17px)!important;
+      background:linear-gradient(150deg,#203e60,#142d4b)!important;color:#eef3f9!important;text-align:center!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .wrong-unit-button b{
-      display:block!important;color:#f0d58a!important;font-size:clamp(10px,1.5vw,16px)!important;
+      display:block!important;color:#f0d58a!important;font-size:clamp(8px,1.4vw,16px)!important;line-height:1.2!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .wrong-unit-button strong{
-      display:block!important;color:#fff!important;font-size:clamp(23px,3vw,34px)!important;line-height:1.15!important;margin:8px 0!important;
+      display:block!important;margin:7px 0!important;color:#fff!important;font-size:clamp(17px,2.8vw,34px)!important;line-height:1.1!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .wrong-unit-button span{
-      display:block!important;color:#c9d6e4!important;font-size:clamp(9px,1.3vw,14px)!important;
+      display:block!important;color:#c9d6e4!important;font-size:clamp(7px,1.15vw,14px)!important;line-height:1.2!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .analysis-table-wrap{
-      width:100%!important;max-width:100%!important;overflow-x:auto!important;border:1px solid #607b96!important;
-      border-radius:16px!important;background:#193a59!important;
+      display:block!important;width:100%!important;max-width:100%!important;overflow-x:auto!important;
+      -webkit-overflow-scrolling:touch!important;border:1px solid #607b96!important;border-radius:15px!important;background:#193a59!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .analysis-table{
-      width:100%!important;min-width:0!important;background:#193a59!important;color:#e8eff6!important;
-      border-collapse:collapse!important;font-size:clamp(10px,1.6vw,17px)!important;
+      width:100%!important;min-width:560px!important;table-layout:auto!important;border-collapse:collapse!important;
+      background:#193a59!important;color:#e8eff6!important;font-size:clamp(10px,1.5vw,17px)!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .analysis-table th{
-      padding:15px 8px!important;background:linear-gradient(135deg,#1c4668,#143451)!important;
+      padding:clamp(10px,1.4vw,15px) 8px!important;background:linear-gradient(135deg,#1c4668,#143451)!important;
       color:#f0d58b!important;text-align:center!important;white-space:nowrap!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .analysis-table td{
-      padding:17px 8px!important;text-align:center!important;border-bottom:1px solid rgba(205,220,235,.16)!important;
-      color:#e5edf5!important;
+      padding:clamp(11px,1.6vw,17px) 8px!important;text-align:center!important;
+      border-bottom:1px solid rgba(205,220,235,.16)!important;color:#e5edf5!important;white-space:nowrap!important;
     }
     html body #revisionQuizNative #revisionQuizRoot .analysis-table td b{color:#f2d88e!important}
     html body #revisionQuizNative #revisionQuizRoot .analysis-foot{
       margin:18px 0 0!important;padding-top:15px!important;border-top:1px solid rgba(205,190,145,.35)!important;
-      color:#c5d3e2!important;font-size:clamp(10px,1.5vw,16px)!important;text-align:center!important;
+      color:#c5d3e2!important;font-size:clamp(9px,1.5vw,16px)!important;text-align:center!important;
     }
-    html body #revisionQuizNative #revisionQuizRoot .png-export-row{margin:8px 0 14px!important;text-align:center!important}
+    html body #revisionQuizNative #revisionQuizRoot .png-export-row{
+      position:static!important;display:flex!important;justify-content:center!important;clear:both!important;
+      width:100%!important;margin:10px 0 16px!important;padding:0!important;
+    }
     html body #revisionQuizNative #revisionQuizRoot .ultra-png-btn{
-      min-height:40px!important;padding:9px 17px!important;border:1px solid #f3d98d!important;
-      border-radius:12px!important;background:linear-gradient(135deg,#f1d786,#c79a42)!important;
-      color:#172d45!important;font-size:clamp(10px,1.5vw,15px)!important;font-weight:900!important;
+      position:static!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+      min-height:40px!important;padding:9px 16px!important;border:1px solid #f3d98d!important;border-radius:12px!important;
+      background:linear-gradient(135deg,#f1d786,#c79a42)!important;color:#172d45!important;
+      font-size:clamp(9px,1.4vw,15px)!important;font-weight:900!important;
     }
     @media(max-width:700px){
-      html body #revisionQuizNative #revisionQuizRoot .program-summary{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-      html body #revisionQuizNative #revisionQuizRoot .program-units,
-      html body #revisionQuizNative #revisionQuizRoot .unit-quick-grid,
-      html body #revisionQuizNative #revisionQuizRoot .wrong-unit-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-      html body #revisionQuizNative #revisionQuizRoot .program-unit{height:230px!important;min-height:230px!important;max-height:230px!important}
-      html body #revisionQuizNative #revisionQuizRoot .program-bar-area{height:90px!important;max-height:90px!important}
-      html body #revisionQuizNative #revisionQuizRoot .unit-quick-card{min-height:230px!important}
-      html body #revisionQuizNative #revisionQuizRoot .wrong-unit-button{height:125px!important;min-height:125px!important;max-height:125px!important}
-      html body #revisionQuizNative #revisionQuizRoot .analysis-table{min-width:580px!important}
-    }
-    @media(max-width:380px){
-      html body #revisionQuizNative #revisionQuizRoot .program-analysis,
-      html body #revisionQuizNative #revisionQuizRoot .performance-panel{padding:12px 8px!important}
-      html body #revisionQuizNative #revisionQuizRoot .program-unit{height:205px!important;min-height:205px!important;max-height:205px!important;padding:8px 5px!important}
-      html body #revisionQuizNative #revisionQuizRoot .program-bar-area{height:72px!important;max-height:72px!important}
-      html body #revisionQuizNative #revisionQuizRoot .unit-quick-card{min-height:205px!important;padding:8px 5px!important}
-      html body #revisionQuizNative #revisionQuizRoot .unit-quick-metrics>div{min-height:46px!important}
-      html body #revisionQuizNative #revisionQuizRoot .wrong-unit-button{height:105px!important;min-height:105px!important;max-height:105px!important}
-    }
-  `;
-
-  typeStyle.textContent+=`
-    /* Exact reference proportions: keep the same 5-column / 4-column composition */
-    html body #revisionQuizNative #revisionQuizRoot .program-summary{
-      grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .program-units,
-    html body #revisionQuizNative #revisionQuizRoot .unit-quick-grid,
-    html body #revisionQuizNative #revisionQuizRoot .wrong-unit-grid{
-      grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .program-unit{
-      height:clamp(150px,28vw,310px)!important;
-      min-height:clamp(150px,28vw,310px)!important;
-      max-height:clamp(150px,28vw,310px)!important;
-      padding:clamp(5px,1.1vw,13px) clamp(3px,.7vw,8px)!important;
-      border-radius:clamp(8px,1.5vw,17px)!important;
-      gap:clamp(3px,.65vw,7px)!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .program-bar-area{
-      height:clamp(55px,13.3vw,145px)!important;
-      max-height:clamp(55px,13.3vw,145px)!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .program-bar-open{
-      min-height:clamp(24px,3.9vw,42px)!important;height:clamp(24px,3.9vw,42px)!important;
-      font-size:clamp(7px,1.25vw,14px)!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .unit-quick-card{
-      min-height:clamp(115px,27.5vw,300px)!important;
-      padding:clamp(5px,1.1vw,12px) clamp(3px,.7vw,8px)!important;
-      border-radius:clamp(8px,1.5vw,17px)!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .unit-quick-metrics{gap:clamp(2px,.45vw,5px)!important}
-    html body #revisionQuizNative #revisionQuizRoot .unit-quick-metrics>div{
-      min-height:clamp(30px,5.5vw,60px)!important;padding:3px 1px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .unit-quick-card button{
-      padding:clamp(4px,.9vw,10px) 2px!important;font-size:clamp(6px,1.15vw,13px)!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .wrong-unit-button{
-      height:clamp(76px,17.5vw,190px)!important;
-      min-height:clamp(76px,17.5vw,190px)!important;
-      max-height:clamp(76px,17.5vw,190px)!important;
-      padding:clamp(5px,1.1vw,12px) 2px!important;
-      border-radius:clamp(8px,1.5vw,17px)!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .wrong-unit-button strong{
-      font-size:clamp(13px,2.8vw,34px)!important;margin:clamp(3px,.7vw,8px) 0!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .analysis-tabs{justify-content:flex-start!important}
-    @media(max-width:700px){
-      html body #revisionQuizNative #revisionQuizRoot .program-summary{grid-template-columns:repeat(4,minmax(0,1fr))!important}
-      html body #revisionQuizNative #revisionQuizRoot .program-units,
-      html body #revisionQuizNative #revisionQuizRoot .unit-quick-grid,
-      html body #revisionQuizNative #revisionQuizRoot .wrong-unit-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}
-      html body #revisionQuizNative #revisionQuizRoot .program-unit{
-        height:clamp(150px,28vw,230px)!important;min-height:clamp(150px,28vw,230px)!important;
-        max-height:clamp(150px,28vw,230px)!important;
-      }
-      html body #revisionQuizNative #revisionQuizRoot .program-bar-area{
-        height:clamp(55px,11vw,90px)!important;max-height:clamp(55px,11vw,90px)!important;
-      }
-      html body #revisionQuizNative #revisionQuizRoot .unit-quick-card{
-        min-height:clamp(115px,27.5vw,230px)!important;
-      }
-      html body #revisionQuizNative #revisionQuizRoot .wrong-unit-button{
-        height:clamp(76px,15vw,125px)!important;min-height:clamp(76px,15vw,125px)!important;
-        max-height:clamp(76px,15vw,125px)!important;
-      }
-      html body #revisionQuizNative #revisionQuizRoot .analysis-table{min-width:0!important;width:100%!important}
-      html body #revisionQuizNative #revisionQuizRoot .analysis-table th,
-      html body #revisionQuizNative #revisionQuizRoot .analysis-table td{padding:clamp(4px,1.2vw,10px) 2px!important}
-    }
-  `;
-
-  typeStyle.textContent+=`
-    /* Reference-locked geometry: preserve card aspect ratios at every viewport */
-    html body #revisionQuizNative #revisionQuizRoot .program-units,
-    html body #revisionQuizNative #revisionQuizRoot .unit-quick-grid,
-    html body #revisionQuizNative #revisionQuizRoot .wrong-unit-grid{
-      grid-template-columns:repeat(5,minmax(0,1fr))!important;
-      gap:clamp(4px,.85vw,10px)!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .program-unit{
-      height:auto!important;min-height:0!important;max-height:none!important;
-      aspect-ratio: .50 / 1!important;
-      padding:clamp(4px,.8vw,9px) clamp(3px,.6vw,7px)!important;
-      gap:clamp(3px,.6vw,7px)!important;
-      border-radius:clamp(8px,1.4vw,16px)!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .program-bar-area{
-      flex:1 1 auto!important;height:auto!important;max-height:none!important;
-      min-height:0!important;margin:2px auto!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .program-bar-open{
-      flex:0 0 auto!important;height:auto!important;min-height:clamp(22px,3.8vw,42px)!important;
-      padding:clamp(3px,.6vw,7px) 2px!important;
-      font-size:clamp(6px,1.15vw,13px)!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .unit-quick-card{
-      height:auto!important;min-height:0!important;max-height:none!important;
-      aspect-ratio:1.25 / 1!important;
-      padding:clamp(4px,.8vw,9px) clamp(3px,.6vw,7px)!important;
-      gap:clamp(2px,.45vw,5px)!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .unit-quick-progress{margin:4px 0!important;height:4px!important}
-    html body #revisionQuizNative #revisionQuizRoot .unit-quick-metrics{gap:3px!important}
-    html body #revisionQuizNative #revisionQuizRoot .unit-quick-metrics>div{
-      min-height:0!important;padding:clamp(2px,.45vw,5px) 1px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .unit-quick-card button{
-      margin-top:auto!important;padding:clamp(3px,.55vw,6px) 2px!important;
-      font-size:clamp(6px,1.1vw,12px)!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .wrong-unit-button{
-      width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
-      aspect-ratio:1.17 / 1!important;
-      padding:clamp(4px,.8vw,9px) 2px!important;
-      border-radius:clamp(8px,1.5vw,17px)!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .wrong-unit-button strong{
-      font-size:clamp(13px,2.8vw,34px)!important;
-      margin:clamp(2px,.5vw,6px) 0!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .analysis-table{
-      width:100%!important;min-width:0!important;table-layout:fixed!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .analysis-table th,
-    html body #revisionQuizNative #revisionQuizRoot .analysis-table td{
-      white-space:normal!important;overflow-wrap:anywhere!important;
-      padding:clamp(5px,1.1vw,12px) 2px!important;
-    }
-    @media(max-width:700px){
-      html body #revisionQuizNative #revisionQuizRoot .program-summary{
-        grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important;
-      }
-      html body #revisionQuizNative #revisionQuizRoot .program-units,
-      html body #revisionQuizNative #revisionQuizRoot .unit-quick-grid,
-      html body #revisionQuizNative #revisionQuizRoot .wrong-unit-grid{
-        grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important;
-      }
-      html body #revisionQuizNative #revisionQuizRoot .program-unit,
-      html body #revisionQuizNative #revisionQuizRoot .unit-quick-card,
-      html body #revisionQuizNative #revisionQuizRoot .wrong-unit-button{
-        height:auto!important;min-height:0!important;max-height:none!important;
-      }
-      html body #revisionQuizNative #revisionQuizRoot .analysis-table{min-width:0!important}
-      html body #revisionQuizNative #revisionQuizRoot .analysis-table th,
-      html body #revisionQuizNative #revisionQuizRoot .analysis-table td{
-        font-size:clamp(7px,1.7vw,12px)!important;
-      }
-    }
-  `;
-
-  typeStyle.textContent+=`
-    /* Repair: fixed card boxes prevent metric/button overflow and overlap */
-    html body #revisionQuizNative #revisionQuizRoot .unit-quick-grid{
-      display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
-      grid-auto-rows:auto!important;align-items:stretch!important;
-      gap:8px!important;overflow:visible!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .unit-quick-card{
-      display:flex!important;flex-direction:column!important;justify-content:flex-start!important;
-      position:relative!important;box-sizing:border-box!important;
-      width:100%!important;height:clamp(185px,28vw,305px)!important;
-      min-height:clamp(185px,28vw,305px)!important;max-height:none!important;
-      aspect-ratio:auto!important;overflow:hidden!important;
-      padding:clamp(7px,1.1vw,12px)!important;gap:7px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .unit-quick-head{
-      display:flex!important;flex-direction:column!important;align-items:center!important;
-      justify-content:center!important;gap:4px!important;flex:0 0 auto!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .unit-quick-progress{
-      display:block!important;flex:0 0 4px!important;width:100%!important;
-      height:4px!important;margin:2px 0!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .unit-quick-metrics{
-      display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
-      grid-template-rows:repeat(2,minmax(0,1fr))!important;
-      gap:4px!important;flex:1 1 auto!important;min-height:0!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .unit-quick-metrics>div{
-      display:flex!important;flex-direction:column!important;align-items:center!important;
-      justify-content:center!important;min-width:0!important;min-height:0!important;
-      overflow:hidden!important;padding:3px 1px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .unit-quick-metrics b{
-      display:block!important;font-size:clamp(12px,2vw,22px)!important;line-height:1.1!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .unit-quick-metrics small{
-      display:block!important;font-size:clamp(7px,1vw,12px)!important;line-height:1.2!important;
-      white-space:normal!important;text-align:center!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .unit-quick-card>button{
-      display:block!important;position:static!important;flex:0 0 auto!important;
-      width:100%!important;height:clamp(30px,4vw,42px)!important;min-height:30px!important;
-      margin:0!important;padding:4px 2px!important;font-size:clamp(7px,1.1vw,13px)!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .report-download{
-      display:flex!important;position:static!important;clear:both!important;
-      width:100%!important;justify-content:center!important;margin:18px 0 12px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .report-download button{
-      position:static!important;display:inline-flex!important;align-items:center!important;
-      justify-content:center!important;min-height:52px!important;max-width:320px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .wrong-unit-grid{
-      display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
-      grid-auto-rows:auto!important;align-items:stretch!important;gap:8px!important;
-    }
-    html body #revisionQuizNative #revisionQuizRoot .wrong-unit-button{
-      position:static!important;display:flex!important;flex-direction:column!important;
-      align-items:center!important;justify-content:center!important;
-      width:100%!important;height:clamp(110px,17vw,190px)!important;
-      min-height:clamp(110px,17vw,190px)!important;max-height:none!important;
-      aspect-ratio:auto!important;overflow:hidden!important;
-    }
-    @media(max-width:700px){
-      html body #revisionQuizNative #revisionQuizRoot .unit-quick-grid,
-      html body #revisionQuizNative #revisionQuizRoot .wrong-unit-grid{
-        grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important;
-      }
-      html body #revisionQuizNative #revisionQuizRoot .unit-quick-card{
-        height:clamp(180px,25vw,215px)!important;
-        min-height:clamp(180px,25vw,215px)!important;
-        padding:5px 3px!important;gap:5px!important;
-      }
-      html body #revisionQuizNative #revisionQuizRoot .unit-quick-head b{font-size:clamp(9px,1.6vw,13px)!important}
-      html body #revisionQuizNative #revisionQuizRoot .unit-quick-head span{font-size:clamp(9px,1.5vw,12px)!important}
-      html body #revisionQuizNative #revisionQuizRoot .unit-quick-metrics{gap:3px!important}
-      html body #revisionQuizNative #revisionQuizRoot .unit-quick-metrics b{font-size:clamp(11px,2vw,16px)!important}
-      html body #revisionQuizNative #revisionQuizRoot .unit-quick-metrics small{font-size:clamp(6px,1.15vw,9px)!important}
-      html body #revisionQuizNative #revisionQuizRoot .unit-quick-card>button{
-        height:30px!important;min-height:30px!important;font-size:clamp(6px,1.1vw,9px)!important;
-      }
-      html body #revisionQuizNative #revisionQuizRoot .wrong-unit-button{
-        height:clamp(105px,15vw,130px)!important;min-height:clamp(105px,15vw,130px)!important;
-      }
+      html body #revisionQuizNative #revisionQuizRoot .program-unit{aspect-ratio:.56 / 1!important}
+      html body #revisionQuizNative #revisionQuizRoot .unit-quick-card{aspect-ratio:.66 / 1!important}
+      html body #revisionQuizNative #revisionQuizRoot .wrong-unit-button{aspect-ratio:1.05 / 1!important}
+      html body #revisionQuizNative #revisionQuizRoot .analysis-tabs{justify-content:flex-start!important}
+      html body #revisionQuizNative #revisionQuizRoot .analysis-table{min-width:560px!important}
     }
   `;
   document.head.appendChild(typeStyle);
