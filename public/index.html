@@ -2061,9 +2061,9 @@ function mountNativeRevisionQuiz(){
       position:relative!important;box-sizing:border-box!important;display:grid!important;
       grid-template-columns:minmax(0,1fr)!important;grid-template-rows: auto 5px minmax(0,1fr) auto!important;
       align-self:start!important;justify-self:stretch!important;min-width:0!important;width:100%!important;
-      height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:.63 / 1!important;
-      margin:0!important;padding:clamp(6px,.8vw,10px) clamp(4px,.55vw,7px)!important;
-      gap:clamp(4px,.55vw,7px)!important;overflow:hidden!important;
+      height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:.82 / 1!important;
+      margin:0!important;padding:clamp(4px,.65vw,8px) clamp(3px,.45vw,6px)!important;
+      gap:clamp(3px,.45vw,5px)!important;overflow:hidden!important;
       border:1px solid #607b96!important;border-radius:clamp(10px,1.5vw,18px)!important;
       background:linear-gradient(155deg,#24496c 0%,#173653 100%)!important;
       box-shadow:inset 0 0 0 4px rgba(255,255,255,.045)!important;color:#eef3f9!important;
@@ -2112,7 +2112,7 @@ function mountNativeRevisionQuiz(){
     html body #revisionQuizNative #revisionQuizRoot .unit-quick-grid>.unit-quick-card>button{
       position:static!important;display:flex!important;align-items:center!important;justify-content:center!important;
       box-sizing:border-box!important;width:100%!important;min-width:0!important;height:auto!important;
-      min-height:clamp(26px,3.4vw,40px)!important;margin:0!important;padding:4px 1px!important;
+      min-height:clamp(23px,3vw,34px)!important;margin:0!important;padding:4px 1px!important;
       border:1px solid #f7e3a3!important;border-radius:10px!important;
       background:linear-gradient(135deg,#f3d98d,#c69b3e)!important;color:#172f49!important;
       font-size:clamp(7px,1.05vw,13px)!important;font-weight:900!important;line-height:1.1!important;white-space:nowrap!important;
@@ -2172,15 +2172,29 @@ function mountNativeRevisionQuiz(){
       border:1px solid #ffebb0!important;border-radius:12px!important;
       background:linear-gradient(135deg,#f3d98d,#c69b3e)!important;color:#172f49!important;font-weight:900!important;
     }
+    html body #revisionQuizNative #revisionQuizRoot .program-units>.program-unit{
+      aspect-ratio:.72 / 1!important;min-height:0!important;padding:5px 3px!important;gap:4px!important;
+    }
+    html body #revisionQuizNative #revisionQuizRoot .program-bar-area{min-height:0!important}
     @media(max-width:700px){
+      html body #revisionQuizNative #revisionQuizRoot .program-analysis,
+      html body #revisionQuizNative #revisionQuizRoot .performance-panel{
+        padding:9px 8px!important;margin:6px 0 10px!important;border-radius:17px!important;
+        box-shadow:inset 0 0 0 5px rgba(178,199,218,.09)!important;
+      }
+      html body #revisionQuizNative #revisionQuizRoot .program-analysis h2,
+      html body #revisionQuizNative #revisionQuizRoot .performance-panel>h2{font-size:18px!important;margin:5px 0!important}
+      html body #revisionQuizNative #revisionQuizRoot .analysis-tabs{gap:5px!important;margin:9px 0!important;padding-bottom:8px!important}
+      html body #revisionQuizNative #revisionQuizRoot .analysis-tab{padding:8px 9px!important;font-size:10px!important}
+      html body #revisionQuizNative #revisionQuizRoot .analysis-note{margin:7px 0 10px!important;padding:8px 9px!important}
       html body #revisionQuizNative #revisionQuizRoot .unit-quick-grid{gap:5px!important}
       html body #revisionQuizNative #revisionQuizRoot .unit-quick-grid>.unit-quick-card{
-        aspect-ratio:.63 / 1!important;padding:5px 3px!important;gap:4px!important;
+        aspect-ratio:.82 / 1!important;padding:4px 3px!important;gap:3px!important;
       }
       html body #revisionQuizNative #revisionQuizRoot .unit-quick-metrics{gap:3px!important}
       html body #revisionQuizNative #revisionQuizRoot .unit-quick-metrics b{font-size:clamp(10px,1.8vw,15px)!important}
       html body #revisionQuizNative #revisionQuizRoot .unit-quick-metrics small{font-size:clamp(6px,1.05vw,9px)!important}
-      html body #revisionQuizNative #revisionQuizRoot .unit-quick-grid>.unit-quick-card>button{min-height:25px!important}
+      html body #revisionQuizNative #revisionQuizRoot .unit-quick-grid>.unit-quick-card>button{min-height:23px!important}
       html body #revisionQuizNative #revisionQuizRoot .analysis-tabs{justify-content:flex-start!important}
     }
     @media(max-width:380px){
