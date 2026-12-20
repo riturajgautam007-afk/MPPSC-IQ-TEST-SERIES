@@ -2483,6 +2483,80 @@ function mountNativeRevisionQuiz(){
       html body #revisionQuizNative #revisionQuizRoot .wrong-unit-button{height:105px!important;min-height:105px!important;max-height:105px!important}
     }
   `;
+
+  typeStyle.textContent+=`
+    /* Exact reference proportions: keep the same 5-column / 4-column composition */
+    html body #revisionQuizNative #revisionQuizRoot .program-summary{
+      grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;
+    }
+    html body #revisionQuizNative #revisionQuizRoot .program-units,
+    html body #revisionQuizNative #revisionQuizRoot .unit-quick-grid,
+    html body #revisionQuizNative #revisionQuizRoot .wrong-unit-grid{
+      grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:8px!important;
+    }
+    html body #revisionQuizNative #revisionQuizRoot .program-unit{
+      height:clamp(150px,28vw,310px)!important;
+      min-height:clamp(150px,28vw,310px)!important;
+      max-height:clamp(150px,28vw,310px)!important;
+      padding:clamp(5px,1.1vw,13px) clamp(3px,.7vw,8px)!important;
+      border-radius:clamp(8px,1.5vw,17px)!important;
+      gap:clamp(3px,.65vw,7px)!important;
+    }
+    html body #revisionQuizNative #revisionQuizRoot .program-bar-area{
+      height:clamp(55px,13.3vw,145px)!important;
+      max-height:clamp(55px,13.3vw,145px)!important;
+    }
+    html body #revisionQuizNative #revisionQuizRoot .program-bar-open{
+      min-height:clamp(24px,3.9vw,42px)!important;height:clamp(24px,3.9vw,42px)!important;
+      font-size:clamp(7px,1.25vw,14px)!important;
+    }
+    html body #revisionQuizNative #revisionQuizRoot .unit-quick-card{
+      min-height:clamp(115px,27.5vw,300px)!important;
+      padding:clamp(5px,1.1vw,12px) clamp(3px,.7vw,8px)!important;
+      border-radius:clamp(8px,1.5vw,17px)!important;
+    }
+    html body #revisionQuizNative #revisionQuizRoot .unit-quick-metrics{gap:clamp(2px,.45vw,5px)!important}
+    html body #revisionQuizNative #revisionQuizRoot .unit-quick-metrics>div{
+      min-height:clamp(30px,5.5vw,60px)!important;padding:3px 1px!important;
+    }
+    html body #revisionQuizNative #revisionQuizRoot .unit-quick-card button{
+      padding:clamp(4px,.9vw,10px) 2px!important;font-size:clamp(6px,1.15vw,13px)!important;
+    }
+    html body #revisionQuizNative #revisionQuizRoot .wrong-unit-button{
+      height:clamp(76px,17.5vw,190px)!important;
+      min-height:clamp(76px,17.5vw,190px)!important;
+      max-height:clamp(76px,17.5vw,190px)!important;
+      padding:clamp(5px,1.1vw,12px) 2px!important;
+      border-radius:clamp(8px,1.5vw,17px)!important;
+    }
+    html body #revisionQuizNative #revisionQuizRoot .wrong-unit-button strong{
+      font-size:clamp(13px,2.8vw,34px)!important;margin:clamp(3px,.7vw,8px) 0!important;
+    }
+    html body #revisionQuizNative #revisionQuizRoot .analysis-tabs{justify-content:flex-start!important}
+    @media(max-width:700px){
+      html body #revisionQuizNative #revisionQuizRoot .program-summary{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+      html body #revisionQuizNative #revisionQuizRoot .program-units,
+      html body #revisionQuizNative #revisionQuizRoot .unit-quick-grid,
+      html body #revisionQuizNative #revisionQuizRoot .wrong-unit-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+      html body #revisionQuizNative #revisionQuizRoot .program-unit{
+        height:clamp(150px,28vw,230px)!important;min-height:clamp(150px,28vw,230px)!important;
+        max-height:clamp(150px,28vw,230px)!important;
+      }
+      html body #revisionQuizNative #revisionQuizRoot .program-bar-area{
+        height:clamp(55px,11vw,90px)!important;max-height:clamp(55px,11vw,90px)!important;
+      }
+      html body #revisionQuizNative #revisionQuizRoot .unit-quick-card{
+        min-height:clamp(115px,27.5vw,230px)!important;
+      }
+      html body #revisionQuizNative #revisionQuizRoot .wrong-unit-button{
+        height:clamp(76px,15vw,125px)!important;min-height:clamp(76px,15vw,125px)!important;
+        max-height:clamp(76px,15vw,125px)!important;
+      }
+      html body #revisionQuizNative #revisionQuizRoot .analysis-table{min-width:0!important;width:100%!important}
+      html body #revisionQuizNative #revisionQuizRoot .analysis-table th,
+      html body #revisionQuizNative #revisionQuizRoot .analysis-table td{padding:clamp(4px,1.2vw,10px) 2px!important}
+    }
+  `;
   document.head.appendChild(typeStyle);
 
   // Prevent unit changes from forcibly jumping the page to the top.
