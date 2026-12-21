@@ -84,6 +84,8 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         getWindow().setStatusBarColor(Color.rgb(11,32,61));
         getWindow().setNavigationBarColor(Color.rgb(7,20,39));
+        // Keep the native APK in immersive app mode; do not expose browser/system chrome.
+        applyImmersiveMode();
         FrameLayout root = new FrameLayout(this);
         webView = new WebView(this);
         progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
@@ -161,6 +163,23 @@ public class MainActivity extends Activity {
         });
         if (state == null) webView.loadUrl("https://mppsc-iq-telegram-platform-mdri.onrender.com/?source=android");
         else webView.restoreState(state);
+    }
+
+    private void applyImmersiveMode() {
+        final View decor = getWindow().getDecorView();
+        decor.setSystemUiVisibility(
+            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+            | View.SYSTEM_UI_FLAG_FULLSCREEN
+            | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+            | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+            | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+            | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+        );
+    }
+
+    @Override public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) applyImmersiveMode();
     }
 
     @Override protected void onSaveInstanceState(Bundle out) {
