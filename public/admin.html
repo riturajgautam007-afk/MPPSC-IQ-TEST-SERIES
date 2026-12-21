@@ -198,6 +198,7 @@ body.embedded #login{display:none!important}
 <p class="hint">यह प्रश्न बैंक Main App के UNIT 1–10 से पूरी तरह अलग है। यहाँ जोड़े गए प्रश्न केवल More के UNIT बटन में दिखाई देंगे।</p>
 <div class="unit-buttons" id="moreUnitButtons"><button type="button" data-unit="1" onclick="selectMoreQuestionUnit(1,this)">UNIT 01</button><button type="button" data-unit="2" onclick="selectMoreQuestionUnit(2,this)">UNIT 02</button><button type="button" data-unit="3" onclick="selectMoreQuestionUnit(3,this)">UNIT 03</button><button type="button" data-unit="4" onclick="selectMoreQuestionUnit(4,this)">UNIT 04</button><button type="button" data-unit="5" onclick="selectMoreQuestionUnit(5,this)">UNIT 05</button><button type="button" data-unit="6" onclick="selectMoreQuestionUnit(6,this)">UNIT 06</button><button type="button" data-unit="7" onclick="selectMoreQuestionUnit(7,this)">UNIT 07</button><button type="button" data-unit="8" onclick="selectMoreQuestionUnit(8,this)">UNIT 08</button><button type="button" data-unit="9" onclick="selectMoreQuestionUnit(9,this)">UNIT 09</button><button type="button" data-unit="10" onclick="selectMoreQuestionUnit(10,this)">UNIT 10</button></div>
 <div id="moreSelectedUnitLabel" class="notice">पहले More Unit चुनें</div>
+<label for="moreTopicName">Topic / विषय का नाम</label><input id="moreTopicName" maxlength="120" placeholder="जैसे: गुप्तकाल, जनजातियाँ, मध्यप्रदेश बजट">
 <label for="moreQuestionText">प्रश्न यहाँ Paste करें</label>
 <textarea id="moreQuestionText" style="min-height:220px" placeholder="प्रश्न 1. हिंदी प्रश्न ...&#10;English: English question ...&#10;(A) विकल्प A (B) विकल्प B (C) विकल्प C (D) विकल्प D&#10;उत्तर: (B) ...&#10;व्याख्या: ..."></textarea>
 <button class="btn soft full" type="button" onclick="previewMoreTextImport()">Text प्रश्न जाँचें</button>
@@ -439,6 +440,7 @@ function selectMoreQuestionUnit(unit,btn){
 function previewMoreTextImport(){
  try{
   if(!selectedMoreQuestionUnit)throw Error("पहले More Unit चुनें");
+  if(!$("moreTopicName").value.trim())throw Error("पहले Topic का नाम लिखें");
   const result=parseQuestionText($("moreQuestionText").value);
   moreTextRows=result.valid;
   $("moreTextStatus").innerHTML="<b>कुल प्रश्न:</b> "+result.total+" · <b>तैयार:</b> "+result.valid.length+" · <b>अमान्य:</b> "+result.invalid.length+" · <b>Paste डुप्लिकेट:</b> "+result.duplicates.length;
@@ -450,7 +452,7 @@ async function uploadMoreQuestionBatches(rows){
  const total={imported:0,skipped:0};
  for(let i=0;i<rows.length;i+=1000){
   const batch=rows.slice(i,i+1000);
-  const d=await api("/admin/more-question-bank/"+selectedMoreQuestionUnit+"/append",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({questions:batch})});
+  const d=await api("/admin/more-question-bank/"+selectedMoreQuestionUnit+"/append",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({topic:$("moreTopicName").value.trim(),questions:batch})});
   total.imported+=Number(d.imported||0);total.skipped+=Number(d.skipped||0);
   $("moreTextStatus").textContent="अपलोड प्रगति: "+Math.min(i+batch.length,rows.length)+"/"+rows.length;
   $("moreExcelPreview").textContent="अपलोड प्रगति: "+Math.min(i+batch.length,rows.length)+"/"+rows.length;
@@ -460,6 +462,7 @@ async function uploadMoreQuestionBatches(rows){
 async function importMoreTextQuestions(){
  try{
   if(!selectedMoreQuestionUnit)throw Error("पहले More Unit चुनें");
+  if(!$("moreTopicName").value.trim())throw Error("पहले Topic का नाम लिखें");
   if(!moreTextRows.length)previewMoreTextImport();
   if(!moreTextRows.length)throw Error("पहले वैध प्रश्नों का Preview करें");
   if(!confirm(moreTextRows.length+" प्रश्न More · UNIT "+selectedMoreQuestionUnit+" में जोड़ें?"))return;
@@ -472,6 +475,7 @@ async function importMoreTextQuestions(){
 async function previewMoreExcel(){
  try{
   if(!selectedMoreQuestionUnit)throw Error("पहले More Unit चुनें");
+  if(!$("moreTopicName").value.trim())throw Error("पहले Topic का नाम लिखें");
   const f=$("moreExcel").files[0];if(!f)throw Error("Excel या CSV फाइल चुनें");if(!window.XLSX)throw Error("Excel Preview library लोड नहीं हुई। Refresh करें।");
   const wb=XLSX.read(await f.arrayBuffer(),{type:"array"}),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:""});
   if(!rows.length)throw Error("Excel/CSV शीट खाली है");
@@ -483,6 +487,7 @@ async function previewMoreExcel(){
 async function importMoreExcel(){
  try{
   if(!selectedMoreQuestionUnit)throw Error("पहले More Unit चुनें");
+  if(!$("moreTopicName").value.trim())throw Error("पहले Topic का नाम लिखें");
   if(!moreExcelRows.length)throw Error("पहले Excel / CSV Preview करें");
   if(!confirm(moreExcelRows.length+" प्रश्न More · UNIT "+selectedMoreQuestionUnit+" में जोड़ें?"))return;
   const d=await uploadMoreQuestionBatches(moreExcelRows);
