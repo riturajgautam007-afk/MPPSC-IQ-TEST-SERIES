@@ -10,12 +10,25 @@
 <script>
 window.__MPPSC_ADMIN_TG_AUTH_PROMISE=(async()=>{
  const w=window.Telegram&&window.Telegram.WebApp;
- if(!w||!w.initData)return;
- try{w.ready();w.expand();}catch(e){}
- const r=await fetch("/api/auth/telegram",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",cache:"no-store",body:JSON.stringify({initData:w.initData})});
- const d=await r.json().catch(()=>({}));
- if(!r.ok)throw new Error(d.error||"Telegram Admin पहचान नहीं हो सकी");
- return d;
+ try{if(w){w.ready();w.expand();}}catch(e){}
+ let initData=w&&w.initData||"";
+ if(!initData&&window.parent!==window){
+   initData=await new Promise(resolve=>{
+     let done=false;
+     const finish=value=>{if(done)return;done=true;window.removeEventListener("message",receive);clearTimeout(timer);resolve(value||"");};
+     const receive=event=>{if(event.origin!==location.origin||event.source!==window.parent)return;const d=event.data;if(d&&d.type==="MPPSC_IQ_TELEGRAM_INIT_DATA"&&typeof d.initData==="string")finish(d.initData);};
+     const timer=setTimeout(()=>finish(""),5000);
+     window.addEventListener("message",receive);
+     try{window.parent.postMessage({type:"MPPSC_IQ_ADMIN_READY"},location.origin);}catch(e){}
+   });
+ }
+ if(initData){
+   const r=await fetch("/api/auth/telegram",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",cache:"no-store",body:JSON.stringify({initData})});
+   const d=await r.json().catch(()=>({}));
+   if(!r.ok)throw new Error(d.error||"Telegram Admin पहचान नहीं हो सकी");
+   return d;
+ }
+ return null;
 })();
 </script>
 <style>
