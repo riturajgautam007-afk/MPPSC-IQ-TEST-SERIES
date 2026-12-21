@@ -103,9 +103,24 @@ button{font:inherit;cursor:pointer}.btn{border:0;background:var(--navy);color:#f
  .collapsible>summary{padding:16px;font-size:16px}
  .collapsebody{padding:0 14px 15px}
 }
+/* Embedded in main MPPSC IQ app: force phone layout even when WebView iframe ignores viewport meta */
+body.embedded .top{min-height:205px;padding:28px 19px 24px;border-radius:0 0 30px 30px;background:linear-gradient(145deg,#142747 0%,#204d82 100%);box-shadow:none;display:flex;align-items:center}
+body.embedded .topin{width:100%;max-width:none}
+body.embedded .toprow{align-items:flex-start;flex-direction:column;gap:18px}
+body.embedded .sub{font-size:15px;line-height:1.6;margin-top:10px;max-width:330px}
+body.embedded .topactions{width:100%;display:flex;flex-wrap:wrap;gap:7px}
+body.embedded .topbtn{font-size:13px;padding:10px 12px;border-radius:12px}
+body.embedded .wrap{width:100%;max-width:none;padding:12px 14px 26px}
+body.embedded .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.embedded .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.embedded .card{padding:14px;margin:10px 0}
+body.embedded .quicknav{margin:0 -2px}
+body.embedded .quicknav a{padding:9px 11px}
+body.embedded{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+@media(max-width:390px){body.embedded .toprow{align-items:flex-start}body.embedded .topactions{gap:5px}body.embedded .topbtn{font-size:12px;padding:8px 10px}}
 </style>
 </head>
-<body>
+<body class="embedded" id="adminBody">
 <header class="top"><div class="topin"><div class="toprow"><div><div class="brand">MPPSC <span>IQ</span> <small style="font-size:11px;color:#d5deec">ADMIN</small></div><p class="sub">आपके टेस्ट और अध्ययन सामग्री का नियंत्रण केंद्र</p></div><div class="topactions"><a class="topbtn" href="/" style="text-decoration:none;display:inline-block">Student View</a><a class="topbtn" href="/memberships.html" style="text-decoration:none;display:inline-block">Membership</a><button class="topbtn" id="installBtn" hidden>📲 Install App</button><button class="topbtn" id="refreshBtn" hidden onclick="refresh()">↻ Refresh</button><button class="topbtn" id="headerLogout" type="button" onclick="logout()">Logout</button></div></div></div></header>
 <main class="wrap">
 <section id="login" class="card"><h2>Admin Login</h2><p class="muted">Admin Panel केवल अधिकृत Telegram account से लॉगिन करने पर खुलेगा। पहले MPPSC IQ ऐप में Telegram से लॉगिन करें।</p><button type="button" class="btn full" id="loginBtn">Login करें</button><p id="msg"></p></section>
