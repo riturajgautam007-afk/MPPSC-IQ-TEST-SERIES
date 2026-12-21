@@ -1369,7 +1369,13 @@ html body #revisionQuizRoot .program-analysis .program-bar-open{order:4!importan
 @media(max-width:620px){html body #revisionQuizRoot .program-analysis{padding:17px 12px!important}html body #revisionQuizRoot .program-analysis .program-units{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}html body #revisionQuizRoot .program-analysis .program-unit{gap:8px!important;padding:11px 9px!important;border-radius:15px!important}html body #revisionQuizRoot .program-analysis .program-bar-count{font-size:19px!important}html body #revisionQuizRoot .program-analysis .program-bar-area{height:8px!important;min-height:8px!important}html body #revisionQuizRoot .program-analysis .program-bar-label{font-size:12px!important}html body #revisionQuizRoot .program-analysis .program-bar-share{font-size:10px!important}html body #revisionQuizRoot .program-analysis .program-bar-open{min-height:37px!important;font-size:11px!important}}
 @media(max-width:350px){html body #revisionQuizRoot .program-analysis .program-units{gap:7px!important}html body #revisionQuizRoot .program-analysis .program-unit{padding:9px 7px!important}}
 </style>
-</head><body><div class="app">
+<style id="adminInsideMainAppStyle">
+#adminInsideApp{display:none;position:fixed;inset:0;z-index:2147483600;background:#fff;overflow:hidden}
+#adminInsideApp.open{display:block}
+#adminInsideApp iframe{display:block;width:100%;height:100%;height:100dvh;border:0;background:#fff}
+#adminInsideApp .closeAdmin{position:absolute;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:5;min-height:40px;padding:8px 13px;border:1px solid #b58b36;border-radius:11px;background:#f2cc70;color:#17243d;font:800 14px system-ui,sans-serif;box-shadow:0 3px 12px #0003}
+body.admin-inside-open{overflow:hidden!important}
+</style></head><body><div class="app">
 <header class="top"><div class="logo" aria-label="IQ">IQ</div><div class="brand">MPPSC IQ<small>PRE 2027 · महाअभ्यास 2.0</small></div><button class="topbtn" id="themeBtn" title="Theme">☾</button><a class="topbtn" id="studentLogout" href="/api/auth/logout" onclick="try{sessionStorage.setItem('mppsc_iq_logged_out','1')}catch(e){}" style="text-decoration:none;font-size:13px">Logout</a></header>
 <main class="content">
 <section class="view active" id="home"><div class="hero"><div class="eyebrow">LET'S PREPARE · MPPSC IQ</div><h1>आपकी सफलता की तैयारी</h1><p>MPPSC PRE 2027 · महाअभ्यास 2.0</p></div>
@@ -1398,7 +1404,30 @@ html body #revisionQuizRoot .program-analysis .program-bar-open{order:4!importan
 <section class="view" id="resultView"><div class="card" style="text-align:center"><h2>टेस्ट परिणाम</h2><div style="font-size:40px;font-weight:950;color:var(--gold)" id="resultScore">0/0</div><p class="muted" id="resultMeta"></p><div id="resultDetails" class="card"></div><button class="btn full" onclick="go('home')">Dashboard</button></div></section>
 <section class="view" id="membership"><button class="back" onclick="go('batches')">← Back</button><h1 class="viewtitle">Membership</h1><div class="card" id="membershipCard">लोड हो रही है…</div></section>
 </main></div>
-<nav class="bottom" id="mainBottomNav"><div class="bottom-main-actions" id="bottomMainActions"><button class="nav active" data-nav="home"><span class="navico">⌂</span>Home</button><a class="nav admin-nav" id="bottomAdminPanel" href="/admin.html" hidden><span class="navico">⚙</span>Admin Panel</a></div></nav>
+<nav class="bottom" id="mainBottomNav"><div class="bottom-main-actions" id="bottomMainActions"><button class="nav active" data-nav="home"><span class="navico">⌂</span>Home</button><button class="nav admin-nav" id="bottomAdminPanel" type="button" onclick="openAdminPanel()" hidden><span class="navico">⚙</span>Admin Panel</button></div></nav>
+<section id="adminInsideApp" aria-hidden="true">
+<button class="closeAdmin" type="button" onclick="closeAdminPanel()">✕ वापस ऐप पर</button>
+<iframe id="adminInsideFrame" title="MPPSC IQ Admin Panel" loading="lazy"></iframe>
+</section>
+<script>
+function openAdminPanel(){
+ const panel=document.getElementById('adminInsideApp');
+ const frame=document.getElementById('adminInsideFrame');
+ if(!panel||!frame)return;
+ panel.classList.add('open');
+ panel.setAttribute('aria-hidden','false');
+ document.body.classList.add('admin-inside-open');
+ if(!frame.getAttribute('src'))frame.src='/admin.html?embedded=1';
+}
+function closeAdminPanel(){
+ const panel=document.getElementById('adminInsideApp');
+ const frame=document.getElementById('adminInsideFrame');
+ if(!panel)return;
+ panel.classList.remove('open');
+ panel.setAttribute('aria-hidden','true');
+ document.body.classList.remove('admin-inside-open');
+}
+</script>
 <script>
 const $=id=>document.getElementById(id);
 let me=null,mem=null,tests=[],resources=[],questions=[],answers={},qIndex=0,currentTest=null,exam="Prelims",testSeconds=0,testClock=null,reviewMarks={},batchTab="mine",libTab="mine";let savedBookmarkIds=new Set(),bookmarkCacheLoaded=false;let sureShotRows=[];
