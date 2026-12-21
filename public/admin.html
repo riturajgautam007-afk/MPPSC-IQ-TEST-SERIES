@@ -9,33 +9,39 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
 window.__MPPSC_ADMIN_TG_AUTH_PROMISE=(async()=>{
- // The main app has already authenticated this same-origin session.
- // Reuse its HttpOnly cookie before requesting any Telegram initData.
+ // Prefer a valid same-origin session cookie when the WebView permits it.
  try{
-   const existing=await fetch("/api/me",{credentials:"same-origin",cache:"no-store"});
-   if(existing.ok){
-     const user=await existing.json().catch(()=>null);
-     if(user&&user.role==="admin")return user;
-   }
+  const existing=await fetch("/api/me",{credentials:"same-origin",cache:"no-store"});
+  if(existing.ok){
+   const user=await existing.json().catch(()=>null);
+   if(user&&user.role==="admin")return {authenticated:true};
+  }
  }catch(e){}
- const w=window.Telegram&&window.Telegram.WebApp;
- try{if(w){w.ready();w.expand();}}catch(e){}
- let initData=w&&w.initData||"";
- if(!initData&&window.parent!==window){
-   initData=await new Promise(resolve=>{
-     let done=false;
-     const finish=value=>{if(done)return;done=true;window.removeEventListener("message",receive);clearTimeout(timer);resolve(value||"");};
-     const receive=event=>{if(event.origin!==location.origin||event.source!==window.parent)return;const d=event.data;if(d&&d.type==="MPPSC_IQ_TELEGRAM_INIT_DATA"&&typeof d.initData==="string")finish(d.initData);};
-     const timer=setTimeout(()=>finish(""),5000);
-     window.addEventListener("message",receive);
-     try{window.parent.postMessage({type:"MPPSC_IQ_ADMIN_READY"},location.origin);}catch(e){}
-   });
- }
- if(initData){
-   const r=await fetch("/api/auth/telegram",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",cache:"no-store",body:JSON.stringify({initData})});
-   const d=await r.json().catch(()=>({}));
-   if(!r.ok)throw new Error(d.error||"Telegram Admin पहचान नहीं हो सकी");
-   return d;
+ // Embedded Admin receives a short-lived bearer token from the authenticated parent app.
+ if(window.parent!==window){
+  return await new Promise(resolve=>{
+   let settled=false;
+   const finish=value=>{
+    if(settled)return;
+    settled=true;
+    window.removeEventListener("message",receive);
+    clearTimeout(timer);
+    resolve(value||null);
+   };
+   const receive=event=>{
+    if(event.origin!==location.origin||event.source!==window.parent)return;
+    const data=event.data||{};
+    if(data.type==="MPPSC_IQ_ADMIN_SESSION"&&typeof data.token==="string"&&data.token.length>20){
+     window.__MPPSC_EMBED_ADMIN_TOKEN=data.token;
+     finish({authenticated:true,token:data.token});
+    }else if(data.type==="MPPSC_IQ_ADMIN_SESSION_ERROR"){
+     finish({error:String(data.message||"Admin session सत्यापित नहीं हो सका")});
+    }
+   };
+   const timer=setTimeout(()=>finish({error:"मुख्य ऐप से Admin session नहीं मिला।"}),12000);
+   window.addEventListener("message",receive);
+   window.parent.postMessage({type:"MPPSC_IQ_ADMIN_READY"},location.origin);
+  });
  }
  return null;
 })();
@@ -218,6 +224,13 @@ body.embedded{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 }
 
 let token="",allStudents=[],performanceRows=[],unitPerformanceRows=[],deferredPrompt=null,unitTestMap={},managedQuestionCache=[];const $=id=>document.getElementById(id);
+window.addEventListener("message",event=>{
+ if(event.origin!==location.origin||event.source!==window.parent)return;
+ const data=event.data||{};
+ if(data.type==="MPPSC_IQ_ADMIN_SESSION"&&typeof data.token==="string"&&data.token.length>20){
+  token=data.token;
+ }
+});
 function makeMobileSections(){const ids=["newtest","addquestion","sureshotadmin","textimport","morebankimport","excelimport","notesupload","testlist","studentlist"];ids.forEach(id=>{const old=$(id);if(!old||old.tagName==="DETAILS")return;const head=old.querySelector("h2");if(!head)return;const title=head.textContent.trim();const details=document.createElement("details");details.className="card collapsible";details.id=id;const summary=document.createElement("summary");summary.textContent=title;const body=document.createElement("div");body.className="collapsebody";const header=head.closest(".sectionhead");if(header){const refreshBtn=header.querySelector("button");if(refreshBtn)body.appendChild(refreshBtn);header.remove()}else head.remove();while(old.firstChild)body.appendChild(old.firstChild);details.append(summary,body);old.replaceWith(details)});}
 makeMobileSections();
 function openQuestionPaste(){
@@ -237,7 +250,7 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 function toast(m){const t=$("toast");t.textContent=m;t.classList.remove("hidden");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.add("hidden"),2800)}
 async function exportStudentReport(){try{const r=await fetch("/api/admin/students/export.xlsx",{headers:token?{Authorization:"Bearer "+token}:{},credentials:"same-origin"});if(!r.ok){let e={};try{e=await r.json()}catch{}throw Error(e.error||"Excel रिपोर्ट डाउनलोड नहीं हुई")}const blob=await r.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="MPPSC-IQ-Student-Progress.xlsx";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);toast("Student Progress Excel डाउनलोड हो गई");}catch(e){toast(e.message)}}
 async function api(url,opt={}){const r=await fetch("/api"+url,{credentials:"same-origin",cache:"no-store",...opt,headers:{...(opt.headers||{}),...(token?{Authorization:"Bearer "+token}:{})}});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.error||("Request failed ("+r.status+")"));return d}
-function unlockAdmin(){ loadAnnouncements(); loadSureShotAdmin(); loadAdminResources(); loadAdminRevisionTexts(); refreshMoreBankCounts(); $("login").classList.add("hidden");$("panel").classList.remove("hidden");$("refreshBtn").hidden=false;$("headerLogout").hidden=false;refresh(); } async function login(){ $("msg").textContent="Admin Telegram Login खोला जा रहा है…";window.location.href="/api/auth/telegram/start?mode=admin"; } async function checkTelegramAdmin(){try{if(window.__MPPSC_ADMIN_TG_AUTH_PROMISE)await window.__MPPSC_ADMIN_TG_AUTH_PROMISE;const r=await fetch("/api/me",{credentials:"same-origin",cache:"no-store"});if(!r.ok)return;const u=await r.json();if(u.role==="admin")unlockAdmin();else $("msg").textContent="यह Telegram account Admin के रूप में अधिकृत नहीं है।";}catch(e){$("msg").textContent="पहले MPPSC IQ ऐप में अपने अधिकृत Telegram account से लॉगिन करें।";}}
+function unlockAdmin(){ loadAnnouncements(); loadSureShotAdmin(); loadAdminResources(); loadAdminRevisionTexts(); refreshMoreBankCounts(); $("login").classList.add("hidden");$("panel").classList.remove("hidden");$("refreshBtn").hidden=false;$("headerLogout").hidden=false;refresh(); } async function login(){ $("msg").textContent="Admin Telegram Login खोला जा रहा है…";window.location.href="/api/auth/telegram/start?mode=admin"; } async function checkTelegramAdmin(){try{const session=window.__MPPSC_ADMIN_TG_AUTH_PROMISE?await window.__MPPSC_ADMIN_TG_AUTH_PROMISE:null;if(session&&session.token)token=session.token;if(session&&session.error){$("msg").textContent=session.error;return;}const r=await fetch("/api/me",{credentials:"same-origin",cache:"no-store",headers:token?{Authorization:"Bearer "+token}:{}});if(!r.ok){$("msg").textContent="मुख्य ऐप का Admin session सत्यापित नहीं हुआ। कृपया मुख्य ऐप में दोबारा लॉगिन करें।";return;}const u=await r.json();if(u.role==="admin")unlockAdmin();else $("msg").textContent="यह Telegram account Admin के रूप में अधिकृत नहीं है।";}catch(e){$("msg").textContent=e.message||"Admin session सत्यापित नहीं हो सका।";}}
 async function logout(){try{sessionStorage.setItem("mppsc_iq_logged_out","1");}catch(e){}token="";$("p").value="";$("panel").classList.add("hidden");$("login").classList.remove("hidden");$("refreshBtn").hidden=true;try{window.top.location.href="/api/auth/logout";}catch(e){window.location.href="/api/auth/logout";}}
 
 

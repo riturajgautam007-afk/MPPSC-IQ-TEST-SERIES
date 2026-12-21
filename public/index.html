@@ -1410,6 +1410,35 @@ body.admin-inside-open{overflow:hidden!important}
 <iframe id="adminInsideFrame" title="MPPSC IQ Admin Panel" loading="lazy"></iframe>
 </section>
 <script>
+let adminEmbedTokenRequest=null;
+async function refreshAdminEmbedToken(){
+ if(!adminEmbedTokenRequest){
+  adminEmbedTokenRequest=(async()=>{
+   const r=await fetch('/api/admin/embed-token',{credentials:'same-origin',cache:'no-store'});
+   const d=await r.json().catch(()=>({}));
+   if(!r.ok)throw new Error(d.error||'Admin session सत्यापित नहीं हो सका');
+   if(!d.token)throw new Error('Admin session token नहीं मिला');
+   return d.token;
+  })().finally(()=>{adminEmbedTokenRequest=null;});
+ }
+ const token=await adminEmbedTokenRequest;
+ const frame=document.getElementById('adminInsideFrame');
+ if(frame&&frame.contentWindow&&frame.dataset.adminReady==='1'){
+  frame.contentWindow.postMessage({type:'MPPSC_IQ_ADMIN_SESSION',token},location.origin);
+ }
+ return token;
+}
+window.addEventListener('message',function(event){
+ const frame=document.getElementById('adminInsideFrame');
+ if(!frame||event.origin!==location.origin||event.source!==frame.contentWindow)return;
+ if(event.data&&event.data.type==='MPPSC_IQ_ADMIN_READY'){
+  frame.dataset.adminReady='1';
+  refreshAdminEmbedToken().catch(error=>{
+   console.error('Admin embedded session:',error);
+   frame.contentWindow.postMessage({type:'MPPSC_IQ_ADMIN_SESSION_ERROR',message:error.message},location.origin);
+  });
+ }
+});
 function openAdminPanel(){
  const panel=document.getElementById('adminInsideApp');
  const frame=document.getElementById('adminInsideFrame');
@@ -1417,13 +1446,10 @@ function openAdminPanel(){
  panel.classList.add('open');
  panel.setAttribute('aria-hidden','false');
  document.body.classList.add('admin-inside-open');
- const tg=window.Telegram&&window.Telegram.WebApp;
- const sendTelegramSession=()=>{
-   try{if(tg&&tg.initData&&frame.contentWindow)frame.contentWindow.postMessage({type:'MPPSC_IQ_TELEGRAM_INIT_DATA',initData:tg.initData},location.origin);}catch(e){console.warn('Admin session handoff:',e);}
- };
- frame.addEventListener('load',sendTelegramSession);
  if(!frame.getAttribute('src'))frame.src='/admin.html?embedded=1';
- else sendTelegramSession();
+ else if(frame.dataset.adminReady==='1'){
+  refreshAdminEmbedToken().catch(error=>console.error('Admin embedded session:',error));
+ }
 }
 document.addEventListener('click',function(event){
  const adminButton=event.target&&event.target.closest?event.target.closest('#bottomAdminPanel'):null;
