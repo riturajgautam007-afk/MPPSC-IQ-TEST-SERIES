@@ -156,6 +156,7 @@ body.embedded #login{display:none!important}
 <div id="adminAuthStatus" style="margin:16px auto;max-width:560px;padding:16px;border:1px solid #e6b95f;border-radius:14px;background:#fff8e8;color:#705a2a;font:14px/1.6 system-ui;text-align:center">Admin session जाँचा जा रहा है…</div>
 <script>
 (function(){
+ window.$=window.$||function(id){return document.getElementById(id);};
  const s=document.getElementById("adminAuthStatus");
  if(s)s.textContent="Admin पेज स्क्रिप्ट शुरू हुई — जाँच जारी है…";
  window.addEventListener("error",function(e){
