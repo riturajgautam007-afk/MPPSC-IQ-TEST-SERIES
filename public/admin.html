@@ -154,6 +154,18 @@ body.embedded #login{display:none!important}
 <body class="embedded" id="adminBody">
 <header class="top"><div class="topin"><div class="toprow"><div><div class="brand">MPPSC <span>IQ</span> <small style="font-size:11px;color:#d5deec">ADMIN</small></div><p class="sub">आपके टेस्ट और अध्ययन सामग्री का नियंत्रण केंद्र</p></div><div class="topactions"><a class="topbtn" href="/" style="text-decoration:none;display:inline-block">Student View</a><a class="topbtn" href="/memberships.html" style="text-decoration:none;display:inline-block">Membership</a><button class="topbtn" id="installBtn" hidden>📲 Install App</button><button class="topbtn" id="refreshBtn" hidden onclick="refresh()">↻ Refresh</button><button class="topbtn" id="headerLogout" type="button" onclick="logout()">Logout</button></div></div></div></header>
 <div id="adminAuthStatus" style="margin:16px auto;max-width:560px;padding:16px;border:1px solid #e6b95f;border-radius:14px;background:#fff8e8;color:#705a2a;font:14px/1.6 system-ui;text-align:center">Admin session जाँचा जा रहा है…</div>
+<script>
+(function(){
+ const s=document.getElementById("adminAuthStatus");
+ if(s)s.textContent="Admin पेज स्क्रिप्ट शुरू हुई — जाँच जारी है…";
+ window.addEventListener("error",function(e){
+  if(s)s.textContent="Admin JavaScript त्रुटि: "+(e.message||"स्क्रिप्ट लोड/पार्स नहीं हुई")+(e.lineno?" · लाइन "+e.lineno:"");
+ });
+ window.addEventListener("unhandledrejection",function(e){
+  if(s)s.textContent="Admin अनुरोध त्रुटि: "+(e.reason&&e.reason.message?e.reason.message:String(e.reason||"अज्ञात त्रुटि"));
+ });
+})();
+</script>
 <main class="wrap">
 <section id="login" class="card"><h2>Admin Login</h2><p class="muted">Admin Panel केवल अधिकृत Telegram account से लॉगिन करने पर खुलेगा। पहले MPPSC IQ ऐप में Telegram से लॉगिन करें।</p><a class="btn full" id="loginBtn" href="/api/auth/telegram/start?mode=admin" target="_top" rel="noopener" style="display:block;text-align:center;text-decoration:none">Login करें</a><p id="msg"></p></section>
 <style>
