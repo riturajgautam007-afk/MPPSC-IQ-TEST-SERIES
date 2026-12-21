@@ -14,19 +14,19 @@ main{width:min(900px,100%);margin:0 auto;padding:14px 12px 32px}.meta{display:fl
 .qno{color:var(--blue);font-weight:800;font-size:13px;margin-bottom:10px}.question{font-size:clamp(17px,2.4vw,21px);font-weight:750;line-height:1.55;white-space:pre-wrap}
 .options{display:grid;gap:10px;margin-top:20px}.option{width:100%;display:flex;align-items:flex-start;gap:10px;text-align:left;border:1px solid #d8e1e9;border-radius:12px;background:#fff;padding:13px;color:var(--ink);font-size:15px;line-height:1.5}.letter{flex:0 0 27px;height:27px;border-radius:8px;background:#edf2f7;display:grid;place-items:center;font-weight:800;color:#31516d}.option.correct{border-color:#1c9860;background:#effaf4}.option.correct .letter{background:#1c9860;color:#fff}.option.wrong{border-color:#d55b6e;background:#fff3f4}.option.wrong .letter{background:#d55b6e;color:#fff}.option:disabled{opacity:1}
 .feedback{display:none;margin-top:15px;padding:13px;border-radius:11px;font-size:14px;line-height:1.55}.feedback.show{display:block}.feedback.good{background:#effaf4;color:#145d3e}.feedback.bad{background:#fff3f4;color:#92243a}.explain{margin-top:8px;color:inherit}
-.controls{display:flex;gap:10px;margin-top:15px}.controls button{flex:1;min-height:44px;border:0;border-radius:11px;font-weight:800;font-size:14px}.prev{background:#e8eef4;color:#29445d}.next{background:var(--blue);color:#fff}.next:disabled,.prev:disabled{opacity:.45}
+.controls{display:flex;gap:10px;margin-top:15px}.controls button{flex:1;min-height:44px;border:0;border-radius:11px;font-weight:800;font-size:14px}.submit{width:100%;min-height:46px;margin-top:12px;border:0;border-radius:11px;background:var(--green);color:#fff;font-weight:850;font-size:15px}.result{margin-top:14px}.result h2{margin:0 0 10px}.resultstat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.resultstat div{padding:12px 5px;border-radius:10px;background:#edf3f8;text-align:center;font-size:12px}.resultstat b{display:block;font-size:20px;color:var(--blue)}.reviewrow{padding:12px 0;border-top:1px solid var(--line);line-height:1.55}.reviewrow b{display:block;margin-bottom:5px}.reviewrow small{display:block;color:var(--muted);margin-top:4px}.prev{background:#e8eef4;color:#29445d}.next{background:var(--blue);color:#fff}.next:disabled,.prev:disabled{opacity:.45}
 .empty{text-align:center;padding:38px 15px;color:var(--muted)}.empty b{display:block;color:var(--ink);font-size:18px;margin-bottom:8px}
 @media(min-width:700px){main{padding-top:22px}.options{grid-template-columns:1fr 1fr}.option{min-height:62px}}
-body.dark{--paper:#0d1825;--ink:#e8eef5;--muted:#a7b5c3;--line:#2a3c50;color:var(--ink);color-scheme:dark}.dark .card,.dark .option{background:#142438;border-color:#2a3c50;color:var(--ink)}.dark .letter{background:#243a52;color:#dce9f5}.dark .option.correct{background:#123b2d;border-color:#26865d}.dark .option.wrong{background:#48202b;border-color:#a74a5b}.dark .prev{background:#26394d;color:#e8eef5}.dark .track{background:#293b50}
+body.dark{--paper:#0d1825;--ink:#e8eef5;--muted:#a7b5c3;--line:#2a3c50;color:var(--ink);color-scheme:dark}.dark .card,.dark .option{background:#142438;border-color:#2a3c50;color:var(--ink)}.dark .letter{background:#243a52;color:#dce9f5}.dark .option.correct{background:#123b2d;border-color:#26865d}.dark .option.wrong{background:#48202b;border-color:#a74a5b}.dark .prev{background:#26394d;color:#e8eef5}.dark .resultstat div{background:#20364d}.dark .resultstat b{color:#f0d17c}.dark .track{background:#293b50}
 </style></head>
 <body>
 <header class="top"><div class="topline"><button class="back" id="backBtn" type="button">← वापस</button><div class="heading"><b>MPPSC IQ · MORE REVISION</b><small id="unitTitle">अलग प्रश्न बैंक</small></div><button class="tool" id="langBtn" type="button">English</button><button class="tool" id="themeBtn" type="button">☾</button></div></header>
-<main><div class="meta"><span id="progressText">प्रश्न लोड हो रहे हैं…</span><span id="scoreText">स्कोर: 0</span></div><div class="track"><div class="fill" id="progressFill"></div></div><section class="card" id="questionCard"><div class="empty">प्रश्न लोड हो रहे हैं…</div></section><div class="controls"><button class="prev" id="prevBtn" type="button" disabled>← पिछला</button><button class="next" id="nextBtn" type="button" disabled>अगला →</button></div></main>
+<main><div class="meta"><span id="progressText">प्रश्न लोड हो रहे हैं…</span><span id="scoreText">स्कोर: 0</span></div><div class="track"><div class="fill" id="progressFill"></div></div><section class="card" id="questionCard"><div class="empty">प्रश्न लोड हो रहे हैं…</div></section><div class="controls"><button class="prev" id="prevBtn" type="button" disabled>← पिछला</button><button class="next" id="nextBtn" type="button" disabled>अगला →</button></div><button class="submit" id="submitBtn" type="button" hidden>टेस्ट सबमिट करें</button><section class="result card" id="resultCard" hidden></section></main>
 <script>
 (()=>{
  const params=new URLSearchParams(location.search),unit=Number(params.get("unit"));
  const $=id=>document.getElementById(id),letters=["A","B","C","D"];
- let questions=[],index=0,answers={},lang="hi",score=0;const safeGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},safeSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};lang=safeGet("app_lang")==="en"?"en":"hi";
+ let questions=[],index=0,answers={},lang="hi",score=0,submitted=false;const safeGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},safeSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};lang=safeGet("app_lang")==="en"?"en":"hi";
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const english=s=>{const a=String(s||"").split(/\s*\/\s*/);return a.length>1?a.slice(1).join(" / "):a[0];};
  const hindi=s=>String(s||"").split(/\s*\/\s*/)[0];
@@ -40,17 +40,30 @@ body.dark{--paper:#0d1825;--ink:#e8eef5;--muted:#a7b5c3;--line:#2a3c50;color:var
   $("progressFill").style.width=((index+1)/questions.length*100)+"%";
   $("questionCard").innerHTML='<div class="qno">'+(lang==="hi"?"प्रश्न ":"QUESTION ")+(index+1)+'</div><div class="question">'+esc(field(q))+'</div><div class="options">'+q.options.map((o,i)=>{const isCorrect=i===correct,isWrong=done&&i===selected&&!isCorrect;return '<button type="button" class="option '+(done&&isCorrect?"correct":isWrong?"wrong":"")+'" data-answer="'+i+'" '+(done?"disabled":"")+'><span class="letter">'+letters[i]+'</span><span>'+esc(optionText(q,i))+'</span></button>';}).join("")+'</div><div class="feedback '+(done?"show "+(selected===correct?"good":"bad"):"")+'">'+(done?(selected===correct?(lang==="hi"?"✓ सही उत्तर! +3 अंक":"✓ Correct! +3 points"):(lang==="hi"?"✕ गलत उत्तर। सही उत्तर: ":"✕ Incorrect. Correct answer: ")+letters[correct]+". "+esc(optionText(q,correct)))+(q.explanation?'<div class="explain"><b>'+(lang==="hi"?"व्याख्या: ":"Explanation: ")+'</b>'+esc(lang==="en"?(q.explanation_en||english(q.explanation)):q.explanation)+'</div>':""):"")+'</div>';
   $("questionCard").querySelectorAll("[data-answer]").forEach(b=>b.addEventListener("click",()=>choose(Number(b.dataset.answer))));
-  $("prevBtn").disabled=index===0;$("nextBtn").disabled=index===questions.length-1;
+  $("prevBtn").disabled=index===0;$("nextBtn").disabled=index===questions.length-1;$("submitBtn").hidden=submitted||index!==questions.length-1;
   $("nextBtn").textContent=index===questions.length-1?(lang==="hi"?"अंतिम प्रश्न":"Last question"):(lang==="hi"?"अगला →":"Next →");
  }
- function choose(value){if(answers[index]!==undefined)return;answers[index]=value;const ok=value===Number(questions[index].answer);score+=ok?3:-1;render();}
+ function choose(value){if(answers[index]!==undefined||submitted)return;answers[index]=value;const ok=value===Number(questions[index].answer);score+=ok?3:-1;render();}
+ function submitTest(){
+  if(submitted)return;
+  const answered=Object.keys(answers).length;
+  if(!confirm("टेस्ट सबमिट करें? हल किए गए प्रश्न: "+answered+" / "+questions.length))return;
+  submitted=true;
+  const correct=questions.filter((q,i)=>answers[i]!==undefined&&answers[i]===Number(q.answer)).length;
+  const wrong=questions.filter((q,i)=>answers[i]!==undefined&&answers[i]!==Number(q.answer)).length;
+  const skipped=questions.length-answered;
+  $("questionCard").hidden=true;$("track").hidden=true;$("submitBtn").hidden=true;$("prevBtn").hidden=true;$("nextBtn").hidden=true;
+  $("resultCard").hidden=false;
+  $("progressText").textContent="टेस्ट सबमिट हो गया";$("scoreText").textContent="अंतिम स्कोर: "+score;
+  $("resultCard").innerHTML='<h2>टेस्ट परिणाम</h2><div class="resultstat"><div><b>'+score+'</b>कुल अंक</div><div><b>'+correct+'</b>सही</div><div><b>'+wrong+'</b>गलत</div></div><p>कुल प्रश्न: '+questions.length+' · हल किए: '+answered+' · छोड़े: '+skipped+' · सही प्रतिशत: '+Math.round(correct/questions.length*100)+'%</p><h3>उत्तर विश्लेषण</h3>'+questions.map((q,i)=>{const a=answers[i],c=Number(q.answer);return '<div class="reviewrow"><b>प्रश्न '+(i+1)+'. '+esc(field(q))+'</b><small>आपका उत्तर: '+(a===undefined?'नहीं दिया':letters[a]+'. '+esc(optionText(q,a)))+'</small><small>सही उत्तर: '+letters[c]+'. '+esc(optionText(q,c))+'</small>'+(q.explanation?'<small>व्याख्या: '+esc(lang==="en"?(q.explanation_en||english(q.explanation)):q.explanation)+'</small>':'')+'</div>'}).join('');
+ }
  async function load(){
   if(!Number.isInteger(unit)||unit<1||unit>10){$("questionCard").innerHTML='<div class="empty"><b>अमान्य यूनिट</b>कृपया More मेन्यू से Unit चुनें।</div>';return;}
   $("unitTitle").textContent="UNIT "+String(unit).padStart(2,"0")+" · More Question Bank";
   try{const r=await fetch("/api/more-question-bank/"+unit,{credentials:"same-origin",cache:"no-store"}),d=await r.json();if(!r.ok)throw Error(d.error||"प्रश्न लोड नहीं हुए");questions=Array.isArray(d.questions)?d.questions:[];if(!questions.length){$("questionCard").innerHTML='<div class="empty"><b>इस यूनिट में अभी प्रश्न उपलब्ध नहीं हैं।</b>प्रश्न Admin Panel के “More · अलग UNIT-WISE प्रश्न बैंक” से जोड़े जा सकते हैं।</div>'; $("progressText").textContent="0 प्रश्न";return;}render();}
   catch(e){$("questionCard").innerHTML='<div class="empty"><b>प्रश्न लोड नहीं हो पाए</b>'+esc(e.message)+'</div>';}
  }
- $("prevBtn").addEventListener("click",()=>{index=Math.max(0,index-1);render();});
+ $("submitBtn").addEventListener("click",submitTest);\n $("prevBtn").addEventListener("click",()=>{index=Math.max(0,index-1);render();});
  $("nextBtn").addEventListener("click",()=>{index=Math.min(questions.length-1,index+1);render();});
  $("backBtn").addEventListener("click",()=>{if(history.length>1)history.back();else location.href="/pre2027-revision-quiz.html";});
  $("langBtn").addEventListener("click",()=>{lang=lang==="hi"?"en":"hi";safeSet("app_lang",lang);$("langBtn").textContent=lang==="hi"?"English":"हिंदी";render();});
