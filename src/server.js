@@ -345,13 +345,7 @@ body:not(.iq-authenticated)>:not(#studentLoginGate):not(#adminInsideApp){visibil
   });
 });
 app.get("/app",(q,s)=>{const cookies=Object.fromEntries((q.headers.cookie||"").split(";").map(x=>x.trim()).filter(Boolean).map(x=>{const i=x.indexOf("=");return [x.slice(0,i),decodeURIComponent(x.slice(i+1))]}));try{const token=cookies.mppsc_iq_token;if(!token)throw new Error("Login required");require("jsonwebtoken").verify(token,secret,{issuer:"mppsc-iq"});}catch(_e){s.set("Cache-Control","no-store");return s.redirect(302,"/");}s.set("Cache-Control","no-store, no-cache, must-revalidate, proxy-revalidate");s.set("Pragma","no-cache");s.set("Expires","0");s.sendFile(path.join(__dirname,"..","public","index.html"));});
-// Protect the admin HTML shell itself; API routes remain independently protected.
-app.get("/admin.html",(q,s,n)=>{
- requireAuth(q,s,()=>{
-  if(q.auth?.role!=="admin")return s.status(403).send("Admin access केवल अधिकृत Admin के लिए है।");
-  s.sendFile(path.join(__dirname,"..","public","admin.html"));
- });
-});
+// Serve the Admin Login shell publicly so Telegram Login can start even when\n// the browser has no existing session. Every admin API remains protected by\n// requireAuth + requireAdmin, and the page unlocks only after /api/me confirms admin.\napp.get("/admin.html",(_q,s)=>{\n s.set("Cache-Control","no-store, no-cache, must-revalidate, proxy-revalidate");\n s.sendFile(path.join(__dirname,"..","public","admin.html"));\n});
 app.get("/pre2027-revision-quiz.html",(q,s,n)=>{s.set("Cache-Control","no-cache");questionBankRecoveryPromise.then(()=>s.sendFile(path.join(__dirname,"..","public","pre2027-revision-quiz.html"))).catch(n);});
 app.use(["/pre2027-revision-quiz.html","/js/pre2027-revision-quiz.js"],(_q,_s,next)=>{questionBankRecoveryPromise.then(()=>next()).catch(next);});
 app.use(express.static(path.join(__dirname,"..","public"),{etag:true,lastModified:true,maxAge:"10m",setHeaders(res,filePath){if(/\.html?$/i.test(filePath)){res.setHeader("Cache-Control","no-cache");return;}if(/\.(?:js|css|svg|png|jpe?g|webp|woff2?)$/i.test(filePath))res.setHeader("Cache-Control","public, max-age=600, stale-while-revalidate=3600");}}));app.get("*",(_q,s)=>s.sendFile(path.join(__dirname,"..","public","index.html")));
