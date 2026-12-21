@@ -334,12 +334,12 @@ body:not(.iq-authenticated)>:not(#studentLoginGate):not(#adminInsideApp){visibil
 <section id="studentHomePanel">
 <div class="welcome" id="studentWelcome">नमस्ते</div>
 <button type="button" class="actionbtn revision" onclick="location.href='/app'">📚 रिवीजन शुरू करें</button>
-<button type="button" class="actionbtn adminpanel" id="adminPanelButton" style="display:none" onclick="document.getElementById('adminInsideApp').style.display='block';document.getElementById('adminInsideFrame').src='/admin.html?embedded=1'">⚙️ Admin Panel खोलें</button>
+<button type="button" class="actionbtn adminpanel" id="adminPanelButton" style="display:none" onclick="openAdminPanel()">⚙️ Admin Panel खोलें</button>
 <div class="footnote">नियमित अभ्यास • सही विश्लेषण • बेहतर परिणाम</div>
 </section>
 <small class="footnote" id="gateFootnote">सुरक्षित लॉगिन के बाद ही रिवीजन और Admin Panel उपलब्ध होंगे।</small>
 </div></div></section>
-<section id="adminInsideApp"><button class="closeAdmin" type="button" onclick="document.getElementById('adminInsideApp').style.display='none';document.getElementById('adminInsideFrame').src='about:blank'">✕ वापस ऐप पर</button><iframe id="adminInsideFrame" title="MPPSC IQ Admin"></iframe></section>
+
 <script>(async()=>{try{if(window.__MPPSC_TG_AUTH_PROMISE)await window.__MPPSC_TG_AUTH_PROMISE;const r=await fetch('/api/me',{credentials:'same-origin',cache:'no-store'});if(!r.ok)return;const u=await r.json();if(u.role!=='student'&&u.role!=='admin')return;document.getElementById('loginChoices').style.display='none';document.getElementById('gateHeading').textContent='आपका स्वागत है';document.getElementById('gateSubheading').textContent=u.role==='admin'?'Admin Panel या Revision चुनें।':'आप लॉगिन हो चुके हैं। अब रिवीजन शुरू करें।';document.getElementById('studentHomePanel').style.display='block';document.getElementById('gateFootnote').style.display='none';const n=(u.name||(u.role==='admin'?'Admin':'विद्यार्थी')).trim();document.getElementById('studentWelcome').textContent=u.role==='admin'?'नमस्ते, Admin':'नमस्ते, '+n;if(u.role==='admin')document.getElementById('adminPanelButton').style.display='flex';}catch(e){console.warn('Student dashboard data unavailable',e);}})();</script>`;
     if(!page.includes('id="studentLoginGate"')) page=page.replace(/<body([^>]*)>/i,'<body$1>'+loginGate);
     s.type("html").send(page);
