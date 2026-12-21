@@ -148,28 +148,7 @@ body.embedded .quicknav a{padding:9px 11px}
 body.embedded{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 @media(max-width:390px){body.embedded .toprow{align-items:flex-start}body.embedded .topactions{gap:5px}body.embedded .topbtn{font-size:12px;padding:8px 10px}}
 </style>
-<style id="embeddedAdminCompactStyle">
-/* Keep the embedded Admin Panel inside the same compact phone app frame. */
-html,body#adminBody.embedded{width:100%;min-width:0;max-width:100%;overflow-x:hidden}
-body#adminBody.embedded{min-height:100dvh;padding-bottom:calc(18px + env(safe-area-inset-bottom));background:#f3f5f9}
-body#adminBody.embedded .top{min-height:66px;height:auto;padding:8px 12px;border-radius:0 0 14px 14px;display:block}
-body#adminBody.embedded .toprow{min-height:50px;align-items:center;flex-direction:row;justify-content:space-between;gap:8px}
-body#adminBody.embedded .brand{font-size:18px;line-height:1.2}
-body#adminBody.embedded .brand small{display:inline!important;margin:0 0 0 5px!important;font-size:10px!important;letter-spacing:.5px!important}
-body#adminBody.embedded .sub{display:none}
-body#adminBody.embedded .topactions{width:auto;flex:0 0 auto;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px}
-body#adminBody.embedded .topbtn{font-size:11px;padding:7px 9px;border-radius:9px}
-body#adminBody.embedded .wrap{width:100%;max-width:100%;padding:10px 11px calc(22px + env(safe-area-inset-bottom))}
-body#adminBody.embedded .card{margin:9px 0;padding:13px;border-radius:15px}
-body#adminBody.embedded .quicknav{top:0;margin:0 -2px;padding:7px 2px}
-@media(max-width:390px){
- body#adminBody.embedded .top{padding:7px 9px}
- body#adminBody.embedded .toprow{gap:5px}
- body#adminBody.embedded .brand{font-size:16px}
- body#adminBody.embedded .topbtn{font-size:10px;padding:6px 7px}
- body#adminBody.embedded .wrap{padding-left:8px;padding-right:8px}
-}
-</style>
+
 </head>
 <body class="embedded" id="adminBody">
 <header class="top"><div class="topin"><div class="toprow"><div><div class="brand">MPPSC <span>IQ</span> <small style="font-size:11px;color:#d5deec">ADMIN</small></div><p class="sub">आपके टेस्ट और अध्ययन सामग्री का नियंत्रण केंद्र</p></div><div class="topactions"><a class="topbtn" href="/" style="text-decoration:none;display:inline-block">Student View</a><a class="topbtn" href="/memberships.html" style="text-decoration:none;display:inline-block">Membership</a><button class="topbtn" id="installBtn" hidden>📲 Install App</button><button class="topbtn" id="refreshBtn" hidden onclick="refresh()">↻ Refresh</button><button class="topbtn" id="headerLogout" type="button" onclick="logout()">Logout</button></div></div></div></header>
