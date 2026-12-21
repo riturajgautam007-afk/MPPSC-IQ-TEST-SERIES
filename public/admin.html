@@ -638,7 +638,7 @@ async function deleteBankQuestion(id){if(!confirm("क्या यह प्र
 async function togglePublish(id){try{const r=await api("/tests/"+id+"/publish",{method:"POST"});toast(r.published?"टेस्ट प्रकाशित हो गया":"टेस्ट Draft में चला गया");await refresh()}catch(e){toast(e.message)}}
 async function delTest(id){if(!confirm("क्या यह टेस्ट और इसके सभी प्रश्न हटाने हैं?"))return;try{await api("/tests/"+id,{method:"DELETE"});toast("टेस्ट हटा दिया गया");await refresh()}catch(e){toast(e.message)}}
 $("loginBtn").addEventListener("click",login);if(typeof window.checkTelegramAdmin==="function"){window.checkTelegramAdmin();}else{$("adminAuthStatus").textContent="Admin की मुख्य स्क्रिप्ट शुरू नहीं हुई। कृपया Refresh करें; तकनीकी जाँच जारी है।";}
-$("p").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();login()}});
+const legacyPasswordInput=$("p");if(legacyPasswordInput){legacyPasswordInput.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();login()}});}
 window.addEventListener("error",e=>{$("msg").textContent="पेज में तकनीकी त्रुटि: "+(e.message||"JavaScript error")});
 window.addEventListener("unhandledrejection",e=>{$("msg").textContent="अनुरोध पूरा नहीं हुआ: "+(e.reason?.message||"Network error")});
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;$("installBtn").hidden=false});
