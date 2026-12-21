@@ -336,6 +336,19 @@ body:not(.iq-authenticated)>:not(#studentLoginGate):not(#adminInsideApp){visibil
  #studentLoginGate .loginchoices{grid-template-columns:1fr 1fr}
  #studentLoginGate .loginlink{min-height:52px;padding:12px 6px;font-size:13px}
 }
+
+/* Force correct sizing in Android WebView even when it reports a desktop-width viewport. */
+@media (hover:none) and (pointer:coarse){
+ #studentLoginGate{position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:0!important;width:100%!important;max-width:100%!important;min-width:0!important;padding:12px!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;overflow-x:hidden!important}
+ #studentLoginGate .gatecard{width:100%!important;max-width:520px!important;min-width:0!important;min-height:0!important;height:auto!important;margin:0 auto!important;border-radius:20px!important;display:block!important;flex:none!important}
+ #studentLoginGate .hero{padding:22px 16px 20px!important}
+ #studentLoginGate .gatebrand{font-size:27px!important}
+ #studentLoginGate .hero h2{font-size:20px!important;margin:14px 0 5px!important}
+ #studentLoginGate .hero p{font-size:12px!important}
+ #studentLoginGate .homebody{padding:16px!important}
+ #studentLoginGate .loginchoices{grid-template-columns:1fr 1fr!important;gap:8px!important}
+ #studentLoginGate .loginlink{min-width:0!important;min-height:48px!important;font-size:12px!important;padding:10px 5px!important}
+}
 </style>
 <section id="studentLoginGate"><div class="gatecard">
 <header class="hero"><div class="gatebrand">MPPSC <span>IQ</span></div><div class="brandtag">MPPSC PRE 2027 PROGRAM</div><h2 id="gateHeading">आपका स्वागत है</h2><p id="gateSubheading">आगे बढ़ने के लिए अपना Login चुनें।</p></header>
