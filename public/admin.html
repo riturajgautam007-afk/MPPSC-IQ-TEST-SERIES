@@ -9,6 +9,15 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
 window.__MPPSC_ADMIN_TG_AUTH_PROMISE=(async()=>{
+ // The main app has already authenticated this same-origin session.
+ // Reuse its HttpOnly cookie before requesting any Telegram initData.
+ try{
+   const existing=await fetch("/api/me",{credentials:"same-origin",cache:"no-store"});
+   if(existing.ok){
+     const user=await existing.json().catch(()=>null);
+     if(user&&user.role==="admin")return user;
+   }
+ }catch(e){}
  const w=window.Telegram&&window.Telegram.WebApp;
  try{if(w){w.ready();w.expand();}}catch(e){}
  let initData=w&&w.initData||"";
