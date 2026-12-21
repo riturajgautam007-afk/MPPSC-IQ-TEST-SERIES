@@ -9,15 +9,8 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
 window.__MPPSC_ADMIN_TG_AUTH_PROMISE=(async()=>{
- // Prefer a valid same-origin session cookie when the WebView permits it.
- try{
-  const existing=await fetch("/api/me",{credentials:"same-origin",cache:"no-store"});
-  if(existing.ok){
-   const user=await existing.json().catch(()=>null);
-   if(user&&user.role==="admin")return {authenticated:true};
-  }
- }catch(e){}
- // Embedded Admin receives a short-lived bearer token from the authenticated parent app.
+ // Embedded Admin must wait for the parent token first. A cookie check here can
+ // resolve too early in Telegram WebView and race the postMessage handshake.
  if(window.parent!==window){
   return await new Promise(resolve=>{
    let settled=false;
@@ -38,11 +31,19 @@ window.__MPPSC_ADMIN_TG_AUTH_PROMISE=(async()=>{
      finish({error:String(data.message||"Admin session सत्यापित नहीं हो सका")});
     }
    };
-   const timer=setTimeout(()=>finish({error:"मुख्य ऐप से Admin session नहीं मिला।"}),12000);
+   const timer=setTimeout(()=>finish({error:"मुख्य ऐप से Admin session नहीं मिला। कृपया Admin Panel दोबारा खोलें।"}),15000);
    window.addEventListener("message",receive);
    window.parent.postMessage({type:"MPPSC_IQ_ADMIN_READY"},location.origin);
   });
  }
+ // Standalone Admin page may use the same-origin login cookie.
+ try{
+  const existing=await fetch("/api/me",{credentials:"same-origin",cache:"no-store"});
+  if(existing.ok){
+   const user=await existing.json().catch(()=>null);
+   if(user&&user.role==="admin")return {authenticated:true};
+  }
+ }catch(e){}
  return null;
 })();
 </script>
