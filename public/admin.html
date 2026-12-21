@@ -224,6 +224,13 @@ body.embedded{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 }
 
 let token="",allStudents=[],performanceRows=[],unitPerformanceRows=[],deferredPrompt=null,unitTestMap={},managedQuestionCache=[];const $=id=>document.getElementById(id);
+window.addEventListener("message",event=>{
+ if(event.origin!==location.origin||event.source!==window.parent)return;
+ const data=event.data||{};
+ if(data.type==="MPPSC_IQ_ADMIN_SESSION"&&typeof data.token==="string"&&data.token.length>20){
+  token=data.token;
+ }
+});
 function makeMobileSections(){const ids=["newtest","addquestion","sureshotadmin","textimport","morebankimport","excelimport","notesupload","testlist","studentlist"];ids.forEach(id=>{const old=$(id);if(!old||old.tagName==="DETAILS")return;const head=old.querySelector("h2");if(!head)return;const title=head.textContent.trim();const details=document.createElement("details");details.className="card collapsible";details.id=id;const summary=document.createElement("summary");summary.textContent=title;const body=document.createElement("div");body.className="collapsebody";const header=head.closest(".sectionhead");if(header){const refreshBtn=header.querySelector("button");if(refreshBtn)body.appendChild(refreshBtn);header.remove()}else head.remove();while(old.firstChild)body.appendChild(old.firstChild);details.append(summary,body);old.replaceWith(details)});}
 makeMobileSections();
 function openQuestionPaste(){
