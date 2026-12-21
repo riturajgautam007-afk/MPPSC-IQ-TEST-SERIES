@@ -333,7 +333,7 @@ body:not(.iq-authenticated)>:not(#studentLoginGate):not(#adminInsideApp){visibil
 <section id="studentHomePanel">
 <div class="welcome" id="studentWelcome">नमस्ते</div>
 <button type="button" class="actionbtn revision" onclick="location.href='/app'">📚 रिवीजन शुरू करें</button>
-<button type="button" class="actionbtn adminpanel" id="adminPanelButton" style="display:none" onclick="document.getElementById('adminInsideApp').style.display='block';document.getElementById('adminInsideFrame').src='/admin.html'">⚙️ Admin Panel खोलें</button>
+<button type="button" class="actionbtn adminpanel" id="adminPanelButton" style="display:none" onclick="window.location.href='/admin.html'">⚙️ Admin Panel खोलें</button>
 <div class="footnote">नियमित अभ्यास • सही विश्लेषण • बेहतर परिणाम</div>
 </section>
 <small class="footnote" id="gateFootnote">सुरक्षित लॉगिन के बाद ही रिवीजन और Admin Panel उपलब्ध होंगे।</small>
