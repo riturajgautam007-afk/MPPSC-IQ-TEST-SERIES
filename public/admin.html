@@ -215,7 +215,7 @@ body.embedded #login{display:none!important}
 <div class="row"><button class="btn soft" onclick="logout()">Logout</button><span class="muted">MPPSC IQ Admin Panel</span></div>
 </section>
 </main><div id="toast" class="hidden"></div>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>async function downloadDatabaseBackup(){
  try{
   const response=await fetch("/api/admin/backup",{headers:token?{Authorization:"Bearer "+token}:{}});
