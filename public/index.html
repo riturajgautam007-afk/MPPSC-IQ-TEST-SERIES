@@ -1417,7 +1417,13 @@ function openAdminPanel(){
  panel.classList.add('open');
  panel.setAttribute('aria-hidden','false');
  document.body.classList.add('admin-inside-open');
+ const tg=window.Telegram&&window.Telegram.WebApp;
+ const sendTelegramSession=()=>{
+   try{if(tg&&tg.initData&&frame.contentWindow)frame.contentWindow.postMessage({type:'MPPSC_IQ_TELEGRAM_INIT_DATA',initData:tg.initData},location.origin);}catch(e){console.warn('Admin session handoff:',e);}
+ };
+ frame.addEventListener('load',sendTelegramSession);
  if(!frame.getAttribute('src'))frame.src='/admin.html?embedded=1';
+ else sendTelegramSession();
 }
 document.addEventListener('click',function(event){
  const adminButton=event.target&&event.target.closest?event.target.closest('#bottomAdminPanel'):null;
