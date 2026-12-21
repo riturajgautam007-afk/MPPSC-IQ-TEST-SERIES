@@ -446,8 +446,28 @@ function previewMoreTextImport(){
   $("moreTextImportBtn").disabled=!moreTextRows.length;
  }catch(e){moreTextRows=[];$("moreTextImportBtn").disabled=true;$("moreTextStatus").textContent=e.message;}
 }
+async function uploadMoreQuestionBatches(rows){
+ const total={imported:0,skipped:0};
+ for(let i=0;i<rows.length;i+=1000){
+  const batch=rows.slice(i,i+1000);
+  const d=await api("/admin/more-question-bank/"+selectedMoreQuestionUnit+"/append",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({questions:batch})});
+  total.imported+=Number(d.imported||0);total.skipped+=Number(d.skipped||0);
+  $("moreTextStatus").textContent="अपलोड प्रगति: "+Math.min(i+batch.length,rows.length)+"/"+rows.length;
+  $("moreExcelPreview").textContent="अपलोड प्रगति: "+Math.min(i+batch.length,rows.length)+"/"+rows.length;
+ }
+ return total;
+}
 async function importMoreTextQuestions(){
- try{if(!selectedMoreQuestionUnit)throw Error("पहले More Unit चुनें");if(!moreTextRows.length)previewMoreTextImport();if(!moreTextRows.length)throw Error("पहले वैध प्रश्नों का Preview करें");if(!confirm(moreTextRows.length+" प्रश्न More · UNIT "+selectedMoreQuestionUnit+" में जोड़ें?"))return;const d=await api("/admin/more-question-bank/"+selectedMoreQuestionUnit+"/append",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({questions:moreTextRows})});toast("More Bank में "+d.imported+" प्रश्न जुड़े · "+d.skipped+" डुप्लिकेट छोड़े गए");$("moreQuestionText").value="";moreTextRows=[];$("moreTextPreview").textContent="";$("moreTextStatus").textContent="Import पूरा हुआ।";$("moreTextImportBtn").disabled=true;await refreshMoreBankCounts();}catch(e){toast(e.message);$("moreTextStatus").textContent=e.message;}
+ try{
+  if(!selectedMoreQuestionUnit)throw Error("पहले More Unit चुनें");
+  if(!moreTextRows.length)previewMoreTextImport();
+  if(!moreTextRows.length)throw Error("पहले वैध प्रश्नों का Preview करें");
+  if(!confirm(moreTextRows.length+" प्रश्न More · UNIT "+selectedMoreQuestionUnit+" में जोड़ें?"))return;
+  const d=await uploadMoreQuestionBatches(moreTextRows);
+  toast("More Bank में "+d.imported+" प्रश्न जुड़े · "+d.skipped+" डुप्लिकेट छोड़े गए");
+  $("moreQuestionText").value="";moreTextRows=[];$("moreTextPreview").textContent="";$("moreTextStatus").textContent="Import पूरा हुआ।";$("moreTextImportBtn").disabled=true;
+  await refreshMoreBankCounts();
+ }catch(e){toast(e.message);$("moreTextStatus").textContent=e.message;}
 }
 async function previewMoreExcel(){
  try{
@@ -461,7 +481,15 @@ async function previewMoreExcel(){
  }catch(e){moreExcelRows=[];$("moreExcelImportBtn").disabled=true;$("moreExcelPreview").textContent=e.message;toast(e.message);}
 }
 async function importMoreExcel(){
- try{if(!selectedMoreQuestionUnit)throw Error("पहले More Unit चुनें");if(!moreExcelRows.length)throw Error("पहले Excel / CSV Preview करें");if(!confirm(moreExcelRows.length+" प्रश्न More · UNIT "+selectedMoreQuestionUnit+" में जोड़ें?"))return;const d=await api("/admin/more-question-bank/"+selectedMoreQuestionUnit+"/append",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({questions:moreExcelRows})});toast("More Bank में "+d.imported+" प्रश्न जुड़े · "+d.skipped+" डुप्लिकेट छोड़े गए");$("moreExcel").value="";moreExcelRows=[];$("moreExcelPreview").textContent="Import पूरा हुआ।";$("moreExcelImportBtn").disabled=true;await refreshMoreBankCounts();}catch(e){toast(e.message);}
+ try{
+  if(!selectedMoreQuestionUnit)throw Error("पहले More Unit चुनें");
+  if(!moreExcelRows.length)throw Error("पहले Excel / CSV Preview करें");
+  if(!confirm(moreExcelRows.length+" प्रश्न More · UNIT "+selectedMoreQuestionUnit+" में जोड़ें?"))return;
+  const d=await uploadMoreQuestionBatches(moreExcelRows);
+  toast("More Bank में "+d.imported+" प्रश्न जुड़े · "+d.skipped+" डुप्लिकेट छोड़े गए");
+  $("moreExcel").value="";moreExcelRows=[];$("moreExcelPreview").textContent="Import पूरा हुआ।";$("moreExcelImportBtn").disabled=true;
+  await refreshMoreBankCounts();
+ }catch(e){toast(e.message);}
 }
 async function refreshMoreBankCounts(){
  try{const d=await api("/more-question-bank-counts");$("moreBankCounts").innerHTML="<b>More Bank में प्रश्न:</b> "+d.counts.map((n,i)=>"UNIT "+String(i+1).padStart(2,"0")+": "+n).join(" · ");}catch(e){$("moreBankCounts").textContent="प्रश्न संख्या अभी लोड नहीं हुई।";}
