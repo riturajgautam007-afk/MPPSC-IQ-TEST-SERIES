@@ -31,7 +31,7 @@ window.__MPPSC_ADMIN_TG_AUTH_PROMISE=(async()=>{
      finish({error:String(data.message||"Admin session सत्यापित नहीं हो सका")});
     }
    };
-   const timer=setTimeout(()=>finish({error:"मुख्य ऐप से Admin session नहीं मिला। कृपया Admin Panel दोबारा खोलें।"}),15000);
+   const timer=setTimeout(()=>finish(null),5000);
    window.addEventListener("message",receive);
    window.parent.postMessage({type:"MPPSC_IQ_ADMIN_READY"},location.origin);
   });
@@ -146,6 +146,8 @@ body.embedded .card{padding:14px;margin:10px 0}
 body.embedded .quicknav{margin:0 -2px}
 body.embedded .quicknav a{padding:9px 11px}
 body.embedded{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+/* Embedded Admin opens directly into the dashboard; do not show a second Admin Login screen. */
+body.embedded #login{display:none!important}
 @media(max-width:390px){body.embedded .toprow{align-items:flex-start}body.embedded .topactions{gap:5px}body.embedded .topbtn{font-size:12px;padding:8px 10px}}
 </style>
 
