@@ -323,20 +323,6 @@ body:not(.iq-authenticated)>:not(#studentLoginGate):not(#adminInsideApp){visibil
 #adminInsideApp iframe{width:100%;height:100%;border:0}
 #adminInsideApp .closeAdmin{position:absolute;right:12px;top:10px;z-index:3;background:#e4bd55;border:0;border-radius:10px;padding:9px 14px;font-weight:900;box-shadow:0 2px 10px #0003}
 @media(max-width:420px){#studentLoginGate{padding:0}#studentLoginGate .gatecard{min-height:100%;border-radius:0;display:flex;flex-direction:column;justify-content:center}#studentLoginGate .hero{padding:38px 20px 32px}#studentLoginGate .homebody{padding:22px 18px}#studentLoginGate .loginchoices{grid-template-columns:1fr;gap:10px}}
-/* Android APK/WebView can report a wider CSS viewport on the initial login route.
-   Keep the login gate full-screen and readable on phone-sized app windows. */
-@media(max-width:900px){
- #studentLoginGate{position:fixed;inset:0;width:100%;min-height:100dvh;padding:0;align-items:stretch;justify-content:stretch}
- #studentLoginGate .gatecard{width:100%;max-width:none;min-height:100dvh;border-radius:0;display:flex;flex-direction:column;justify-content:center}
- #studentLoginGate .hero{padding:30px 20px 26px}
- #studentLoginGate .homebody{padding:20px 18px}
- #studentLoginGate .loginchoices{grid-template-columns:1fr 1fr;gap:10px}
-}
-@media(max-width:480px){
- #studentLoginGate .loginchoices{grid-template-columns:1fr 1fr}
- #studentLoginGate .loginlink{min-height:52px;padding:12px 6px;font-size:13px}
-}
-
 </style>
 <section id="studentLoginGate"><div class="gatecard">
 <header class="hero"><div class="gatebrand">MPPSC <span>IQ</span></div><div class="brandtag">MPPSC PRE 2027 PROGRAM</div><h2 id="gateHeading">आपका स्वागत है</h2><p id="gateSubheading">आगे बढ़ने के लिए अपना Login चुनें।</p></header>
