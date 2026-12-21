@@ -1419,6 +1419,13 @@ function openAdminPanel(){
  document.body.classList.add('admin-inside-open');
  if(!frame.getAttribute('src'))frame.src='/admin.html?embedded=1';
 }
+document.addEventListener('click',function(event){
+ const adminButton=event.target&&event.target.closest?event.target.closest('#bottomAdminPanel'):null;
+ if(!adminButton)return;
+ event.preventDefault();
+ event.stopImmediatePropagation();
+ openAdminPanel();
+},true);
 function closeAdminPanel(){
  const panel=document.getElementById('adminInsideApp');
  const frame=document.getElementById('adminInsideFrame');
