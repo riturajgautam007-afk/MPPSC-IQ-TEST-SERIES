@@ -262,7 +262,7 @@ function openQuestionPaste(){
 
 
 // Any edit after Preview invalidates the previous validation result.
-$("questionText").addEventListener("input",()=>{parsedTextQuestions=[];parsedTextInvalid=[];parsedTextDuplicates=[];parsedTextSnapshot="";$("textImportBtn").disabled=true;$("textImportStatus").textContent="टेक्स्ट बदल गया है — Import से पहले दोबारा प्रश्न जाँचें।";$("textImportPreview").innerHTML="";});
+const questionTextInput=$("questionText");if(questionTextInput){questionTextInput.addEventListener("input",()=>{parsedTextQuestions=[];parsedTextInvalid=[];parsedTextDuplicates=[];parsedTextSnapshot="";$("textImportBtn").disabled=true;$("textImportStatus").textContent="टेक्स्ट बदल गया है — Import से पहले दोबारा प्रश्न जाँचें।";$("textImportPreview").innerHTML="";});}
 
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){const t=$("toast");t.textContent=m;t.classList.remove("hidden");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.add("hidden"),2800)}
