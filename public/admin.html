@@ -6,6 +6,18 @@
 <link rel="manifest" href="/admin.webmanifest"><link rel="icon" href="/mppsc-iq-icon.svg" type="image/svg+xml">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>MPPSC IQ | Admin Panel</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+window.__MPPSC_ADMIN_TG_AUTH_PROMISE=(async()=>{
+ const w=window.Telegram&&window.Telegram.WebApp;
+ if(!w||!w.initData)return;
+ try{w.ready();w.expand();}catch(e){}
+ const r=await fetch("/api/auth/telegram",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",cache:"no-store",body:JSON.stringify({initData:w.initData})});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(d.error||"Telegram Admin पहचान नहीं हो सकी");
+ return d;
+})();
+</script>
 <style>
 :root{--navy:#101a32;--navy2:#243b63;--gold:#e6b95f;--bg:#f3f5f9;--line:#e4e9f1;--muted:#718096;--green:#16845b;--red:#c34444}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#18233b;font-family:system-ui,"Noto Sans Devanagari",sans-serif;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
@@ -188,7 +200,7 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 function toast(m){const t=$("toast");t.textContent=m;t.classList.remove("hidden");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.add("hidden"),2800)}
 async function exportStudentReport(){try{const r=await fetch("/api/admin/students/export.xlsx",{headers:token?{Authorization:"Bearer "+token}:{},credentials:"same-origin"});if(!r.ok){let e={};try{e=await r.json()}catch{}throw Error(e.error||"Excel रिपोर्ट डाउनलोड नहीं हुई")}const blob=await r.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="MPPSC-IQ-Student-Progress.xlsx";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);toast("Student Progress Excel डाउनलोड हो गई");}catch(e){toast(e.message)}}
 async function api(url,opt={}){const r=await fetch("/api"+url,{credentials:"same-origin",cache:"no-store",...opt,headers:{...(opt.headers||{}),...(token?{Authorization:"Bearer "+token}:{})}});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.error||("Request failed ("+r.status+")"));return d}
-function unlockAdmin(){ loadAnnouncements(); loadSureShotAdmin(); loadAdminResources(); loadAdminRevisionTexts(); refreshMoreBankCounts(); $("login").classList.add("hidden");$("panel").classList.remove("hidden");$("refreshBtn").hidden=false;$("headerLogout").hidden=false;refresh(); } async function login(){ $("msg").textContent="Admin Telegram Login खोला जा रहा है…";window.location.href="/api/auth/telegram/start?mode=admin"; } async function checkTelegramAdmin(){try{const r=await fetch("/api/me",{credentials:"same-origin"});if(!r.ok)return;const u=await r.json();if(u.role==="admin")unlockAdmin();else $("msg").textContent="यह Telegram account Admin के रूप में अधिकृत नहीं है।";}catch(e){$("msg").textContent="पहले MPPSC IQ ऐप में अपने अधिकृत Telegram account से लॉगिन करें।";}}
+function unlockAdmin(){ loadAnnouncements(); loadSureShotAdmin(); loadAdminResources(); loadAdminRevisionTexts(); refreshMoreBankCounts(); $("login").classList.add("hidden");$("panel").classList.remove("hidden");$("refreshBtn").hidden=false;$("headerLogout").hidden=false;refresh(); } async function login(){ $("msg").textContent="Admin Telegram Login खोला जा रहा है…";window.location.href="/api/auth/telegram/start?mode=admin"; } async function checkTelegramAdmin(){try{if(window.__MPPSC_ADMIN_TG_AUTH_PROMISE)await window.__MPPSC_ADMIN_TG_AUTH_PROMISE;const r=await fetch("/api/me",{credentials:"same-origin",cache:"no-store"});if(!r.ok)return;const u=await r.json();if(u.role==="admin")unlockAdmin();else $("msg").textContent="यह Telegram account Admin के रूप में अधिकृत नहीं है।";}catch(e){$("msg").textContent="पहले MPPSC IQ ऐप में अपने अधिकृत Telegram account से लॉगिन करें।";}}
 async function logout(){try{sessionStorage.setItem("mppsc_iq_logged_out","1");}catch(e){}token="";$("p").value="";$("panel").classList.add("hidden");$("login").classList.remove("hidden");$("refreshBtn").hidden=true;try{window.top.location.href="/api/auth/logout";}catch(e){window.location.href="/api/auth/logout";}}
 
 
