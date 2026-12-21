@@ -124,16 +124,15 @@ public class MainActivity extends Activity {
             }
             private boolean handleExternalUrl(Uri uri) {
                 String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase();
-                String host = uri.getHost();
-                // Keep MPPSC IQ's own website inside this WebView.
-                if (("https".equals(scheme) || "http".equals(scheme)) &&
-                    (host != null && (host.equalsIgnoreCase("mppsc-iq-telegram-platform-mdri.onrender.com")
-                    || host.equalsIgnoreCase("mppsc-iq-install.onrender.com")))) return false;
 
-                // Telegram OAuth/deep links must be handed to Android, not WebView.
+                // Keep every normal web URL inside the installed MPPSC IQ app.
+                // Render may redirect between its own HTTPS hosts; opening those
+                // redirects in ACTION_VIEW would send the user to Chrome.
+                if ("https".equals(scheme) || "http".equals(scheme)) return false;
+
+                // Only non-web deep links are handed to Android apps.
                 if ("tg".equals(scheme) || "telegram".equals(scheme) ||
-                    "mailto".equals(scheme) || "tel".equals(scheme) ||
-                    "https".equals(scheme) || "http".equals(scheme)) {
+                    "mailto".equals(scheme) || "tel".equals(scheme)) {
                     try {
                         startActivity(new Intent(Intent.ACTION_VIEW, uri));
                     } catch (Exception e) {
