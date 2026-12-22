@@ -104,32 +104,42 @@ app.delete("/api/admin/question-bank/:unit/:index",requireAuth,requireAdmin,ar(a
  s.json({ok:true,restored:true});
 }));
 app.get("/api/admin/question-bank/export-all",requireAuth,requireAdmin,ar(async(_q,s)=>{
- const sourcePath=path.join(__dirname,"../public/js/pre2027-revision-quiz.js");
- const source=fs.readFileSync(sourcePath,"utf8");
- function readQuestionArray(marker){
+ const sourcePaths=[
+  path.join(__dirname,"../public/js/pre2027-revision-quiz.js"),
+  path.join(__dirname,"../pre2027-revision-quiz.html"),
+  path.join(__dirname,"../MPPSC_IQ_PRE2027_REVISION_UNIT_WISE_QUIZ_UPDATED-113.html")
+ ].filter((p,i,a)=>fs.existsSync(p)&&a.indexOf(p)===i);
+ const sources=sourcePaths.map(p=>fs.readFileSync(p,"utf8"));
+ function readQuestionArray(source,marker){
   const markerAt=source.indexOf(marker);
-  if(markerAt<0)throw new Error("Question Bank source missing: "+marker);
+  if(markerAt<0)return [];
   const start=source.indexOf("[",markerAt+marker.length);
-  if(start<0)throw new Error("Question Bank array start missing: "+marker);
+  if(start<0)return [];
   let depth=0,quote="",escaped=false;
   for(let i=start;i<source.length;i++){
    const ch=source[i];
    if(quote){if(escaped)escaped=false;else if(ch==="\\")escaped=true;else if(ch===quote)quote="";continue;}
    if(ch==='"'||ch==="'"||ch==="\x60"){quote=ch;continue;}
    if(ch==="[")depth++;
-   else if(ch==="]"){depth--;if(depth===0)return JSON.parse(source.slice(start,i+1));}
+   else if(ch==="]"){depth--;if(depth===0){try{return JSON.parse(source.slice(start,i+1));}catch(_){return [];}}}
   }
-  throw new Error("Question Bank array is incomplete: "+marker);
+  return [];
+ }
+ function legacyUnit(markers){
+  const candidates=sources.map(source=>markers.map(marker=>readQuestionArray(source,marker)).find(a=>a.length)||[]);
+  return candidates.reduce((best,current)=>current.length>best.length?current:best,[]);
  }
  const units={
-  1:readQuestionArray("const UNIT1_DATA="),
-  2:readQuestionArray("let DATA="),
-  3:readQuestionArray("const UNIT3_DATA="),
-  4:[],
-  5:readQuestionArray("const UNIT5_DATA="),
-  6:readQuestionArray("const UNIT6_DATA="),
-  7:[],8:[],9:[],
-  10:readQuestionArray("const UNIT10_DATA=")
+  1:legacyUnit(["const UNIT1_DATA="]),
+  2:legacyUnit(["let DATA=","const UNIT2_DATA="]),
+  3:legacyUnit(["const UNIT3_DATA="]),
+  4:legacyUnit(["const UNIT4_DATA="]),
+  5:legacyUnit(["const UNIT5_DATA="]),
+  6:legacyUnit(["const UNIT6_DATA="]),
+  7:legacyUnit(["const UNIT7_DATA="]),
+  8:legacyUnit(["const UNIT8_DATA="]),
+  9:legacyUnit(["const UNIT9_DATA="]),
+  10:legacyUnit(["const UNIT10_DATA="])
  };
  const [added,edited]=await Promise.all([
   db.query("SELECT id,unit,question_json,created_at FROM question_bank_additions ORDER BY unit,id"),
