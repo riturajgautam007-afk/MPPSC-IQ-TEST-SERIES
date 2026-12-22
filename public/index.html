@@ -3162,6 +3162,8 @@ const REVISION_EMBEDDED_HTML="<!DOCTYPE html>\n<!DOCTYPE html>\n\n<html lang=\"h
  panel.querySelector('.noti-readall').addEventListener('click',async()=>{try{await api('/notifications/read-all',{method:'POST'});items.forEach(x=>x.is_read=true);setUnread(0);draw();}catch(e){}});
  document.addEventListener('click',e=>{if(!panel.hidden&&!panel.contains(e.target)&&!bell.contains(e.target)){panel.hidden=true;bell.setAttribute('aria-expanded','false');}});
  refresh();
+ setInterval(refresh,60000);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
 })();
 </script></body>\n</html>";
 async function ensureRevisionOriginal(){
