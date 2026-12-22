@@ -1527,7 +1527,7 @@ function mountNativeRevisionQuiz(){
  host.innerHTML='<div class="notice" role="status" aria-live="polite">क्विज़ लोड हो रहा है… कृपया प्रतीक्षा करें।</div>';
  (async()=>{try{
   const response=await fetch('/pre2027-revision-quiz.html?v=20261203-student-serif-v1',{credentials:'same-origin'});if(!response.ok)throw new Error('Quiz source load failed: '+response.status);
-  const parsed=new DOMParser().parseFromString(await response.text(),'text/html'),sourceScript=parsed.querySelector('body script[src],body script');if(!sourceScript)throw new Error('Quiz script not found');
+  const parsed=new DOMParser().parseFromString(await response.text(),'text/html'),sourceScript=parsed.querySelector('script[src*="/js/pre2027-revision-quiz.js"]');if(!sourceScript)throw new Error('मुख्य क्विज़ इंजन स्क्रिप्ट नहीं मिली');
   let quizSource=sourceScript.textContent||'';
   if(sourceScript.getAttribute('src')){const scriptResponse=await fetch(new URL(sourceScript.getAttribute('src'),location.origin).href,{credentials:'same-origin',cache:'force-cache'});if(!scriptResponse.ok)throw new Error('Quiz engine load failed: '+scriptResponse.status);quizSource=await scriptResponse.text();}
   if(!quizSource.trim())throw new Error('Quiz engine is empty');
