@@ -156,15 +156,46 @@ body.embedded #login{display:none!important}
 <div id="adminAuthStatus" style="margin:16px auto;max-width:560px;padding:16px;border:1px solid #e6b95f;border-radius:14px;background:#fff8e8;color:#705a2a;font:14px/1.6 system-ui;text-align:center">Admin session जाँचा जा रहा है…</div>
 <script>
 (function(){
- window.$=window.$||function(id){return document.getElementById(id);};
- const s=document.getElementById("adminAuthStatus");
- if(s)s.textContent="Admin पेज स्क्रिप्ट शुरू हुई — जाँच जारी है…";
- window.addEventListener("error",function(e){
-  if(s)s.textContent="Admin JavaScript त्रुटि: "+(e.message||"स्क्रिप्ट लोड/पार्स नहीं हुई")+(e.lineno?" · लाइन "+e.lineno:"");
- });
- window.addEventListener("unhandledrejection",function(e){
-  if(s)s.textContent="Admin अनुरोध त्रुटि: "+(e.reason&&e.reason.message?e.reason.message:String(e.reason||"अज्ञात त्रुटि"));
- });
+ const $=id=>document.getElementById(id);
+ const status=()=>$("bilingualBankStatus");
+ let busy=false;
+ document.addEventListener("change",function(e){
+  if(e.target&&e.target.id==="bilingualBankFile"){
+   const f=e.target.files&&e.target.files[0],s=status();
+   if(s)s.textContent=f?"फ़ाइल चुनी गई: "+f.name+" ("+(f.size/1024/1024).toFixed(2)+" MB)। अब अपलोड बटन दबाएँ।":"फ़ाइल चुनकर अपलोड करें।";
+  }
+ },true);
+ document.addEventListener("click",async function(e){
+  const btn=e.target&&e.target.closest?e.target.closest("#bilingualBankUploadBtn"):null;
+  if(!btn||busy)return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  const s=status(),input=$("bilingualBankFile"),file=input&&input.files&&input.files[0];
+  const say=m=>{if(s)s.textContent=m;};
+  if(!file){say("पहले JSON फ़ाइल चुनें।");return;}
+  if(!/\.json$/i.test(file.name)){say("केवल JSON फ़ाइल स्वीकार है।");return;}
+  if(file.size>20*1024*1024){say("फ़ाइल 20 MB से बड़ी है।");return;}
+  busy=true;btn.disabled=true;btn.textContent="अपलोड हो रहा है…";
+  try{
+   say("फ़ाइल पढ़ी जा रही है…");
+   const raw=await new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(String(reader.result||""));
+    reader.onerror=()=>reject(new Error("फ़ाइल पढ़ने में त्रुटि हुई।"));
+    reader.readAsText(file,"UTF-8");
+   });
+   const rows=JSON.parse(raw);
+   if(!Array.isArray(rows)||!rows.length)throw new Error("JSON में प्रश्नों की सूची नहीं मिली।");
+   say(rows.length.toLocaleString("en-IN")+" प्रश्न मिले। सर्वर से संपर्क किया जा रहा है…");
+   const form=new FormData();form.append("file",new Blob([raw],{type:"application/json"}),file.name);
+   const authToken=window.__MPPSC_EMBED_ADMIN_TOKEN||"";
+   const response=await fetch("/api/admin/question-bank/import-bilingual",{method:"POST",credentials:"same-origin",cache:"no-store",headers:authToken?{Authorization:"Bearer "+authToken}:{},body:form});
+   let data={};try{data=await response.json();}catch(_){}
+   if(!response.ok)throw new Error(data.error||("सर्वर त्रुटि: HTTP "+response.status));
+   const counts=Object.entries(data.counts||{}).sort((x,y)=>Number(x[0])-Number(y[0])).map(([u,n])=>"UNIT "+String(u).padStart(2,"0")+": "+Number(n).toLocaleString("en-IN")).join(" · ");
+   say("अपलोड सफल। कुल प्रश्न: "+Number(data.total).toLocaleString("en-IN")+". "+counts+"। Unit 04 सुरक्षित है।");
+  }catch(err){say("अपलोड नहीं हुआ: "+(err&&err.message||"अज्ञात त्रुटि"));}
+  finally{busy=false;btn.disabled=false;btn.textContent="⬆ Bilingual प्रश्न बैंक अपलोड करें";}
+ },true);
 })();
 </script>
 <main class="wrap">
