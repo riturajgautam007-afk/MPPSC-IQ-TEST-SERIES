@@ -96,5 +96,7 @@ body.dark{--paper:#0d1825;--ink:#e8eef5;--muted:#a7b5c3;--line:#2a3c50;color:var
  panel.querySelector('.mppsc-noti-readall').onclick=async()=>{try{await request('/notifications/read-all',{method:'POST'});items.forEach(x=>x.is_read=true);draw();}catch(e){}};
  document.addEventListener('click',e=>{if(!panel.hidden&&!panel.contains(e.target)&&!bell.contains(e.target)){panel.hidden=true;bell.setAttribute('aria-expanded','false');}});
  refresh();
+ setInterval(refresh,60000);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
 })();
 </script></body></html>
