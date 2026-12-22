@@ -7,6 +7,7 @@ import android.widget.Toast;
 import android.os.Bundle;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
+import android.webkit.ValueCallback;
 import android.webkit.WebView;
 import android.webkit.CookieManager;
 import android.webkit.WebViewClient;
@@ -28,6 +29,8 @@ import java.util.Map;
 public class MainActivity extends Activity {
     private WebView webView;
     private ProgressBar progress;
+    private ValueCallback<Uri[]> filePathCallback;
+    private static final int FILE_CHOOSER_REQUEST_CODE = 7201;
     private final Map<String, Translator> translators = new HashMap<>();
 
     private final class NativeTranslatorBridge {
@@ -155,6 +158,23 @@ public class MainActivity extends Activity {
             }
         });
         webView.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView view,
+                    ValueCallback<Uri[]> filePath, FileChooserParams fileChooserParams) {
+                if (filePathCallback != null) filePathCallback.onReceiveValue(null);
+                filePathCallback = filePath;
+                Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("application/json");
+                try {
+                    startActivityForResult(Intent.createChooser(intent, "Bilingual JSON फ़ाइल चुनें"),
+                        FILE_CHOOSER_REQUEST_CODE);
+                } catch (Exception e) {
+                    filePathCallback = null;
+                    Toast.makeText(MainActivity.this, "फ़ाइल मैनेजर नहीं खुल पाया।", Toast.LENGTH_LONG).show();
+                    return false;
+                }
+                return true;
+            }
             @Override public void onProgressChanged(WebView view, int value) {
                 progress.setProgress(value);
                 progress.setVisibility(value >= 100 ? View.GONE : View.VISIBLE);
@@ -162,6 +182,20 @@ public class MainActivity extends Activity {
         });
         if (state == null) webView.loadUrl("https://mppsc-iq-telegram-platform-mdri.onrender.com/?source=android");
         else webView.restoreState(state);
+    }
+
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == FILE_CHOOSER_REQUEST_CODE) {
+            if (filePathCallback == null) return;
+            Uri[] results = null;
+            if (resultCode == RESULT_OK && data != null) {
+                Uri selected = data.getData();
+                if (selected != null) results = new Uri[]{selected};
+            }
+            filePathCallback.onReceiveValue(results);
+            filePathCallback = null;
+        }
     }
 
     private void applyImmersiveMode() {
