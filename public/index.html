@@ -4002,4 +4002,42 @@ document.addEventListener('click',e=>{
 
 
 
+
+<script id="mppsc-quiz-start-direct-binding-v2">
+(function(){
+ function bindQuizStart(){
+  var start=document.getElementById('testStepStart');
+  var wrap=document.getElementById('revisionQuizWrap');
+  if(!start||!wrap)return;
+  var button=start.querySelector('button');
+  if(!button||button.dataset.directQuizBound==='1')return;
+  button.dataset.directQuizBound='1';
+  button.removeAttribute('onclick');
+  button.addEventListener('click',function(ev){
+   ev.preventDefault();
+   ev.stopPropagation();
+   start.hidden=true;
+   start.style.setProperty('display','none','important');
+   wrap.hidden=false;
+   wrap.style.setProperty('display','block','important');
+   var outerBack=document.querySelector('#tests>.back');
+   var innerBack=wrap.querySelector(':scope > .back');
+   if(outerBack)outerBack.hidden=true;
+   if(innerBack)innerBack.hidden=true;
+   if(typeof window.openQuizUnitStep==='function'){
+    try{window.openQuizUnitStep();}catch(err){console.error('[MPPSC IQ] openQuizUnitStep failed',err);}
+   }else if(typeof window.mountNativeRevisionQuiz==='function'){
+    window.mountNativeRevisionQuiz();
+   }
+   var host=document.getElementById('revisionQuizNative');
+   if(host&&!host.querySelector('#revisionQuizRoot')&&typeof window.mountNativeRevisionQuiz==='function'){
+    window.mountNativeRevisionQuiz();
+   }
+  },{capture:true});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bindQuizStart,{once:true});
+ else bindQuizStart();
+ window.addEventListener('pageshow',bindQuizStart);
+})();
+</script>
 </body></html>
