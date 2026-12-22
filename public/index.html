@@ -3165,7 +3165,7 @@ const REVISION_EMBEDDED_HTML="<!DOCTYPE html>\n<!DOCTYPE html>\n\n<html lang=\"h
  setInterval(refresh,60000);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
 })();
-</script></body>\n</html>";
+<\/script></body>\n</html>";
 async function ensureRevisionOriginal(){
  const host=document.getElementById('revisionOriginalHost');if(!host)return;
  if(!revisionShadow)revisionShadow=host.attachShadow({mode:'open'});
