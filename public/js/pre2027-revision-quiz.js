@@ -448,8 +448,12 @@ function render(){
   questionText=String(questionText).replace(/^(?:(?:प्रश्न|Question|Q)\s*\.?\s*\d+\s*\.?\s*)+/i,'');
   const isPairQuestion=/(युग्म|सुमेलित|मिलान|match(?:ing)?|correctly matched|incorrectly matched)/i.test(questionText);
   const optionRows=opts.map((o,k)=>{
-   const raw=String(o??''),parts=raw.split(/\s*\/\s*/);
-   const translatedOption=Array.isArray(q.options_en)?englishOnly(q.options_en[k]):'';const shown=lang==='hi'?(parts[0]||raw):(translatedOption||englishOnly(raw)||'Translation pending');
+   const raw=String(o??'').trim(),parts=raw.split(/\s*\/\s*/);
+   const hindi=parts.find(part=>/[\u0900-\u097F]/.test(part))||raw;
+   const storedEnglish=Array.isArray(q.options_en)?String(q.options_en[k]||'').trim():'';
+   const english=englishOnly(storedEnglish)||parts.find(part=>/[A-Za-z]/.test(part)&&!/[\u0900-\u097F]/.test(part))||'';
+   // Keep Hindi and English together for every option in both language modes.
+   const shown=english?(hindi+' / '+english):hindi;
    let cls=chosen!==undefined&&k===q.answer?'correct':'';
    if(chosen===k&&k!==q.answer)cls='wrong';
    return {k,shown,cls};
