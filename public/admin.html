@@ -211,7 +211,13 @@ body.embedded #login{display:none!important}
 <button class="btn soft full" type="button" onclick="previewMoreExcel()">Excel / CSV जाँचें</button>
 <div id="moreExcelPreview" class="hint">कॉलम: question_hi, question_en, A, B, C, D, answer, explanation.</div>
 <button class="btn gold full" type="button" id="moreExcelImportBtn" onclick="importMoreExcel()" disabled>＋ More Unit में Excel / CSV प्रश्न जोड़ें</button>
-<div id="moreBankCounts" class="hint">Unit-wise प्रश्न संख्या लोड हो रही है…</div>
+<div id="moreBankCounts" class="hint">Unit-wise प्रश्न संख्या लोड हो रही है…</div><div id="moreBankManager" style="margin-top:16px;padding-top:14px;border-top:1px solid #e2e8f0">
+<h3>More प्रश्न बैंक प्रबंधन</h3>
+<p class="hint">Unit चुनकर उसके Topic और प्रश्न देखें। यहाँ हटाए गए प्रश्न More से भी हट जाएँगे।</p>
+<div class="unit-buttons" id="moreManageUnits"><button type="button" onclick="loadMoreManagedQuestions(1,this)">UNIT 01</button><button type="button" onclick="loadMoreManagedQuestions(2,this)">UNIT 02</button><button type="button" onclick="loadMoreManagedQuestions(3,this)">UNIT 03</button><button type="button" onclick="loadMoreManagedQuestions(4,this)">UNIT 04</button><button type="button" onclick="loadMoreManagedQuestions(5,this)">UNIT 05</button><button type="button" onclick="loadMoreManagedQuestions(6,this)">UNIT 06</button><button type="button" onclick="loadMoreManagedQuestions(7,this)">UNIT 07</button><button type="button" onclick="loadMoreManagedQuestions(8,this)">UNIT 08</button><button type="button" onclick="loadMoreManagedQuestions(9,this)">UNIT 09</button><button type="button" onclick="loadMoreManagedQuestions(10,this)">UNIT 10</button></div>
+<div id="moreManageTopic" class="notice">पहले Unit चुनें।</div>
+<div id="moreManageQuestions" class="muted">प्रश्न सूची यहाँ दिखाई देगी।</div>
+</div>
 </div>
 <div class="card" id="excelimport"><h2>Excel से प्रश्न Import</h2><label for="importTest">टेस्ट चुनें</label><select id="importTest"></select><label for="excel">Excel फाइल</label><input id="excel" type="file" accept=".xlsx,.xls"><button class="btn soft full" type="button" onclick="previewExcel()">पहले Excel जाँचें</button><div id="excelPreview" class="hint" style="margin:10px 0">फाइल चुनकर Preview करें।</div><button class="btn gold full" id="excelImportBtn" onclick="importExcel()" disabled>जाँचे गए प्रश्न Import करें</button><p class="hint">कॉलम: question_hi, question_en, A, B, C, D, answer, explanation. उत्तर A/B/C/D या 1/2/3/4 रखें। अधूरे और डुप्लिकेट प्रश्न Import नहीं होंगे।</p></div>
 <div class="card" id="notesupload"><h2>📚 Notes Management · PDF / Text / HTML</h2>
@@ -496,6 +502,38 @@ async function importMoreExcel(){
   await refreshMoreBankCounts();
  }catch(e){toast(e.message);}
 }
+
+let managedMoreUnit=0,managedMoreRows=[];
+async function loadMoreManagedQuestions(unit,button){
+ try{
+  managedMoreUnit=Number(unit);
+  document.querySelectorAll("#moreManageUnits button").forEach((b)=>b.classList.toggle("active",b===button));
+  $("moreManageTopic").textContent="प्रश्न लोड हो रहे हैं…";
+  $("moreManageQuestions").textContent="कृपया प्रतीक्षा करें…";
+  const d=await api("/admin/more-question-bank/"+managedMoreUnit);
+  managedMoreRows=d.questions||[];
+  const topics=[...new Set(managedMoreRows.map(x=>String(x.question_json?.topic||"सामान्य प्रश्न").trim()||"सामान्य प्रश्न"))];
+  $("moreManageTopic").innerHTML="<b>UNIT "+String(managedMoreUnit).padStart(2,"0")+"</b> · कुल "+managedMoreRows.length+" प्रश्न · "+topics.length+" Topic";
+  if(!managedMoreRows.length){$("moreManageQuestions").textContent="इस Unit में अभी कोई प्रश्न नहीं है।";return;}
+  $("moreManageQuestions").innerHTML=topics.map(topic=>{
+   const rows=managedMoreRows.filter(x=>(String(x.question_json?.topic||"सामान्य प्रश्न").trim()||"सामान्य प्रश्न")===topic);
+   return '<details class="card" open style="margin:10px 0"><summary>'+esc(topic)+' · '+rows.length+' प्रश्न</summary><div class="collapsebody">'+rows.map((x,i)=>{
+    const q=x.question_json||{};
+    return '<div class="listitem" style="display:block"><b>'+(i+1)+'. '+esc(q.q||"")+'</b><small>'+(q.options||[]).map((v,j)=>'('+String.fromCharCode(65+j)+') '+esc(v)).join(" · ")+'</small><div class="row" style="margin-top:8px"><button type="button" class="btn danger" onclick="deleteMoreManagedQuestion('+Number(x.id)+')">हटाएँ</button></div></div>';
+   }).join("")+'</div></details>';
+  }).join("");
+ }catch(e){$("moreManageTopic").textContent="प्रश्न सूची लोड नहीं हुई: "+e.message;$("moreManageQuestions").textContent="";}
+}
+async function deleteMoreManagedQuestion(id){
+ const x=managedMoreRows.find(q=>Number(q.id)===Number(id));
+ if(!x){toast("प्रश्न नहीं मिला; सूची Refresh करें");return;}
+ const q=x.question_json||{},title=String(q.q||"").trim().slice(0,180);
+ if(!confirm("More · UNIT "+managedMoreUnit+" · "+String(q.topic||"सामान्य प्रश्न")+" से यह प्रश्न हटाएँ?\n\n"+title))return;
+ if(!confirm("अंतिम पुष्टि: यह प्रश्न स्थायी रूप से हटाएँ?"))return;
+ try{await api("/admin/more-question-bank/additions/"+id,{method:"DELETE"});toast("प्रश्न हटा दिया गया");await loadMoreManagedQuestions(managedMoreUnit);await refreshMoreBankCounts();}
+ catch(e){toast(e.message);}
+}
+
 async function refreshMoreBankCounts(){
  try{const d=await api("/more-question-bank-counts");$("moreBankCounts").innerHTML="<b>More Bank में प्रश्न:</b> "+d.counts.map((n,i)=>"UNIT "+String(i+1).padStart(2,"0")+": "+n).join(" · ");}catch(e){$("moreBankCounts").textContent="प्रश्न संख्या अभी लोड नहीं हुई।";}
 }
