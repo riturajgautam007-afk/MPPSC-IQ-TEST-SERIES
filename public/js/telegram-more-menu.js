@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 const UNIT_TOPICS={1:[],2:[],3:[],4:[],5:[],6:[],7:[],8:[],9:[],10:[]};
-const API="/api"; // Use the same backend/database as the Main App Admin Panel.
+const API="https://mppsc-iq-telegram-platform-mdri.onrender.com/api";
 let authToken="";
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function ensureLogin(){
