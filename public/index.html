@@ -1534,7 +1534,11 @@ function mountNativeRevisionQuiz(){
   // The source page also contains inline admin handlers (Edit/Save/Delete).
   // They must run inside the native quiz root; previously only the first engine script was loaded.
   const inlineQuizEnhancements=Array.from(parsed.querySelectorAll('body script:not([src])'))
-    .map(script=>script.textContent||'').filter(code=>code.trim());
+    .map(script=>script.textContent||'')
+    .filter(code=>code.trim())
+    // The standalone quiz page redirects the install host to the Telegram platform.
+    // Never execute that redirect inside the native Main App quiz runtime.
+    .filter(code=>!code.includes('location.replace("https://mppsc-iq-telegram-platform-mdri.onrender.com"'));
   host.replaceChildren();const root=document.createElement('div');root.id='revisionQuizRoot';root.className='mppsc-native-quiz';
   root.innerHTML=`
   <div id="nativeQuizStickyHeader" class="native-quiz-sticky-header">
