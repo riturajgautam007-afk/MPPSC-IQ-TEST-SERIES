@@ -25,7 +25,15 @@ body.dark{--paper:#0d1825;--ink:#e8eef5;--muted:#a7b5c3;--line:#2a3c50;color:var
 .mppsc-noti-panel{position:fixed;z-index:2147483600;top:calc(65px + env(safe-area-inset-top));right:8px;width:min(390px,calc(100vw - 16px));max-height:70vh;display:flex;flex-direction:column;overflow:hidden;background:#fff;color:#17243b;border:1px solid #d5dfeb;border-radius:15px;box-shadow:0 14px 40px #0005}
 .mppsc-noti-head{display:flex;align-items:center;gap:8px;padding:12px;border-bottom:1px solid #dce4ee}.mppsc-noti-head b{flex:1;font-size:14px}.mppsc-noti-readall{border:0;background:transparent;color:#8b6820;font-weight:800;font-size:12px;padding:7px}
 .mppsc-noti-list{overflow:auto;padding:5px 9px 12px}.mppsc-noti-item{display:block;width:100%;text-align:left;padding:11px 8px;border:0;border-bottom:1px solid #e2e8f0;background:#fff;color:#17243b}.mppsc-noti-item.unread{background:#fff8e7}.mppsc-noti-item b,.mppsc-noti-item span,.mppsc-noti-item small{display:block}.mppsc-noti-item b{font-size:13px;margin-bottom:4px}.mppsc-noti-item span{font-size:12px;line-height:1.5}.mppsc-noti-item small{font-size:10px;color:#718096;margin-top:5px}.mppsc-noti-empty{padding:24px 10px;text-align:center;color:#718096;font-size:13px}
-</style></head>
+</style><script>
+(function(){
+  if(location.hostname==="mppsc-iq-install.onrender.com"){
+    location.replace("https://mppsc-iq-telegram-platform-mdri.onrender.com"+location.pathname+location.search+location.hash);
+    return;
+  }
+})();
+</script>
+</head>
 <body>
 <header class="top"><div class="topline"><button class="back" id="backBtn" type="button">← वापस</button><div class="heading"><b>MPPSC IQ · MORE REVISION</b><small id="unitTitle">अलग प्रश्न बैंक</small></div><button class="tool" id="langBtn" type="button">English</button><button class="tool" id="themeBtn" type="button">☾</button><button class="tool" id="mppscNotificationBell" type="button" aria-label="सूचनाएँ" aria-expanded="false">🔔</button></div></header>
 <main><div class="meta"><span id="progressText">प्रश्न लोड हो रहे हैं…</span><span id="scoreText">स्कोर: 0</span></div><div class="track" id="track"><div class="fill" id="progressFill"></div></div><section class="card" id="questionCard"><div class="empty">प्रश्न लोड हो रहे हैं…</div></section><div class="controls"><button class="prev" id="prevBtn" type="button" disabled>← पिछला</button><button class="next" id="nextBtn" type="button" disabled>अगला →</button></div><button class="submit" id="submitBtn" type="button" hidden>टेस्ट सबमिट करें</button><section class="result card" id="resultCard" hidden></section></main>
