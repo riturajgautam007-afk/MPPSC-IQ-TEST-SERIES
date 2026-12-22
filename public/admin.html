@@ -799,11 +799,27 @@ window.uploadBilingualQuestionBank=async function(){
  }catch(e){status.textContent=e.message||"अपलोड नहीं हो पाया।";toast(status.textContent);}
  finally{btn.disabled=false;btn.textContent="⬆ Bilingual प्रश्न बैंक अपलोड करें";}
 };
-$("bilingualBankUploadBtn")?.addEventListener("click",()=>{window.uploadBilingualQuestionBank();});
-$("bilingualBankFile")?.addEventListener("change",e=>{
- const f=e.target.files?.[0],status=$("bilingualBankStatus");
- if(status)status.textContent=f?"फ़ाइल चुनी गई: "+f.name+" ("+(f.size/1024/1024).toFixed(2)+" MB)। अब अपलोड बटन दबाएँ।":"फ़ाइल चुनकर अपलोड करें।";
-});
+
+</script>
+<script>
+(function(){
+ const status=()=>document.getElementById("bilingualBankStatus");
+ document.addEventListener("change",function(e){
+  if(e.target&&e.target.id==="bilingualBankFile"){
+   const f=e.target.files&&e.target.files[0],s=status();
+   if(s)s.textContent=f?"फ़ाइल चुनी गई: "+f.name+" ("+(f.size/1024/1024).toFixed(2)+" MB)। अब अपलोड बटन दबाएँ।":"फ़ाइल चुनकर अपलोड करें।";
+  }
+ },true);
+ document.addEventListener("click",function(e){
+  const b=e.target&&e.target.closest?e.target.closest("#bilingualBankUploadBtn"):null;
+  if(!b)return;
+  e.preventDefault();e.stopPropagation();
+  const s=status();
+  if(s)s.textContent="बटन क्लिक मिला — अपलोड प्रक्रिया शुरू की जा रही है…";
+  if(typeof window.uploadBilingualQuestionBank==="function")window.uploadBilingualQuestionBank();
+  else if(s)s.textContent="अपलोड स्क्रिप्ट लोड नहीं हुई। पेज को बंद करके दोबारा खोलें।";
+ },true);
+})();
 </script>
 </body>
 </html>
