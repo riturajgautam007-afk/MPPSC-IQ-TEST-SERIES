@@ -2330,6 +2330,8 @@ body:not(.dark) .statement-table td{color:#17243b!important;border-color:#d9e2ed
  panel.querySelector('.mppsc-noti-readall').onclick=async()=>{try{await request('/notifications/read-all',{method:'POST'});items.forEach(x=>x.is_read=true);draw();}catch(e){}};
  document.addEventListener('click',e=>{if(!panel.hidden&&!panel.contains(e.target)&&!bell.contains(e.target)){panel.hidden=true;bell.setAttribute('aria-expanded','false');}});
  refresh();
+ setInterval(refresh,60000);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
 })();
 </script></body>
 </html>
