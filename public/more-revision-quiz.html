@@ -83,7 +83,23 @@ body.dark{--paper:#0d1825;--ink:#e8eef5;--muted:#a7b5c3;--line:#2a3c50;color:var
   $("prevBtn").disabled=index===0;$("nextBtn").disabled=index===questions.length-1;$("submitBtn").hidden=submitted||index!==questions.length-1;
   $("nextBtn").textContent=index===questions.length-1?(lang==="hi"?"अंतिम प्रश्न":"Last question"):(lang==="hi"?"अगला →":"Next →");
  }
- function choose(value){if(answers[index]!==undefined||submitted)return;answers[index]=value;const ok=value===Number(questions[index].answer);score+=ok?3:-1;render();}
+ function choose(value){
+  if(answers[index]!==undefined||submitted)return;
+  const answeredIndex=index;
+  answers[answeredIndex]=value;
+  const ok=value===Number(questions[answeredIndex].answer);
+  score+=ok?3:-1;
+  render();
+  // Show the correct/wrong feedback briefly, then open the next question automatically.
+  if(answeredIndex<questions.length-1){
+   $("questionCard").querySelectorAll("[data-answer]").forEach(b=>b.disabled=true);
+   setTimeout(()=>{
+    if(submitted||index!==answeredIndex)return;
+    index=answeredIndex+1;
+    render();
+   },650);
+  }
+ }
  function submitTest(){
   if(submitted)return;
   const answered=Object.keys(answers).length;
