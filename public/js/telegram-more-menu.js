@@ -90,12 +90,12 @@ function init(){
    topics.forEach(t=>{
     const name=String(t.name||t.topic||'').trim();if(!name)return;
     const b=document.createElement('button');b.type='button';b.className='more-topic';b.textContent=name+' · '+Number(t.count||0)+' प्रश्न';
-    b.dataset.url=API.replace(/\\/api\\/?$/,'')+'/more-revision-quiz.html?unit='+unit+'&topic='+encodeURIComponent(name);
+    b.dataset.url=API.replace(/\/api\/?$/,'')+'/more-revision-quiz.html?unit='+unit+'&topic='+encodeURIComponent(name);
     sub.appendChild(b);
    });
   }catch(err){
    sub.innerHTML='<div class="more-topic-heading">UNIT '+String(unit).padStart(2,'0')+' · TOPIC-WISE</div><div class="more-topic-empty">'+esc(err.message||'टॉपिक लोड नहीं हो सके')+' <button type="button" class="more-topic" data-retry-unit="'+unit+'">पुनः प्रयास</button></div>';
-   const retry=sub.querySelector('[data-retry-unit]');if(retry)retry.onclick=()=>openTopics(unit,button);
+   const retry=sub.querySelector('[data-retry-unit]');if(retry)retry.onclick=()=>{button.setAttribute('aria-expanded','false');openTopics(unit,button);};
   }
  }
  window.toggleQuizMoreMenu=function(){panel.hidden=!panel.hidden;document.body.classList.toggle('quiz-more-open',!panel.hidden);trigger.setAttribute('aria-expanded',String(!panel.hidden));};
