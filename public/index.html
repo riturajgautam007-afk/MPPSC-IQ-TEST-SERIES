@@ -1510,12 +1510,25 @@ function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function paid(){return true}
 function toggleRevisionQuiz(){openQuizUnitStep();}
 function openQuizUnitStep(){
- $('testStepStart').hidden=true;$('revisionQuizWrap').hidden=false;
+ const start=document.getElementById('testStepStart');
+ const wrap=document.getElementById('revisionQuizWrap');
+ if(!start||!wrap){console.error('[MPPSC IQ] Quiz step containers missing');return;}
+ start.hidden=true;start.style.display='none';
+ wrap.hidden=false;wrap.style.display='block';
  const outerBack=document.querySelector('#tests>.back'),innerBack=document.querySelector('#revisionQuizWrap>.back');
  if(outerBack)outerBack.hidden=true;
  if(innerBack)innerBack.hidden=true;
  mountNativeRevisionQuiz();
 }
+window.openQuizUnitStep=openQuizUnitStep;
+// Bind the start button directly as well as its inline handler. This survives
+// delegated navigation handlers in Android WebView.
+document.addEventListener('click',function(ev){
+ const button=ev.target&&ev.target.closest?ev.target.closest('#testStepStart button'):null;
+ if(!button)return;
+ ev.preventDefault();ev.stopImmediatePropagation();
+ window.openQuizUnitStep();
+},true);
 function backToQuizStart(){
  $('revisionQuizWrap').hidden=true;$('testStepStart').hidden=false;
  const outerBack=document.querySelector('#tests>.back');
