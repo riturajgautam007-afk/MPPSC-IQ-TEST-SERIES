@@ -505,3 +505,17 @@ document.addEventListener('click',function(ev){
  const action=ev.target&&ev.target.closest?ev.target.closest('.wrong-unit-button,.unit-quick-card button,.revision-actions button'):null;
  if(action){const code=action.getAttribute('onclick')||'';let m;if((m=code.match(/reviewWrongByUnit\((\d+)\)/))&&typeof reviewWrongByUnit==='function'){ev.preventDefault();ev.stopPropagation();reviewWrongByUnit(Number(m[1]));return;}if((m=code.match(/setUnit\((\d+)\)/))&&typeof setUnit==='function'){ev.preventDefault();ev.stopPropagation();setUnit(Number(m[1]));return;}if(/reviewAllRecordedWrong\(/.test(code)&&typeof reviewAllRecordedWrong==='function'){ev.preventDefault();ev.stopPropagation();reviewAllRecordedWrong();return;}if(/downloadMistakesCSV\(/.test(code)){ev.preventDefault();ev.stopPropagation();downloadMistakesCSV();return;}}
 },true);
+
+/* Telegram WebView-safe delegated click binding for the Analysis wrong-test action. */
+(function(){
+ if(window.__wrongTestDelegationInstalled)return;
+ window.__wrongTestDelegationInstalled=true;
+ document.addEventListener('click',function(ev){
+  const b=ev.target&&ev.target.closest?ev.target.closest('.revision-actions button'):null;
+  if(!b)return;
+  const label=(b.textContent||'').trim();
+  if(!/सभी गलत प्रश्नों का टेस्ट शुरू करें|Start All Wrong Questions Test/i.test(label))return;
+  ev.preventDefault();ev.stopImmediatePropagation();
+  try{window.reviewAllRecordedWrong();}catch(err){console.error('Wrong-test click failed:',err);alert('गलत प्रश्नों का टेस्ट शुरू नहीं हो पाया।');}
+ },true);
+})();
