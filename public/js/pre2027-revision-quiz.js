@@ -450,7 +450,7 @@ function render(){
   
   const questionSource=lang==='hi'?(q.q||q.en):(englishOnly(q.en)||englishOnly(q.q));
   const questionParts=String(questionSource??'').split(/\s*\/\s*/);
-  let questionText=lang==='hi'?(questionParts[0]||questionSource):(questionSource||'English translation pending');
+  let questionText=lang==='hi'?(questionParts[0]||questionSource):(questionSource||'English version उपलब्ध नहीं');
   questionText=String(questionText).replace(/^(?:(?:प्रश्न|Question|Q)\s*\.?\s*\d+\s*\.?\s*)+/i,'');
   const isPairQuestion=/(युग्म|सुमेलित|मिलान|match(?:ing)?|correctly matched|incorrectly matched)/i.test(questionText);
   const optionRows=opts.map((o,k)=>{
