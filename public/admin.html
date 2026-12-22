@@ -214,7 +214,7 @@ body.embedded #login{display:none!important}
 <div id="moreBankCounts" class="hint">Unit-wise प्रश्न संख्या लोड हो रही है…</div><div id="moreBankManager" style="margin-top:16px;padding-top:14px;border-top:1px solid #e2e8f0">
 <h3>More प्रश्न बैंक प्रबंधन</h3>
 <p class="hint">Unit चुनकर उसके Topic और प्रश्न देखें। यहाँ हटाए गए प्रश्न More से भी हट जाएँगे।</p>
-<div class="unit-buttons" id="moreManageUnits"><button type="button" onclick="loadMoreManagedQuestions(1,this)">UNIT 01</button><button type="button" onclick="loadMoreManagedQuestions(2,this)">UNIT 02</button><button type="button" onclick="loadMoreManagedQuestions(3,this)">UNIT 03</button><button type="button" onclick="loadMoreManagedQuestions(4,this)">UNIT 04</button><button type="button" onclick="loadMoreManagedQuestions(5,this)">UNIT 05</button><button type="button" onclick="loadMoreManagedQuestions(6,this)">UNIT 06</button><button type="button" onclick="loadMoreManagedQuestions(7,this)">UNIT 07</button><button type="button" onclick="loadMoreManagedQuestions(8,this)">UNIT 08</button><button type="button" onclick="loadMoreManagedQuestions(9,this)">UNIT 09</button><button type="button" onclick="loadMoreManagedQuestions(10,this)">UNIT 10</button></div>
+<div class="unit-buttons" id="moreManageUnits"><button type="button" onclick="loadMoreManagedQuestions('all',this)">सभी UNIT</button><button type="button" onclick="loadMoreManagedQuestions(1,this)">UNIT 01</button><button type="button" onclick="loadMoreManagedQuestions(2,this)">UNIT 02</button><button type="button" onclick="loadMoreManagedQuestions(3,this)">UNIT 03</button><button type="button" onclick="loadMoreManagedQuestions(4,this)">UNIT 04</button><button type="button" onclick="loadMoreManagedQuestions(5,this)">UNIT 05</button><button type="button" onclick="loadMoreManagedQuestions(6,this)">UNIT 06</button><button type="button" onclick="loadMoreManagedQuestions(7,this)">UNIT 07</button><button type="button" onclick="loadMoreManagedQuestions(8,this)">UNIT 08</button><button type="button" onclick="loadMoreManagedQuestions(9,this)">UNIT 09</button><button type="button" onclick="loadMoreManagedQuestions(10,this)">UNIT 10</button></div>
 <div id="moreManageTopic" class="notice">पहले Unit चुनें।</div>
 <div id="moreManageQuestions" class="muted">प्रश्न सूची यहाँ दिखाई देगी।</div>
 </div>
@@ -506,18 +506,19 @@ async function importMoreExcel(){
 let managedMoreUnit=0,managedMoreRows=[];
 async function loadMoreManagedQuestions(unit,button){
  try{
-  managedMoreUnit=Number(unit);
+  managedMoreUnit=unit==="all"?"all":Number(unit);
   document.querySelectorAll("#moreManageUnits button").forEach((b)=>b.classList.toggle("active",b===button));
   $("moreManageTopic").textContent="प्रश्न लोड हो रहे हैं…";
   $("moreManageQuestions").textContent="कृपया प्रतीक्षा करें…";
   const d=await api("/admin/more-question-bank/"+managedMoreUnit);
   managedMoreRows=d.questions||[];
-  const topics=[...new Set(managedMoreRows.map(x=>String(x.topic||"सामान्य प्रश्न").trim()||"सामान्य प्रश्न"))];
-  $("moreManageTopic").innerHTML="<b>UNIT "+String(managedMoreUnit).padStart(2,"0")+"</b> · कुल "+managedMoreRows.length+" प्रश्न · "+topics.length+" Topic";
-  if(!managedMoreRows.length){$("moreManageQuestions").textContent="इस Unit में अभी कोई प्रश्न नहीं है।";return;}
-  $("moreManageQuestions").innerHTML='<div class="row" style="justify-content:space-between;align-items:center;margin:10px 0"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="selectAllMore" onchange="document.querySelectorAll(\'.more-row-check\').forEach(c=>c.checked=this.checked)"> सभी चुनें</label><button type="button" class="btn danger" onclick="bulkDeleteMoreQuestions()">चुने प्रश्न हटाएँ</button></div>'+topics.map(topic=>{
-   const rows=managedMoreRows.filter(x=>(String(x.topic||"सामान्य प्रश्न").trim()||"सामान्य प्रश्न")===topic);
-   return '<details class="card" open style="margin:10px 0"><summary>'+esc(topic)+' · '+rows.length+' प्रश्न</summary><div class="collapsebody">'+rows.map((x,i)=>{
+  const groups=[...new Set(managedMoreRows.map(x=>String(x.unit||managedMoreUnit)+"||"+String(x.topic||"सामान्य प्रश्न").trim()))];
+  $("moreManageTopic").innerHTML="<b>"+(managedMoreUnit==="all"?"सभी 10 UNIT":"UNIT "+String(managedMoreUnit).padStart(2,"0"))+"</b> · कुल "+managedMoreRows.length+" प्रश्न · "+groups.length+" Unit/Topic समूह";
+  if(!managedMoreRows.length){$("moreManageQuestions").textContent="इस चयन में अभी कोई प्रश्न नहीं है।";return;}
+  $("moreManageQuestions").innerHTML='<div class="row" style="justify-content:space-between;align-items:center;margin:10px 0"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="selectAllMore" onchange="document.querySelectorAll(\'.more-row-check\').forEach(c=>c.checked=this.checked)"> सभी चुनें</label><button type="button" class="btn danger" onclick="bulkDeleteMoreQuestions()">चुने प्रश्न हटाएँ</button></div>'+groups.map(key=>{
+   const [unitNo,topic]=key.split("||");
+   const rows=managedMoreRows.filter(x=>String(x.unit||managedMoreUnit)===unitNo&&(String(x.topic||"सामान्य प्रश्न").trim()||"सामान्य प्रश्न")===topic);
+   return '<details class="card" open style="margin:10px 0"><summary>UNIT '+String(unitNo).padStart(2,"0")+' · '+esc(topic)+' · '+rows.length+' प्रश्न</summary><div class="collapsebody">'+rows.map((x,i)=>{
     const q=x||{};
     return '<div class="listitem" style="display:block"><label style="display:flex;gap:8px;align-items:flex-start"><input class="more-row-check" type="checkbox" value="'+Number(x.id)+'"> <b>'+(i+1)+'. '+esc(q.q||"")+'</b></label><small>'+((q.options||[]).map((v,j)=>'('+String.fromCharCode(65+j)+') '+esc(v)).join(" · "))+'</small></div>';
    }).join("")+'</div></details>';
@@ -530,7 +531,7 @@ async function bulkDeleteMoreQuestions(){
  const selected=managedMoreRows.filter(x=>ids.includes(Number(x.id)));
  if(!selected.length){toast("चुने गए प्रश्न इस Unit में नहीं मिले; सूची Refresh करें");return;}
  const sample=selected.slice(0,3).map((x,i)=>(i+1)+". "+String(x.q||"").slice(0,110)).join("\\n");
- const warning="MORE · UNIT "+managedMoreUnit+" के "+selected.length+" प्रश्न हटाने जा रहे हैं।\\n\\n"+sample+(selected.length>3?"\\n…और "+(selected.length-3)+" प्रश्न":"")+"\\n\\nकेवल चुने गए प्रश्न हटेंगे।";
+ const warning="MORE · "+(managedMoreUnit==="all"?"सभी UNIT":"UNIT "+managedMoreUnit)+" के "+selected.length+" प्रश्न हटाने जा रहे हैं।\\n\\n"+sample+(selected.length>3?"\\n…और "+(selected.length-3)+" प्रश्न":"")+"\\n\\nकेवल चुने गए प्रश्न हटेंगे।";
  if(!confirm(warning+"\\n\\nक्या आगे बढ़ें?"))return;
  if(!confirm("अंतिम पुष्टि: "+selected.length+" चुने हुए प्रश्न स्थायी रूप से हटाएँ?"))return;
  try{
