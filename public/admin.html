@@ -512,26 +512,33 @@ async function loadMoreManagedQuestions(unit,button){
   $("moreManageQuestions").textContent="कृपया प्रतीक्षा करें…";
   const d=await api("/admin/more-question-bank/"+managedMoreUnit);
   managedMoreRows=d.questions||[];
-  const topics=[...new Set(managedMoreRows.map(x=>String(x.question_json?.topic||"सामान्य प्रश्न").trim()||"सामान्य प्रश्न"))];
+  const topics=[...new Set(managedMoreRows.map(x=>String(x.topic||"सामान्य प्रश्न").trim()||"सामान्य प्रश्न"))];
   $("moreManageTopic").innerHTML="<b>UNIT "+String(managedMoreUnit).padStart(2,"0")+"</b> · कुल "+managedMoreRows.length+" प्रश्न · "+topics.length+" Topic";
   if(!managedMoreRows.length){$("moreManageQuestions").textContent="इस Unit में अभी कोई प्रश्न नहीं है।";return;}
-  $("moreManageQuestions").innerHTML=topics.map(topic=>{
-   const rows=managedMoreRows.filter(x=>(String(x.question_json?.topic||"सामान्य प्रश्न").trim()||"सामान्य प्रश्न")===topic);
+  $("moreManageQuestions").innerHTML='<div class="row" style="justify-content:space-between;align-items:center;margin:10px 0"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="selectAllMore" onchange="document.querySelectorAll(\'.more-row-check\').forEach(c=>c.checked=this.checked)"> सभी चुनें</label><button type="button" class="btn danger" onclick="bulkDeleteMoreQuestions()">चुने प्रश्न हटाएँ</button></div>'+topics.map(topic=>{
+   const rows=managedMoreRows.filter(x=>(String(x.topic||"सामान्य प्रश्न").trim()||"सामान्य प्रश्न")===topic);
    return '<details class="card" open style="margin:10px 0"><summary>'+esc(topic)+' · '+rows.length+' प्रश्न</summary><div class="collapsebody">'+rows.map((x,i)=>{
-    const q=x.question_json||{};
-    return '<div class="listitem" style="display:block"><b>'+(i+1)+'. '+esc(q.q||"")+'</b><small>'+(q.options||[]).map((v,j)=>'('+String.fromCharCode(65+j)+') '+esc(v)).join(" · ")+'</small><div class="row" style="margin-top:8px"><button type="button" class="btn danger" onclick="deleteMoreManagedQuestion('+Number(x.id)+')">हटाएँ</button></div></div>';
+    const q=x||{};
+    return '<div class="listitem" style="display:block"><label style="display:flex;gap:8px;align-items:flex-start"><input class="more-row-check" type="checkbox" value="'+Number(x.id)+'"> <b>'+(i+1)+'. '+esc(q.q||"")+'</b></label><small>'+((q.options||[]).map((v,j)=>'('+String.fromCharCode(65+j)+') '+esc(v)).join(" · "))+'</small></div>';
    }).join("")+'</div></details>';
   }).join("");
  }catch(e){$("moreManageTopic").textContent="प्रश्न सूची लोड नहीं हुई: "+e.message;$("moreManageQuestions").textContent="";}
 }
-async function deleteMoreManagedQuestion(id){
- const x=managedMoreRows.find(q=>Number(q.id)===Number(id));
- if(!x){toast("प्रश्न नहीं मिला; सूची Refresh करें");return;}
- const q=x.question_json||{},title=String(q.q||"").trim().slice(0,180);
- if(!confirm("More · UNIT "+managedMoreUnit+" · "+String(q.topic||"सामान्य प्रश्न")+" से यह प्रश्न हटाएँ?\n\n"+title))return;
- if(!confirm("अंतिम पुष्टि: यह प्रश्न स्थायी रूप से हटाएँ?"))return;
- try{await api("/admin/more-question-bank/additions/"+id,{method:"DELETE"});toast("प्रश्न हटा दिया गया");await loadMoreManagedQuestions(managedMoreUnit);await refreshMoreBankCounts();}
- catch(e){toast(e.message);}
+async function bulkDeleteMoreQuestions(){
+ const ids=[...new Set([...document.querySelectorAll(".more-row-check:checked")].map(x=>Number(x.value)).filter(x=>Number.isInteger(x)&&x>0))];
+ if(!ids.length){toast("पहले प्रश्न चुनें");return;}
+ const selected=managedMoreRows.filter(x=>ids.includes(Number(x.id)));
+ if(!selected.length){toast("चुने गए प्रश्न इस Unit में नहीं मिले; सूची Refresh करें");return;}
+ const sample=selected.slice(0,3).map((x,i)=>(i+1)+". "+String(x.q||"").slice(0,110)).join("\\n");
+ const warning="MORE · UNIT "+managedMoreUnit+" के "+selected.length+" प्रश्न हटाने जा रहे हैं।\\n\\n"+sample+(selected.length>3?"\\n…और "+(selected.length-3)+" प्रश्न":"")+"\\n\\nकेवल चुने गए प्रश्न हटेंगे।";
+ if(!confirm(warning+"\\n\\nक्या आगे बढ़ें?"))return;
+ if(!confirm("अंतिम पुष्टि: "+selected.length+" चुने हुए प्रश्न स्थायी रूप से हटाएँ?"))return;
+ try{
+  const d=await api("/admin/more-question-bank/additions/bulk-delete",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({ids})});
+  toast((d.deleted||0)+" प्रश्न हटाए गए");
+  await loadMoreManagedQuestions(managedMoreUnit);
+  await refreshMoreBankCounts();
+ }catch(e){toast(e.message);}
 }
 
 async function refreshMoreBankCounts(){
