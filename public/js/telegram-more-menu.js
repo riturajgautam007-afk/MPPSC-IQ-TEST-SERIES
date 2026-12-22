@@ -74,15 +74,29 @@ function init(){
  content.querySelector('.qmc-back').addEventListener('click',hideContent);
  content.querySelector('.qmc-refresh').addEventListener('click',()=>loadSection(content.dataset.view,content.dataset.category,true));
  function close(){panel.hidden=true;document.body.classList.remove('quiz-more-open');trigger.setAttribute('aria-expanded','false');}
- function openTopics(unit,button){
+ async function openTopics(unit,button){
   const old=panel.querySelector('.more-topic-panel'),was=button.getAttribute('aria-expanded')==='true';
   panel.querySelectorAll('.more-unit').forEach(x=>{x.setAttribute('aria-expanded','false');x.querySelector('span').textContent='＋';});
   if(old)old.remove();if(was)return;
-  const topics=UNIT_TOPICS[unit]||[],sub=document.createElement('div');sub.className='more-topic-panel';
-  sub.innerHTML='<div class="more-topic-heading">UNIT '+String(unit).padStart(2,'0')+' · TOPIC-WISE</div>';
-  if(!topics.length){const n=document.createElement('div');n.className='more-topic-empty';n.textContent='इस यूनिट के टॉपिक-वाइज बटन यहाँ जोड़े जाएंगे।';sub.appendChild(n);}
-  else topics.forEach(t=>{const b=document.createElement('button');b.type='button';b.className='more-topic';b.textContent=t.label||t;if(t.url)b.dataset.url=t.url;sub.appendChild(b);});
+  const sub=document.createElement('div');sub.className='more-topic-panel';
+  sub.innerHTML='<div class="more-topic-heading">UNIT '+String(unit).padStart(2,'0')+' · TOPIC-WISE</div><div class="more-topic-empty">टॉपिक लोड हो रहे हैं…</div>';
   button.insertAdjacentElement('afterend',sub);button.setAttribute('aria-expanded','true');button.querySelector('span').textContent='−';
+  try{
+   const data=await getJSON('/more-question-bank/'+unit+'/topics');
+   if(!button.isConnected||button.getAttribute('aria-expanded')!=='true')return;
+   const topics=Array.isArray(data.topics)?data.topics:[];
+   if(!topics.length){sub.innerHTML='<div class="more-topic-heading">UNIT '+String(unit).padStart(2,'0')+' · TOPIC-WISE</div><div class="more-topic-empty">इस यूनिट में अभी कोई Topic नहीं मिला। Admin Panel में इसी Unit के अंतर्गत Topic के साथ प्रश्न अपलोड करें।</div>';return;}
+   sub.innerHTML='<div class="more-topic-heading">UNIT '+String(unit).padStart(2,'0')+' · TOPIC-WISE</div>';
+   topics.forEach(t=>{
+    const name=String(t.name||t.topic||'').trim();if(!name)return;
+    const b=document.createElement('button');b.type='button';b.className='more-topic';b.textContent=name+' · '+Number(t.count||0)+' प्रश्न';
+    b.dataset.url=API.replace(/\\/api\\/?$/,'')+'/more-revision-quiz.html?unit='+unit+'&topic='+encodeURIComponent(name);
+    sub.appendChild(b);
+   });
+  }catch(err){
+   sub.innerHTML='<div class="more-topic-heading">UNIT '+String(unit).padStart(2,'0')+' · TOPIC-WISE</div><div class="more-topic-empty">'+esc(err.message||'टॉपिक लोड नहीं हो सके')+' <button type="button" class="more-topic" data-retry-unit="'+unit+'">पुनः प्रयास</button></div>';
+   const retry=sub.querySelector('[data-retry-unit]');if(retry)retry.onclick=()=>openTopics(unit,button);
+  }
  }
  window.toggleQuizMoreMenu=function(){panel.hidden=!panel.hidden;document.body.classList.toggle('quiz-more-open',!panel.hidden);trigger.setAttribute('aria-expanded',String(!panel.hidden));};
  async function loadSection(view,category,refresh){
@@ -185,6 +199,7 @@ function init(){
  panel.addEventListener('click',function(e){
   const b=e.target.closest('button');if(!b)return;e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
   if(b.dataset.unit){openTopics(Number(b.dataset.unit),b);return;}
+  if(b.dataset.retryUnit){openTopics(Number(b.dataset.retryUnit),panel.querySelector('.more-unit[data-unit="'+b.dataset.retryUnit+'"]'));return;}
   if(b.dataset.url){location.assign(b.dataset.url);return;}
   if(b.dataset.view){selectedCategory='';loadSection(b.dataset.view,b.dataset.category||'',false);}
  });
