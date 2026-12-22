@@ -4040,4 +4040,50 @@ document.addEventListener('click',e=>{
  window.addEventListener('pageshow',bindQuizStart);
 })();
 </script>
+
+<script id="mppsc-quiz-open-on-tests-view-v3">
+(function(){
+ function forceQuizView(){
+  var start=document.getElementById('testStepStart');
+  var wrap=document.getElementById('revisionQuizWrap');
+  var host=document.getElementById('revisionQuizNative');
+  if(!start||!wrap||!host)return;
+  start.hidden=true;start.style.setProperty('display','none','important');
+  wrap.hidden=false;wrap.style.setProperty('display','block','important');
+  var outer=document.querySelector('#tests>.back');
+  var inner=wrap.querySelector(':scope > .back');
+  if(outer)outer.hidden=true;if(inner)inner.hidden=true;
+  if(typeof window.openQuizUnitStep==='function'){
+   try{window.openQuizUnitStep();}catch(e){console.error('[MPPSC IQ] quiz open failed',e);}
+  }else if(!host.querySelector('#revisionQuizRoot')){
+   host.innerHTML='<div class="notice">क्विज़ फ़ंक्शन लोड नहीं हुआ। ऐप को Refresh करें।</div>';
+  }
+ }
+ var originalGo=window.go;
+ if(typeof originalGo==='function'&&!originalGo.__quizViewWrapped){
+  var wrapped=function(id){
+   var result=originalGo.apply(this,arguments);
+   if(id==='tests')setTimeout(forceQuizView,0);
+   return result;
+  };
+  wrapped.__quizViewWrapped=true;
+  window.go=wrapped;
+ }
+ document.addEventListener('click',function(ev){
+  var tile=ev.target&&ev.target.closest?ev.target.closest('#home .tile[onclick]'):null;
+  if(!tile)return;
+  var code=tile.getAttribute('onclick')||'';
+  if(!/go\(['"]tests['"]\)/.test(code))return;
+  setTimeout(forceQuizView,0);
+ },true);
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){
+  var button=document.querySelector('#testStepStart button');
+  if(button)button.addEventListener('click',forceQuizView,true);
+ },{once:true});
+ else{
+  var button=document.querySelector('#testStepStart button');
+  if(button)button.addEventListener('click',forceQuizView,true);
+ }
+})();
+</script>
 </body></html>
