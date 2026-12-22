@@ -47,8 +47,8 @@ async function handleUpdate(update,db){
  const command=match[1].toLowerCase(),chat=message.chat||{},chatId=chat.id;
  if(!chatId)return;
  if(command==="link"){
-  const directQuizUrl=String(process.env.PRE2027_DIRECT_QUIZ_URL||"https://mppsc-iq-install.onrender.com/pre2027-revision-quiz-1.html?miniapp=1").trim();
-  return telegram("sendMessage",{chat_id:chatId,text:"📝 MPPSC IQ Direct Quiz का लिंक:\n"+directQuizUrl+"\n\nइस लिंक को कॉपी करके किसी भी Telegram चैनल में पोस्ट कर सकते हैं।"});
+  const menuButtonUrl=PRE2027_MINI_APP_URL();
+  return telegram("sendMessage",{chat_id:chatId,text:"📚 MPPSC Quiz Menu Button का वास्तविक Web App URL:\n"+menuButtonUrl+"\n\nइसे कॉपी करके दूसरे Telegram चैनल में पोस्ट कर सकते हैं।"});
  }
  if(chat.type==="private"){
   if(command==="help")return telegram("sendMessage",{chat_id:chatId,text:"MPPSC IQ सहायता\n/start — MPPSC IQ App खोलें\n/link — Direct Quiz का लिंक प्राप्त करें"});
