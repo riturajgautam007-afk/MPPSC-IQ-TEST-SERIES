@@ -212,8 +212,8 @@ body.embedded #login{display:none!important}
 <div id="moreExcelPreview" class="hint">कॉलम: question_hi, question_en, A, B, C, D, answer, explanation.</div>
 <button class="btn gold full" type="button" id="moreExcelImportBtn" onclick="importMoreExcel()" disabled>＋ More Unit में Excel / CSV प्रश्न जोड़ें</button>
 <div id="moreBankCounts" class="hint">Unit-wise प्रश्न संख्या लोड हो रही है…</div><div id="moreBankManager" style="margin-top:16px;padding-top:14px;border-top:1px solid #e2e8f0">
-<h3>More प्रश्न बैंक प्रबंधन</h3>
-<p class="hint">Unit चुनकर उसके Topic और प्रश्न देखें। यहाँ हटाए गए प्रश्न More से भी हट जाएँगे।</p>
+<div class="sectionhead"><h3>More प्रश्न बैंक प्रबंधन</h3><button class="btn gold" type="button" onclick="downloadAllMoreQuestionsExcel()">⬇ सभी 10 UNIT Excel डाउनलोड</button></div>
+<p class="hint">Unit चुनकर उसके Topic और प्रश्न देखें। सभी 10 Unit के प्रश्न अलग-अलग Excel शीट में डाउनलोड किए जा सकते हैं।</p>
 <div class="unit-buttons" id="moreManageUnits"><button type="button" onclick="loadMoreManagedQuestions('all',this)">सभी UNIT</button><button type="button" onclick="loadMoreManagedQuestions(1,this)">UNIT 01</button><button type="button" onclick="loadMoreManagedQuestions(2,this)">UNIT 02</button><button type="button" onclick="loadMoreManagedQuestions(3,this)">UNIT 03</button><button type="button" onclick="loadMoreManagedQuestions(4,this)">UNIT 04</button><button type="button" onclick="loadMoreManagedQuestions(5,this)">UNIT 05</button><button type="button" onclick="loadMoreManagedQuestions(6,this)">UNIT 06</button><button type="button" onclick="loadMoreManagedQuestions(7,this)">UNIT 07</button><button type="button" onclick="loadMoreManagedQuestions(8,this)">UNIT 08</button><button type="button" onclick="loadMoreManagedQuestions(9,this)">UNIT 09</button><button type="button" onclick="loadMoreManagedQuestions(10,this)">UNIT 10</button></div>
 <div id="moreManageTopic" class="notice">पहले Unit चुनें।</div>
 <div id="moreManageQuestions" class="muted">प्रश्न सूची यहाँ दिखाई देगी।</div>
@@ -525,6 +525,33 @@ async function loadMoreManagedQuestions(unit,button){
   }).join("");
  }catch(e){$("moreManageTopic").textContent="प्रश्न सूची लोड नहीं हुई: "+e.message;$("moreManageQuestions").textContent="";}
 }
+async function downloadAllMoreQuestionsExcel(){
+ try{
+  if(!window.XLSX)throw Error("Excel सुविधा लोड नहीं हुई। पेज रीफ्रेश करके पुनः प्रयास करें।");
+  toast("सभी UNIT के प्रश्न तैयार किए जा रहे हैं…");
+  const d=await api("/admin/more-question-bank/all");
+  const rows=Array.isArray(d.questions)?d.questions:[];
+  const wb=XLSX.utils.book_new();
+  let total=0;
+  for(let unit=1;unit<=10;unit++){
+   const unitRows=rows.filter(x=>Number(x.unit)===unit);
+   const data=[["क्रमांक","Topic","प्रश्न (हिंदी)","Question (English)","विकल्प A (हिंदी)","विकल्प B (हिंदी)","विकल्प C (हिंदी)","विकल्प D (हिंदी)","Option A (English)","Option B (English)","Option C (English)","Option D (English)","सही उत्तर","व्याख्या (हिंदी)","Explanation (English)"]];
+   unitRows.forEach((x,i)=>{
+    const o=Array.isArray(x.options)?x.options:[];
+    const oe=Array.isArray(x.options_en)?x.options_en:[];
+    data.push([i+1,x.topic||"",x.q||"",x.en||"",o[0]||"",o[1]||"",o[2]||"",o[3]||"",oe[0]||"",oe[1]||"",oe[2]||"",oe[3]||"",x.answer??"",x.explanation||"",x.explanation_en||""]);
+   });
+   total+=unitRows.length;
+   const ws=XLSX.utils.aoa_to_sheet(data);
+   ws["!cols"]=[{wch:9},{wch:24},{wch:55},{wch:55},{wch:32},{wch:32},{wch:32},{wch:32},{wch:32},{wch:32},{wch:32},{wch:32},{wch:14},{wch:55},{wch:55}];
+   ws["!autofilter"]={ref:"A1:O"+Math.max(1,data.length)};
+   XLSX.utils.book_append_sheet(wb,ws,"UNIT "+String(unit).padStart(2,"0"));
+  }
+  XLSX.writeFile(wb,"MPPSC_IQ_More_Question_Bank_All_Units_"+new Date().toISOString().slice(0,10)+".xlsx");
+  toast(total+" प्रश्नों की Excel फाइल तैयार है।");
+ }catch(e){toast(e.message||"Excel डाउनलोड नहीं हो सकी");}
+}
+
 async function bulkDeleteMoreQuestions(){
  const ids=[...new Set([...document.querySelectorAll(".more-row-check:checked")].map(x=>Number(x.value)).filter(x=>Number.isInteger(x)&&x>0))];
  if(!ids.length){toast("पहले प्रश्न चुनें");return;}
