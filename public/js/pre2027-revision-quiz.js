@@ -433,11 +433,14 @@ function render(){
  if(oneLinerMode){
   document.getElementById('reviewNote').textContent='प्रश्न बैंक से स्वतः तैयार · प्रश्न और सही उत्तर';
   questionBox.innerHTML=indices.map((idx,n)=>{
-   const q=DATA[idx]||{},source=String(q.q||q.en||'').replace(/^(?:(?:प्रश्न|Question|Q)\s*\.?\s*\d+\s*\.?\s*)+/i,'').trim();
+   const q=DATA[idx]||{};
+   const hindiQuestion=String(q.q||q.en||'').replace(/^(?:(?:प्रश्न|Question|Q)\\s*\\.?\\s*\\d+\\s*\\.?\\s*)+/i,'').trim();
+   const englishQuestion=englishOnly(q.en)||englishOnly(q.q);
    const raw=Array.isArray(q.options)?q.options[Number(q.answer)]||'':'';
-   const answer=lang==='hi'?String(raw).split(/\s*\/\s*/)[0].trim():(Array.isArray(q.options_en)?englishOnly(q.options_en[Number(q.answer)]):'')||englishOnly(raw)||String(raw);
+   const hindiAnswer=String(raw).split(/\\s*\\/\\s*/)[0].trim();
+   const englishAnswer=(Array.isArray(q.options_en)?englishOnly(q.options_en[Number(q.answer)]):'')||englishOnly(raw);
    const unit=Number(q.__unit||activeUnit||0);
-   return '<article class="one-liner-card"><div class="one-liner-number">UNIT '+String(unit).padStart(2,'0')+' · '+(pageStart+n+1)+'</div><div class="one-liner-question">'+esc(source)+'</div><div class="one-liner-answer"><span>उत्तर</span><b>'+esc(answer||'उत्तर उपलब्ध नहीं')+'</b></div></article>';
+   return '<article class="one-liner-card"><div class="one-liner-number">UNIT '+String(unit).padStart(2,'0')+' · '+(pageStart+n+1)+'</div><div class="one-liner-question">'+esc(hindiQuestion)+'</div><div class="one-liner-answer"><span>उत्तर</span><b>'+esc(hindiAnswer||'उत्तर उपलब्ध नहीं')+'</b></div><div class="one-liner-question" style="margin-top:10px;color:var(--muted)">'+esc(englishQuestion||'English question not available')+'</div><div class="one-liner-answer" style="background:#eef3fb;border-color:#d4dfef;color:#203a5b"><span>Answer</span><b>'+esc(englishAnswer||'Answer not available')+'</b></div></article>';
   }).join('');
   return;
  }
