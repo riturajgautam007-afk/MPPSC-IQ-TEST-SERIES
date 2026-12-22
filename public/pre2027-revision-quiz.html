@@ -859,12 +859,8 @@ body>.topsticky .brand:after{
 
 <style>.revision-question-actions .report-question-icon{width:30px!important;min-width:30px!important;height:28px!important;padding:0!important;margin-left:2px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;font-size:15px!important;line-height:1!important;border-radius:8px!important;}</style>
 <script>
-(function(){
-  if(location.hostname==="mppsc-iq-install.onrender.com"){
-    location.replace("https://mppsc-iq-telegram-platform-mdri.onrender.com"+location.pathname+location.search+location.hash);
-    return;
-  }
-})();
+/* Keep the revision quiz on the same origin as the main app and admin panel.
+   This ensures question-bank reads use the database where admin uploads are saved. */
 </script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
