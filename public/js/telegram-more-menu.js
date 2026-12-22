@@ -85,7 +85,7 @@ function init(){
    const data=await getJSON('/more-question-bank/'+unit+'/topics');
    if(!button.isConnected||button.getAttribute('aria-expanded')!=='true')return;
    const topics=Array.isArray(data.topics)?data.topics:[];
-   if(!topics.length){sub.innerHTML='<div class="more-topic-heading">UNIT '+String(unit).padStart(2,'0')+' · TOPIC-WISE</div><div class="more-topic-empty">इस यूनिट में अभी कोई Topic नहीं मिला। Admin Panel में इसी Unit के अंतर्गत Topic के साथ प्रश्न अपलोड करें।</div>';return;}
+   if(!topics.length){sub.innerHTML='<div class="more-topic-heading">UNIT '+String(unit).padStart(2,'0')+' · TOPIC-WISE</div><div class="more-topic-empty">इस यूनिट में अभी कोई टॉपिक उपलब्ध नहीं है।</div>';return;}
    sub.innerHTML='<div class="more-topic-heading">UNIT '+String(unit).padStart(2,'0')+' · TOPIC-WISE</div>';
    topics.forEach(t=>{
     const name=String(t.name||t.topic||'').trim();if(!name)return;
@@ -143,7 +143,7 @@ function init(){
   function draw(){
    const q=search.value.trim().toLocaleLowerCase('hi');
    const visible=notes.filter(x=>(String(x.title||'')+' '+String(x.category||'')+' '+String(x.unit||'')).toLocaleLowerCase('hi').includes(q));
-   list.innerHTML=visible.length?visible.map(x=>'<article class="qmc-item"><h3>'+esc(x.title||'MP Current Notes')+'</h3><div class="qmc-muted">'+esc(String(x.resource_type||'text').toUpperCase())+' · '+esc(x.category||x.unit||'MP Current')+'</div><p><button class="qmc-open" type="button" data-open-note="'+Number(x.id)+'">नोट्स खोलें</button></p></article>').join(''):'<div class="qmc-item">Main App के Notes में MP Current श्रेणी के प्रकाशित नोट्स उपलब्ध नहीं हैं।</div>';
+   list.innerHTML=visible.length?visible.map(x=>'<article class="qmc-item"><h3>'+esc(x.title||'MP Current Notes')+'</h3><div class="qmc-muted">'+esc(String(x.resource_type||'text').toUpperCase())+' · '+esc(x.category||x.unit||'MP Current')+'</div><p><button class="qmc-open" type="button" data-open-note="'+Number(x.id)+'">नोट्स खोलें</button></p></article>').join(''):'<div class="qmc-item">इस श्रेणी में अभी कोई नोट्स उपलब्ध नहीं हैं।</div>';
    list.querySelectorAll('[data-open-note]').forEach(b=>b.onclick=()=>openNote(Number(b.dataset.openNote)));
   }
   search.oninput=draw;draw();
