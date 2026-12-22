@@ -2595,11 +2595,11 @@ const documentRoot=window.document.getElementById("revisionQuizRoot");
 ${quizSource}
 ${inlineQuizEnhancements.join('\n')}
 // Final role enforcement after every quiz enhancement has initialized.
-// The quiz and its inline editor handlers share this lexical runtime.
+// Expose controls BEFORE the initial render: a render-time exception must not
+// leave the unit buttons without callable actions.
 revisionAdmin=${JSON.stringify(mainQuizRole==='admin')};
-if(typeof render==='function')render();
-// Expose the quiz's local language function to the toolbar and parent portal.
 window.__mppscQuizActions={selectUnit:function(n){return setUnit(n);},selectPYQs:function(){return setPYQs();},selectAnalysis:function(){return showAnalysis();},setLang:function(next){if(typeof setLang==='function')setLang(next);},toggleOneLiner:function(){if(typeof toggleOneLinerMode==='function')toggleOneLinerMode();},changePage:function(n){if(typeof changePage==='function')changePage(n);},showWrong:function(){if(typeof showWrong==='function')showWrong();},refreshAll:function(){if(typeof refreshAll==='function')refreshAll();},shuffleCurrentUnit:function(){if(typeof shuffleCurrentUnit==='function')shuffleCurrentUnit();},mixAllUnits:function(){if(typeof mixAllUnits==='function')mixAllUnits();}};
+try{if(typeof render==='function')render();}catch(initialRenderError){console.error('[MPPSC IQ] Initial quiz render failed:',initialRenderError);}
 const hiLanguageButton=documentRoot.querySelector('#hiBtn');
 const enLanguageButton=documentRoot.querySelector('#enBtn');
 if(hiLanguageButton)hiLanguageButton.addEventListener('click',function(){setLang('hi');});
