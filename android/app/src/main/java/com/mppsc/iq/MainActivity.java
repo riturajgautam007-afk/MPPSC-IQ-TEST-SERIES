@@ -1,12 +1,14 @@
 package com.mppsc.iq;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.net.Uri;
 import android.widget.Toast;
 import android.os.Bundle;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
+import android.webkit.JsResult;
 import android.webkit.ValueCallback;
 import android.webkit.WebView;
 import android.webkit.CookieManager;
@@ -173,6 +175,16 @@ public class MainActivity extends Activity {
                     Toast.makeText(MainActivity.this, "फ़ाइल मैनेजर नहीं खुल पाया।", Toast.LENGTH_LONG).show();
                     return false;
                 }
+                return true;
+            }
+            @Override public boolean onJsConfirm(WebView view, String url, String message,
+                    JsResult result) {
+                new AlertDialog.Builder(MainActivity.this)
+                    .setMessage(message)
+                    .setPositiveButton("हाँ", (dialog, which) -> result.confirm())
+                    .setNegativeButton("रद्द करें", (dialog, which) -> result.cancel())
+                    .setOnCancelListener(dialog -> result.cancel())
+                    .show();
                 return true;
             }
             @Override public void onProgressChanged(WebView view, int value) {
