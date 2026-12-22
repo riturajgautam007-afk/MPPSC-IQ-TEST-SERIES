@@ -103,6 +103,58 @@ app.delete("/api/admin/question-bank/:unit/:index",requireAuth,requireAdmin,ar(a
  await db.query("DELETE FROM question_bank_edits WHERE unit=$1 AND question_index=$2",[unit,index]);
  s.json({ok:true,restored:true});
 }));
+app.get("/api/admin/question-bank/export-all",requireAuth,requireAdmin,ar(async(_q,s)=>{
+ const sourcePath=path.join(__dirname,"../public/js/pre2027-revision-quiz.js");
+ const source=fs.readFileSync(sourcePath,"utf8");
+ function readQuestionArray(marker){
+  const markerAt=source.indexOf(marker);
+  if(markerAt<0)throw new Error("Question Bank source missing: "+marker);
+  const start=source.indexOf("[",markerAt+marker.length);
+  if(start<0)throw new Error("Question Bank array start missing: "+marker);
+  let depth=0,quote="",escaped=false;
+  for(let i=start;i<source.length;i++){
+   const ch=source[i];
+   if(quote){if(escaped)escaped=false;else if(ch==="\\")escaped=true;else if(ch===quote)quote="";continue;}
+   if(ch==='"'||ch==="'"||ch==="\x60"){quote=ch;continue;}
+   if(ch==="[")depth++;
+   else if(ch==="]"){depth--;if(depth===0)return JSON.parse(source.slice(start,i+1));}
+  }
+  throw new Error("Question Bank array is incomplete: "+marker);
+ }
+ const units={
+  1:readQuestionArray("const UNIT1_DATA="),
+  2:readQuestionArray("let DATA="),
+  3:readQuestionArray("const UNIT3_DATA="),
+  4:[],
+  5:readQuestionArray("const UNIT5_DATA="),
+  6:readQuestionArray("const UNIT6_DATA="),
+  7:[],8:[],9:[],
+  10:readQuestionArray("const UNIT10_DATA=")
+ };
+ const [added,edited]=await Promise.all([
+  db.query("SELECT id,unit,question_json,created_at FROM question_bank_additions ORDER BY unit,id"),
+  db.query("SELECT unit,question_index,question_json FROM question_bank_edits")
+ ]);
+ const additionCounts=Array(10).fill(0);
+ for(const row of added.rows){
+  const unit=Number(row.unit),item=row.question_json;
+  if(unit<1||unit>10||!item||typeof item!=="object")continue;
+  units[unit].push({...item,__source:"बाद में अपलोड",__additionId:Number(row.id),__createdAt:row.created_at});
+  additionCounts[unit-1]++;
+ }
+ for(const row of edited.rows){
+  const unit=Number(row.unit),index=Number(row.question_index),item=row.question_json;
+  if(unit<1||unit>10||!Number.isInteger(index)||index<0||!units[unit][index]||!item||typeof item!=="object")continue;
+  if(item.__deleted)units[unit][index]={...units[unit][index],__deleted:true};
+  else units[unit][index]={...units[unit][index],...item,__source:units[unit][index].__source||"मूल प्रश्न बैंक",__deleted:false};
+ }
+ const result=Array.from({length:10},(_,i)=>{
+  const all=units[i+1],visible=all.filter(x=>!x.__deleted);
+  return {unit:i+1,source_count:all.length-additionCounts[i],addition_count:additionCounts[i],deleted_count:all.length-visible.length,count:visible.length,questions:visible};
+ });
+ s.set("Cache-Control","no-store");
+ s.json({ok:true,total:result.reduce((n,x)=>n+x.count,0),units:result});
+}));
 app.get("/api/admin/question-bank",requireAuth,requireAdmin,ar(async(q,s)=>{const [counts,rows]=await Promise.all([db.query("SELECT unit,COUNT(*)::int count FROM question_bank_additions GROUP BY unit ORDER BY unit"),db.query("SELECT id,unit,question_json,created_at FROM question_bank_additions ORDER BY unit,id DESC")]);const totals=Array.from({length:10},(_,i)=>({unit:i+1,count:0}));for(const x of counts.rows)totals[Number(x.unit)-1].count=x.count;s.json({units:totals,questions:rows.rows});}));
 app.put("/api/admin/question-bank/additions/:id",requireAuth,requireAdmin,ar(async(q,s)=>{const x=q.body||{},id=Number(q.params.id);if(!Number.isInteger(id)||id<1)return s.status(400).json({error:"प्रश्न ID सही नहीं है"});const question=String(x.q||"").trim(),options=Array.isArray(x.options)?x.options.map(v=>String(v||"").trim()):[],answer=Number(x.answer);if(!question||options.length!==4||options.some(v=>!v)||!Number.isInteger(answer)||answer<0||answer>3)return s.status(400).json({error:"प्रश्न, चार भरे हुए विकल्प और सही उत्तर (A-D) आवश्यक हैं"});const en=await translateQuestion({question,options,explanation:String(x.explanation||"")});const value={q:question,en:en?.question||String(x.en||""),options,options_en:en?.options||[],answer,explanation:String(x.explanation||""),explanation_en:en?.explanation||"",translation_status:en?"done":"pending"};const r=await db.query("UPDATE question_bank_additions SET question_json=$1 WHERE id=$2 RETURNING id,unit",[JSON.stringify(value),id]);if(!r.rowCount)return s.status(404).json({error:"प्रश्न नहीं मिला"});await createAppNotification({title:"यूनिट "+r.rows[0].unit+" में प्रश्न सुधार",body:"प्रश्न बैंक में एक प्रश्न अपडेट किया गया है।",unit:r.rows[0].unit,targetUrl:"/pre2027-revision-quiz.html?unit="+r.rows[0].unit,eventType:"correction"});s.json({ok:true,translation_status:value.translation_status});}));
 app.delete("/api/admin/question-bank/additions/:id",requireAuth,requireAdmin,ar(async(q,s)=>{const r=await db.query("DELETE FROM question_bank_additions WHERE id=$1 RETURNING id",[Number(q.params.id)]);if(!r.rowCount)return s.status(404).json({error:"प्रश्न नहीं मिला"});s.json({ok:true});}));
