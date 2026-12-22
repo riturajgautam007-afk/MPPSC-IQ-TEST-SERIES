@@ -103,7 +103,7 @@ app.delete("/api/admin/question-bank/:unit/:index",requireAuth,requireAdmin,ar(a
  await db.query("DELETE FROM question_bank_edits WHERE unit=$1 AND question_index=$2",[unit,index]);
  s.json({ok:true,restored:true});
 }));
-app.get("/api/admin/question-bank/export-all",requireAuth,requireAdmin,ar(async(_q,s)=>{
+const exportAllQuestionBank=ar(async(q,s)=>{
  const sourcePaths=[
   path.join(__dirname,"../public/js/pre2027-revision-quiz.js"),
   path.join(__dirname,"../pre2027-revision-quiz.html"),
@@ -163,8 +163,25 @@ app.get("/api/admin/question-bank/export-all",requireAuth,requireAdmin,ar(async(
   return {unit:i+1,source_count:all.length-additionCounts[i],addition_count:additionCounts[i],deleted_count:all.length-visible.length,count:visible.length,questions:visible};
  });
  s.set("Cache-Control","no-store");
- s.json({ok:true,total:result.reduce((n,x)=>n+x.count,0),units:result});
-}));
+ const total=result.reduce((n,x)=>n+x.count,0);
+ if(q.query?.format==="xlsx"){
+  const wb=XLSX.utils.book_new();
+  const summary=[["UNIT","मूल प्रश्न","बाद में अपलोड","हटाए/छिपाए","Excel में शामिल"],...result.map(x=>["UNIT "+String(x.unit).padStart(2,"0"),x.source_count,x.addition_count,x.deleted_count,x.count]),["कुल","","","",total]];
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(summary),"SUMMARY");
+  for(const unitData of result){
+   const rows=[["क्रमांक","स्रोत","प्रश्न (हिंदी)","Question (English)","विकल्प A (हिंदी)","विकल्प B (हिंदी)","विकल्प C (हिंदी)","विकल्प D (हिंदी)","Option A (English)","Option B (English)","Option C (English)","Option D (English)","सही उत्तर","व्याख्या (हिंदी)","Explanation (English)"]];
+   unitData.questions.forEach((x,i)=>{const o=Array.isArray(x.options)?x.options:[],oe=Array.isArray(x.options_en)?x.options_en:[],a=Number(x.answer);rows.push([i+1,x.__source||"मूल प्रश्न बैंक",x.q||"",x.en||"",o[0]||"",o[1]||"",o[2]||"",o[3]||"",oe[0]||"",oe[1]||"",oe[2]||"",oe[3]||"",Number.isInteger(a)&&a>=0&&a<4?String.fromCharCode(65+a):(x.answer??""),x.explanation||"",x.explanation_en||""]);});
+   const ws=XLSX.utils.aoa_to_sheet(rows);ws["!cols"]=[{wch:9},{wch:20},{wch:55},{wch:55},{wch:32},{wch:32},{wch:32},{wch:32},{wch:32},{wch:32},{wch:32},{wch:32},{wch:14},{wch:55},{wch:55}];ws["!autofilter"]={ref:"A1:O"+Math.max(1,rows.length)};XLSX.utils.book_append_sheet(wb,ws,"UNIT "+String(unitData.unit).padStart(2,"0"));
+  }
+  const bytes=XLSX.write(wb,{bookType:"xlsx",type:"buffer"});
+  s.set("Content-Type","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  s.set("Content-Disposition",'attachment; filename="MPPSC_IQ_All_Questions.xlsx"');
+  s.set("Cache-Control","no-store");return s.send(bytes);
+ }
+ s.set("Cache-Control","no-store");s.json({ok:true,total,units:result});
+});
+app.get("/api/admin/question-bank/export-all",requireAuth,requireAdmin,exportAllQuestionBank);
+app.get("/api/question-bank/export-all",exportAllQuestionBank);
 app.get("/api/admin/question-bank",requireAuth,requireAdmin,ar(async(q,s)=>{const [counts,rows]=await Promise.all([db.query("SELECT unit,COUNT(*)::int count FROM question_bank_additions GROUP BY unit ORDER BY unit"),db.query("SELECT id,unit,question_json,created_at FROM question_bank_additions ORDER BY unit,id DESC")]);const totals=Array.from({length:10},(_,i)=>({unit:i+1,count:0}));for(const x of counts.rows)totals[Number(x.unit)-1].count=x.count;s.json({units:totals,questions:rows.rows});}));
 app.put("/api/admin/question-bank/additions/:id",requireAuth,requireAdmin,ar(async(q,s)=>{const x=q.body||{},id=Number(q.params.id);if(!Number.isInteger(id)||id<1)return s.status(400).json({error:"प्रश्न ID सही नहीं है"});const question=String(x.q||"").trim(),options=Array.isArray(x.options)?x.options.map(v=>String(v||"").trim()):[],answer=Number(x.answer);if(!question||options.length!==4||options.some(v=>!v)||!Number.isInteger(answer)||answer<0||answer>3)return s.status(400).json({error:"प्रश्न, चार भरे हुए विकल्प और सही उत्तर (A-D) आवश्यक हैं"});const en=await translateQuestion({question,options,explanation:String(x.explanation||"")});const value={q:question,en:en?.question||String(x.en||""),options,options_en:en?.options||[],answer,explanation:String(x.explanation||""),explanation_en:en?.explanation||"",translation_status:en?"done":"pending"};const r=await db.query("UPDATE question_bank_additions SET question_json=$1 WHERE id=$2 RETURNING id,unit",[JSON.stringify(value),id]);if(!r.rowCount)return s.status(404).json({error:"प्रश्न नहीं मिला"});await createAppNotification({title:"यूनिट "+r.rows[0].unit+" में प्रश्न सुधार",body:"प्रश्न बैंक में एक प्रश्न अपडेट किया गया है।",unit:r.rows[0].unit,targetUrl:"/pre2027-revision-quiz.html?unit="+r.rows[0].unit,eventType:"correction"});s.json({ok:true,translation_status:value.translation_status});}));
 app.delete("/api/admin/question-bank/additions/:id",requireAuth,requireAdmin,ar(async(q,s)=>{const r=await db.query("DELETE FROM question_bank_additions WHERE id=$1 RETURNING id",[Number(q.params.id)]);if(!r.rowCount)return s.status(404).json({error:"प्रश्न नहीं मिला"});s.json({ok:true});}));
