@@ -269,6 +269,10 @@ function showWrong(){
  const el=document.getElementById('qcard-'+currentIndex); if(el) el.scrollIntoView({behavior:'auto',block:'start'});
 }
 function reviewAllRecordedWrong(){const records=Object.entries(performanceData.questions||{}).filter(([,r])=>(r.wrong||0)>0).sort((a,b)=>(b[1].wrong||0)-(a[1].wrong||0));const items=[];for(const [qid,rec] of records){const [unit,index]=qid.split(':').map(Number);const q=(UNIT_DATA_MAP[unit]||[])[index];if(q)items.push({...q,__unit:unit,__qid:qid});}if(!items.length){alert(lang==='hi'?'अभी तक कोई गलत प्रश्न दर्ज नहीं है।':'No incorrect questions have been recorded yet.');return;}DATA=items;activeUnit=0;isMixedMode=true;isUnitShuffled=false;resetQuizState();reviewMode=false;updateUnitButtons(0);document.querySelector('.title').textContent=lang==='hi'?'MPPSC PRE 2027 | सभी गलत प्रश्न':'MPPSC PRE 2027 | ALL INCORRECT QUESTIONS';render();window.scrollTo({top:0,behavior:'auto'});}
+// Expose the wrong-question test launcher for inline buttons in Telegram Mini App WebView.
+window.reviewAllRecordedWrong=reviewAllRecordedWrong;
+window.reviewWrongByUnit=reviewWrongByUnit;
+
 function reviewWrongByUnit(unit){
  const records=Object.entries(performanceData.questions||{}).filter(([qid,r])=>Number(qid.split(':')[0])===Number(unit)&&(r.wrong||0)>0).sort((a,b)=>Number(a[0].split(':')[1])-Number(b[0].split(':')[1]));
  const items=[];for(const [qid] of records){const [u,index]=qid.split(':').map(Number);const q=(UNIT_DATA_MAP[u]||[])[index];if(q)items.push({...q,__unit:u,__qid:qid});}
