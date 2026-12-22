@@ -2599,7 +2599,7 @@ ${inlineQuizEnhancements.join('\n')}
 revisionAdmin=${JSON.stringify(mainQuizRole==='admin')};
 if(typeof render==='function')render();
 // Expose the quiz's local language function to the toolbar and parent portal.
-window.__mppscQuizActions={setLang:function(next){if(typeof setLang==='function')setLang(next);},toggleOneLiner:function(){if(typeof toggleOneLinerMode==='function')toggleOneLinerMode();},changePage:function(n){if(typeof changePage==='function')changePage(n);},showWrong:function(){if(typeof showWrong==='function')showWrong();},refreshAll:function(){if(typeof refreshAll==='function')refreshAll();},shuffleCurrentUnit:function(){if(typeof shuffleCurrentUnit==='function')shuffleCurrentUnit();},mixAllUnits:function(){if(typeof mixAllUnits==='function')mixAllUnits();}};
+window.__mppscQuizActions={selectUnit:function(n){return setUnit(n);},selectPYQs:function(){return setPYQs();},selectAnalysis:function(){return showAnalysis();},setLang:function(next){if(typeof setLang==='function')setLang(next);},toggleOneLiner:function(){if(typeof toggleOneLinerMode==='function')toggleOneLinerMode();},changePage:function(n){if(typeof changePage==='function')changePage(n);},showWrong:function(){if(typeof showWrong==='function')showWrong();},refreshAll:function(){if(typeof refreshAll==='function')refreshAll();},shuffleCurrentUnit:function(){if(typeof shuffleCurrentUnit==='function')shuffleCurrentUnit();},mixAllUnits:function(){if(typeof mixAllUnits==='function')mixAllUnits();}};
 const hiLanguageButton=documentRoot.querySelector('#hiBtn');
 const enLanguageButton=documentRoot.querySelector('#enBtn');
 if(hiLanguageButton)hiLanguageButton.addEventListener('click',function(){setLang('hi');});
@@ -3106,20 +3106,17 @@ Object.assign(window,{setUnit,setPYQs,showAnalysis,setLang,changePage,showWrong,
   if(!root.dataset.unitTapGuard){
     root.dataset.unitTapGuard='1';
     root.addEventListener('click',function(ev){
-      const button=ev.target&&ev.target.closest?ev.target.closest('#unitbar button[id^="unit"][id$="Btn"]'):null;
+      const button=ev.target&&ev.target.closest?ev.target.closest('#unitbar button'):null;
       if(!button)return;
-      const n=Number(button.id.replace('unit','').replace('Btn',''));
-      if(!Number.isInteger(n)||n<1||n>10)return;
+      const actions=window.__mppscQuizActions;
+      let action=null,label=button.id;
+      if(/^unit(?:[1-9]|10)Btn$/.test(button.id)){const n=Number(button.id.replace('unit','').replace('Btn',''));action=()=>actions&&actions.selectUnit(n);}
+      else if(button.id==='pyqBtn')action=()=>actions&&actions.selectPYQs();
+      else if(button.id==='analysisBtn')action=()=>actions&&actions.selectAnalysis();
+      if(!action)return;
       ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
-      if(typeof window.setUnit==='function'){
-        Promise.resolve(window.setUnit(n)).catch(error=>{
-          console.error('[MPPSC IQ] Unit open failed:',error);
-          const box=root.querySelector('#questions');
-          if(box)box.innerHTML='<div class="unit-empty">प्रश्न लोड नहीं हो पाए। कृपया दोबारा प्रयास करें।</div>';
-        });
-      }else{
-        console.error('[MPPSC IQ] Unit action is not ready');
-      }
+      try{Promise.resolve(action()).catch(error=>{console.error('[MPPSC IQ] '+label+' open failed:',error);const box=root.querySelector('#questions');if(box)box.innerHTML='<div class="unit-empty">प्रश्न लोड नहीं हो पाए। कृपया दोबारा प्रयास करें।</div>';});}
+      catch(error){console.error('[MPPSC IQ] '+label+' open failed:',error);}
     },true);
   }
  }catch(error){nativeRevisionQuizReady=false;host.innerHTML='<div class="notice" role="alert"><strong>क्विज़ लोड नहीं हो सका।</strong><p>'+esc(error.message||'कृपया इंटरनेट कनेक्शन जाँचें।')+'</p><button type="button" class="quiz-load-retry" onclick="mountNativeRevisionQuiz()">↻ दोबारा प्रयास करें</button></div>';console.error('Native quiz build failed',error);}})();
