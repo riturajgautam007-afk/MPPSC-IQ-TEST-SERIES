@@ -452,8 +452,8 @@ function render(){
    const hindi=parts.find(part=>/[\u0900-\u097F]/.test(part))||raw;
    const storedEnglish=Array.isArray(q.options_en)?String(q.options_en[k]||'').trim():'';
    const english=englishOnly(storedEnglish)||parts.find(part=>/[A-Za-z]/.test(part)&&!/[\u0900-\u097F]/.test(part))||'';
-   // Keep Hindi and English together for every option in both language modes.
-   const shown=english?(hindi+' / '+english):hindi;
+   // Match the selected language in the main Unit quiz; bilingual display is only for More topic quizzes.
+   const shown=lang==='hi'?cleanLang(raw,'hi'):(english||englishOnly(raw)||raw);
    let cls=chosen!==undefined&&k===q.answer?'correct':'';
    if(chosen===k&&k!==q.answer)cls='wrong';
    return {k,shown,cls};
