@@ -46,7 +46,32 @@ body.dark{--paper:#0d1825;--ink:#e8eef5;--muted:#a7b5c3;--line:#2a3c50;color:var
  const english=s=>{const a=String(s||"").split(/\s*\/\s*/);return a.length>1?a.slice(1).join(" / "):a[0];};
  const hindi=s=>String(s||"").split(/\s*\/\s*/)[0];
  function field(q){return lang==="en"?(q.en||english(q.q)):q.q;}
- function optionText(q,i){const arr=Array.isArray(q.options_en)&&q.options_en.length===4&&q.options_en.every(Boolean)?q.options_en:q.options;return lang==="en"?(arr===q.options?english(arr[i]):arr[i]):hindi(q.options[i]);}
+ function optionText(q,i){
+  const raw=String(q.options?.[i]??"").trim(),parts=raw.split(/\s*\/\s*/);
+  const hi=parts.find(v=>/[\u0900-\u097F]/.test(v))||raw;
+  const stored=Array.isArray(q.options_en)?String(q.options_en[i]||"").trim():"";
+  const en=(stored&&!/[\u0900-\u097F]/.test(stored)?stored:"")||parts.find(v=>/[A-Za-z]/.test(v)&&!/[\u0900-\u097F]/.test(v))||"";
+  return en?hi+" / "+en:hi;
+ }
+ async function prepareBilingualOptions(){
+  const pending=questions.filter(q=>Array.isArray(q.options)&&q.options.length===4&&(!Array.isArray(q.options_en)||q.options_en.length!==4||q.options_en.some(v=>!v||/[\u0900-\u097F]/.test(String(v)))));
+  for(let start=0;start<pending.length;start+=3){
+   await Promise.allSettled(pending.slice(start,start+3).map(async q=>{
+    const existing=Array.isArray(q.options_en)?q.options_en.slice():[];
+    const englishOptions=q.options.map((v,i)=>{
+     const current=String(existing[i]||"").trim();
+     if(current&&!/[\u0900-\u097F]/.test(current))return current;
+     const parts=String(v||"").split(/\s*\/\s*/);
+     return parts.find(x=>/[A-Za-z]/.test(x)&&!/[\u0900-\u097F]/.test(x))||"";
+    });
+    if(englishOptions.every(Boolean)){q.options_en=englishOptions;return;}
+    const response=await fetch("/api/translate-question",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},cache:"no-store",body:JSON.stringify({question:String(q.q||"").split(/\s*\/\s*/)[0],options:q.options.map(v=>String(v||"").split(/\s*\/\s*/)[0]),explanation:""})});
+    if(!response.ok)throw Error("Translation API "+response.status);
+    const data=await response.json();if(Array.isArray(data.options)&&data.options.length===4)q.options_en=data.options.map(String);
+   }));
+  }
+  render();
+ }
  function render(){
   const q=questions[index];if(!q)return;
   const selected=answers[index],done=selected!==undefined,correct=Number(q.answer);
@@ -77,7 +102,7 @@ body.dark{--paper:#0d1825;--ink:#e8eef5;--muted:#a7b5c3;--line:#2a3c50;color:var
   $("unitTitle").textContent="UNIT "+String(unit).padStart(2,"0")+" · "+(topic||"Topics");
   try{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);let r;try{const endpoint=topic?("/api/more-question-bank/"+unit+"/topic/"+encodeURIComponent(topic)):("/api/more-question-bank/"+unit+"/topics");r=await fetch(endpoint,{credentials:"same-origin",cache:"no-store",signal:controller.signal});}finally{clearTimeout(timer);}const raw=await r.text();let d;try{d=JSON.parse(raw)}catch(_){throw Error("सर्वर से सही डेटा नहीं मिला (HTTP "+r.status+")");}if(!r.ok)throw Error(d.error||"डेटा लोड नहीं हुआ (HTTP "+r.status+")");
    if(!topic){const topics=Array.isArray(d.topics)?d.topics:[];$("progressText").textContent=topics.length+" विषय";$("scoreText").textContent="UNIT "+String(unit).padStart(2,"0");$("track").hidden=true;$("prevBtn").hidden=true;$("nextBtn").hidden=true;$("submitBtn").hidden=true;if(!topics.length){$("questionCard").innerHTML='<div class="empty"><b>इस Unit में अभी कोई Topic नहीं है।</b>Admin Panel में इस Unit के अंतर्गत Topic बनाकर प्रश्न अपलोड करें।</div>';return;}$("questionCard").innerHTML='<h2 style="margin:0 0 14px">विषय चुनें</h2><div class="topic-list">'+topics.map(t=>'<button type="button" class="topic-item" data-topic="'+esc(t.name)+'"><span><b>'+esc(t.name)+'</b><small>'+Number(t.count||0)+' प्रश्न</small></span><span class="topic-arrow">›</span></button>').join("")+'</div>';$("questionCard").querySelectorAll("[data-topic]").forEach(b=>b.addEventListener("click",()=>{location.href="/more-revision-quiz.html?unit="+unit+"&topic="+encodeURIComponent(b.dataset.topic)}));return;}
-   questions=Array.isArray(d.questions)?d.questions:[];if(!questions.length){$("questionCard").innerHTML='<div class="empty"><b>इस Topic में प्रश्न उपलब्ध नहीं हैं।</b></div>'; $("progressText").textContent="0 प्रश्न";return;}render();}
+   questions=Array.isArray(d.questions)?d.questions:[];if(!questions.length){$("questionCard").innerHTML='<div class="empty"><b>इस Topic में प्रश्न उपलब्ध नहीं हैं।</b></div>'; $("progressText").textContent="0 प्रश्न";return;}render();prepareBilingualOptions().catch(e=>console.warn("More bilingual option translation failed",e));}
   catch(e){const msg=e.name==="AbortError"?"सर्वर से जवाब आने में 15 सेकंड से अधिक लगे। इंटरनेट जाँचकर पुनः प्रयास करें।":e.message;$("progressText").textContent="प्रश्न लोड नहीं हुए";$("questionCard").innerHTML='<div class="empty"><b>प्रश्न लोड नहीं हो पाए</b>'+esc(msg)+'<div style="margin-top:18px"><button type="button" id="retryLoadBtn" class="next" style="min-height:44px;padding:10px 22px;border:0;border-radius:10px">पुनः प्रयास करें</button></div></div>';$("retryLoadBtn").addEventListener("click",()=>{ $("progressText").textContent="प्रश्न दोबारा लोड हो रहे हैं…";$("questionCard").innerHTML='<div class="empty">प्रश्न लोड हो रहे हैं…</div>';load();});}
  }
  $("submitBtn").addEventListener("click",submitTest);
