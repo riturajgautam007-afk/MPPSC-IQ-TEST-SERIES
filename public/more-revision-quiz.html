@@ -128,7 +128,7 @@ body.dark{--paper:#0d1825;--ink:#e8eef5;--muted:#a7b5c3;--line:#2a3c50;color:var
  $("submitBtn").addEventListener("click",submitTest);
  $("prevBtn").addEventListener("click",()=>{index=Math.max(0,index-1);render();});
  $("nextBtn").addEventListener("click",()=>{index=Math.min(questions.length-1,index+1);render();});
- $("backBtn").addEventListener("click",()=>{if(topic){location.href="/more-revision-quiz.html?unit="+unit;return;}if(history.length>1)history.back();else location.href="/pre2027-revision-quiz.html";});
+ $("backBtn").addEventListener("click",()=>{if(topic){location.href="/more-revision-quiz.html?unit="+unit;return;}location.href="/";});
  $("langBtn").addEventListener("click",()=>{lang=lang==="hi"?"en":"hi";safeSet("app_lang",lang);$("langBtn").textContent=lang==="hi"?"English":"हिंदी";render();});
  $("themeBtn").addEventListener("click",()=>{document.body.classList.toggle("dark");safeSet("mppscIqTheme",document.body.classList.contains("dark")?"dark":"light");});
  if(safeGet("mppscIqTheme")==="dark")document.body.classList.add("dark");
