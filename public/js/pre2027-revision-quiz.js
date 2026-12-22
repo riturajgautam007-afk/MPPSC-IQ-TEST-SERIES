@@ -8,6 +8,12 @@ let questionBankAdditionsLoaded=false,questionBankAdditionsPromise=null;
 function loadQuestionBankAdditions(){
  if(questionBankAdditionsLoaded)return Promise.resolve();
  if(!questionBankAdditionsPromise)questionBankAdditionsPromise=(async()=>{
+  const bilingual=await revisionApi('/bilingual-question-bank').catch(()=>null);
+  if(bilingual&&bilingual.ok&&Array.isArray(bilingual.questions)){
+   const grouped={};
+   for(const item of bilingual.questions){const unit=Number(item.unit);if(![1,2,3,5,6,7,8,9,10].includes(unit))continue;(grouped[unit]??=[]).push({q:String(item.q||''),en:String(item.en||''),options:Array.isArray(item.options)?item.options:[],options_en:Array.isArray(item.options_en)?item.options_en:[],answer:Number(item.answer),explanation:String(item.explanation||''),explanation_en:String(item.explanation_en||''),translation_status:String(item.translation_status||'done'),_bankVersion:'bilingual-v8'});}
+   for(const unit of [1,2,3,5,6,7,8,9,10])if(Array.isArray(grouped[unit])&&grouped[unit].length)UNIT_DATA_MAP[unit]=grouped[unit];
+  }
   const payload=await revisionApi('/question-bank-overrides');
   const additions=payload&&payload.additions&&typeof payload.additions==='object'?payload.additions:{};
   // Append database additions first so edit/delete overrides can target both
