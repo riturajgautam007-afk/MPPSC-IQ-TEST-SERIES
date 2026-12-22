@@ -528,26 +528,30 @@ async function loadMoreManagedQuestions(unit,button){
 async function downloadAllUnitQuestionsExcel(){
  try{
   if(!window.XLSX)throw Error("Excel सुविधा लोड नहीं हुई। पेज रीफ्रेश करके पुनः प्रयास करें।");
-  toast("UNIT 1–10 के सभी पहले से अपलोड प्रश्न तैयार किए जा रहे हैं…");
-  const d=await api("/admin/question-bank");
-  const rows=Array.isArray(d.questions)?d.questions:[];
+  toast("सभी मूल और बाद में अपलोड किए गए प्रश्न एकत्र किए जा रहे हैं…");
+  const d=await api("/admin/question-bank/export-all");
+  if(!d||!Array.isArray(d.units))throw Error("पूरा प्रश्न-संग्रह प्राप्त नहीं हुआ।");
   const wb=XLSX.utils.book_new();
   let total=0;
-  for(let unit=1;unit<=10;unit++){
-   const unitRows=rows.filter(x=>Number(x.unit)===unit);
-   const data=[["क्रमांक","प्रश्न (हिंदी)","Question (English)","विकल्प A (हिंदी)","विकल्प B (हिंदी)","विकल्प C (हिंदी)","विकल्प D (हिंदी)","Option A (English)","Option B (English)","Option C (English)","Option D (English)","सही उत्तर","व्याख्या (हिंदी)","Explanation (English)"]];
-   unitRows.forEach((x,i)=>{
-    const q=x.question_json||{},o=Array.isArray(q.options)?q.options:[],oe=Array.isArray(q.options_en)?q.options_en:[];
-    data.push([i+1,q.q||"",q.en||"",o[0]||"",o[1]||"",o[2]||"",o[3]||"",oe[0]||"",oe[1]||"",oe[2]||"",oe[3]||"",Number.isInteger(Number(q.answer))?String.fromCharCode(65+Number(q.answer)):(q.answer??""),q.explanation||"",q.explanation_en||""]);
+  const summary=[["UNIT","मूल प्रश्न","बाद में अपलोड","हटाए/छिपाए","Excel में शामिल"],...d.units.map(x=>["UNIT "+String(x.unit).padStart(2,"0"),x.source_count,x.addition_count,x.deleted_count,x.count]),["कुल","","","",d.total]];
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(summary),"SUMMARY");
+  for(const unitData of d.units){
+   const unitRows=Array.isArray(unitData.questions)?unitData.questions:[];
+   const data=[["क्रमांक","स्रोत","प्रश्न (हिंदी)","Question (English)","विकल्प A (हिंदी)","विकल्प B (हिंदी)","विकल्प C (हिंदी)","विकल्प D (हिंदी)","Option A (English)","Option B (English)","Option C (English)","Option D (English)","सही उत्तर","व्याख्या (हिंदी)","Explanation (English)"]];
+   unitRows.forEach((q,i)=>{
+    const o=Array.isArray(q.options)?q.options:[],oe=Array.isArray(q.options_en)?q.options_en:[];
+    const answer=Number(q.answer);
+    data.push([i+1,q.__source||"मूल प्रश्न बैंक",q.q||"",q.en||"",o[0]||"",o[1]||"",o[2]||"",o[3]||"",oe[0]||"",oe[1]||"",oe[2]||"",oe[3]||"",Number.isInteger(answer)&&answer>=0&&answer<4?String.fromCharCode(65+answer):(q.answer??""),q.explanation||"",q.explanation_en||""]);
    });
    total+=unitRows.length;
    const ws=XLSX.utils.aoa_to_sheet(data);
-   ws["!cols"]=[{wch:9},{wch:55},{wch:55},{wch:32},{wch:32},{wch:32},{wch:32},{wch:32},{wch:32},{wch:32},{wch:32},{wch:14},{wch:55},{wch:55}];
-   ws["!autofilter"]={ref:"A1:N"+Math.max(1,data.length)};
-   XLSX.utils.book_append_sheet(wb,ws,"UNIT "+String(unit).padStart(2,"0"));
+   ws["!cols"]=[{wch:9},{wch:20},{wch:55},{wch:55},{wch:32},{wch:32},{wch:32},{wch:32},{wch:32},{wch:32},{wch:32},{wch:32},{wch:14},{wch:55},{wch:55}];
+   ws["!autofilter"]={ref:"A1:O"+Math.max(1,data.length)};
+   XLSX.utils.book_append_sheet(wb,ws,"UNIT "+String(unitData.unit).padStart(2,"0"));
   }
-  XLSX.writeFile(wb,"MPPSC_IQ_Unit_Question_Bank_All_Units_"+new Date().toISOString().slice(0,10)+".xlsx");
-  toast("UNIT 1–10 के "+total+" पहले से अपलोड प्रश्नों की Excel तैयार है।");
+  if(total!==Number(d.total))throw Error("प्रश्नों की संख्या का मिलान नहीं हुआ। डाउनलोड रोक दिया गया है।");
+  XLSX.writeFile(wb,"MPPSC_IQ_All_Questions_10000_Plus_"+new Date().toISOString().slice(0,10)+".xlsx");
+  toast("सफल! सभी 10 UNIT के "+total+" प्रश्न Excel में शामिल हैं।");
  }catch(e){toast(e.message||"Excel डाउनलोड नहीं हो सकी");}
 }
 
