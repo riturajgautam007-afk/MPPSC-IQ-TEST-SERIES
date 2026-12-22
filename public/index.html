@@ -3100,6 +3100,28 @@ Object.assign(window,{setUnit,setPYQs,showAnalysis,setLang,changePage,showWrong,
   `;
   document.head.appendChild(compactControlsFinal);
   root.appendChild(runner);
+  // Capture unit taps inside the native quiz before any parent WebView handlers.
+  // This guarantees the selected unit reaches the quiz engine even if a host
+  // navigation listener swallows the button's inline click.
+  if(!root.dataset.unitTapGuard){
+    root.dataset.unitTapGuard='1';
+    root.addEventListener('click',function(ev){
+      const button=ev.target&&ev.target.closest?ev.target.closest('#unitbar button[id^="unit"][id$="Btn"]'):null;
+      if(!button)return;
+      const n=Number(button.id.replace('unit','').replace('Btn',''));
+      if(!Number.isInteger(n)||n<1||n>10)return;
+      ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
+      if(typeof window.setUnit==='function'){
+        Promise.resolve(window.setUnit(n)).catch(error=>{
+          console.error('[MPPSC IQ] Unit open failed:',error);
+          const box=root.querySelector('#questions');
+          if(box)box.innerHTML='<div class="unit-empty">प्रश्न लोड नहीं हो पाए। कृपया दोबारा प्रयास करें।</div>';
+        });
+      }else{
+        console.error('[MPPSC IQ] Unit action is not ready');
+      }
+    },true);
+  }
  }catch(error){nativeRevisionQuizReady=false;host.innerHTML='<div class="notice" role="alert"><strong>क्विज़ लोड नहीं हो सका।</strong><p>'+esc(error.message||'कृपया इंटरनेट कनेक्शन जाँचें।')+'</p><button type="button" class="quiz-load-retry" onclick="mountNativeRevisionQuiz()">↻ दोबारा प्रयास करें</button></div>';console.error('Native quiz build failed',error);}})();
 }
 // Defensive Notes loader: keep Notes working even if a later enhancement script fails.
