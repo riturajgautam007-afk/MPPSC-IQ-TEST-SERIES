@@ -774,18 +774,22 @@ if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serv
 window.addEventListener("appinstalled",()=>toast("MPPSC IQ Admin ऐप इंस्टॉल हो गया"));
 async function uploadBilingualQuestionBank(){
  const file=$("bilingualBankFile")?.files?.[0],status=$("bilingualBankStatus"),btn=$("bilingualBankUploadBtn");
- if(!file){toast("पहले Bilingual JSON फ़ाइल चुनें।");return;}
- if(!file.name.toLowerCase().endsWith(".json")){toast("केवल JSON फ़ाइल अपलोड करें।");return;}
- if(!confirm("इस फ़ाइल से Unit 01–03 और 05–10 के वर्तमान प्रश्न बदलेंगे। Unit 04 नहीं बदलेगा। क्या आगे बढ़ें?"))return;
- const form=new FormData();form.append("file",file);
- btn.disabled=true;status.textContent="फ़ाइल जाँची और अपलोड की जा रही है…";
+ if(!file){status.textContent="पहले Bilingual JSON फ़ाइल चुनें।";toast("पहले Bilingual JSON फ़ाइल चुनें।");return;}
+ if(!file.name.toLowerCase().endsWith(".json")){status.textContent="केवल JSON फ़ाइल अपलोड करें।";toast("केवल JSON फ़ाइल अपलोड करें।");return;}
+ if(file.size>20*1024*1024){status.textContent="फ़ाइल 20 MB से बड़ी है। इसे छोटे भागों में तैयार करें।";toast(status.textContent);return;}
+ btn.disabled=true;btn.textContent="अपलोड हो रहा है…";status.textContent="फ़ाइल पढ़ी जा रही है…";
  try{
+  const raw=await file.text();let localRows;
+  try{localRows=JSON.parse(raw);}catch(_){throw Error("JSON फ़ाइल का फ़ॉर्मेट सही नहीं है।");}
+  if(!Array.isArray(localRows)||!localRows.length)throw Error("JSON में प्रश्नों की सूची नहीं मिली।");
+  status.textContent=localRows.length.toLocaleString("en-IN")+" प्रश्न मिले। सर्वर पर अपलोड शुरू…";
+  const form=new FormData();form.append("file",new Blob([raw],{type:"application/json"}),file.name);
   const d=await api("/admin/question-bank/import-bilingual",{method:"POST",body:form});
   const rows=Object.entries(d.counts||{}).sort((a,b)=>Number(a[0])-Number(b[0])).map(([u,n])=>"UNIT "+String(u).padStart(2,"0")+": "+Number(n).toLocaleString("en-IN")).join(" · ");
   status.innerHTML="<b>अपलोड सफल।</b><br>कुल Bilingual प्रश्न: <b>"+Number(d.total).toLocaleString("en-IN")+"</b><br>"+esc(rows)+"<br>Unit 04 के प्रश्न अपरिवर्तित हैं। Quiz में लागू करने के लिए पेज रिफ्रेश करें।";
   toast("Bilingual प्रश्न बैंक सुरक्षित हो गया।");
  }catch(e){status.textContent=e.message||"अपलोड नहीं हो पाया।";toast(status.textContent);}
- finally{btn.disabled=false;}
+ finally{btn.disabled=false;btn.textContent="⬆ Bilingual प्रश्न बैंक अपलोड करें";}
 }
 </script>
 </body>
