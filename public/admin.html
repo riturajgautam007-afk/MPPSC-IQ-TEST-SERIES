@@ -368,7 +368,7 @@ function parseQuestionText(raw){
  if(current.join("\n").trim())blocks.push(current.join("\n"));
  const valid=[],invalid=[],duplicates=[],seen=new Set();
  const answerRe=/(?:^|\s)(?:उत्तर|सही\s*(?:उत्तर|विकल्प)|उत्तर\s*कुंजी|\bans(?:wer)?\b|\bcorrect\s*(?:answer|option)\b|सही\s*जवाब)\s*(?:है\s*)?[:：=–—-]*\s*(?:विकल्प\s*)?\(?\s*([A-D])(?:\s*[)\]])?/imu;
- const optionRe=/(?:\(\s*([A-D])\s*\)|(?:^|\s)([A-D])\s*[).:：-])\s*/gim;
+ const optionRe=/^\s*(?:\(\s*([A-D])\s*\)|([A-D])\s*[).:：-])\s*/gim;
  const splitPair=s=>{const m=String(s||"").trim().match(/^([\s\S]*?)\s+\/\s+([\s\S]+)$/);return m?{hi:m[1].trim(),en:m[2].trim()}:{hi:String(s||"").trim(),en:""};};
  blocks.forEach((source,index)=>{
   const h=source.match(/^\s*(?:(?:प्रश्न|question|q)\s*#?\s*(\d+)|प्रश्न\s*संख्या\s*(\d+)|(\d+)\s*[.)])/i),number=h&&(h[1]||h[2]||h[3])||String(index+1);
