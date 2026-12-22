@@ -550,8 +550,19 @@ async function downloadAllUnitQuestionsExcel(){
    XLSX.utils.book_append_sheet(wb,ws,"UNIT "+String(unitData.unit).padStart(2,"0"));
   }
   if(total!==Number(d.total))throw Error("प्रश्नों की संख्या का मिलान नहीं हुआ। डाउनलोड रोक दिया गया है।");
-  XLSX.writeFile(wb,"MPPSC_IQ_All_Questions_10000_Plus_"+new Date().toISOString().slice(0,10)+".xlsx");
-  toast("सफल! सभी 10 UNIT के "+total+" प्रश्न Excel में शामिल हैं।");
+  const fileName="MPPSC_IQ_All_Questions_10000_Plus_"+new Date().toISOString().slice(0,10)+".xlsx";
+  const excelBytes=XLSX.write(wb,{bookType:"xlsx",type:"array"});
+  const excelBlob=new Blob([excelBytes],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  if(!excelBlob.size)throw Error("Excel फ़ाइल खाली बनी है। पुनः प्रयास करें।");
+  const downloadUrl=URL.createObjectURL(excelBlob);
+  const downloadLink=document.createElement("a");
+  downloadLink.href=downloadUrl;
+  downloadLink.download=fileName;
+  downloadLink.style.display="none";
+  document.body.appendChild(downloadLink);
+  downloadLink.click();
+  setTimeout(()=>{downloadLink.remove();URL.revokeObjectURL(downloadUrl);},60000);
+  toast("Excel फ़ाइल तैयार है। डाउनलोड शुरू होना चाहिए; यदि न दिखे तो ब्राउज़र के Downloads फ़ोल्डर में देखें।");
  }catch(e){toast(e.message||"Excel डाउनलोड नहीं हो सकी");}
 }
 
