@@ -478,7 +478,7 @@ function render(){
   const cardTitle=isMixedMode?`UNIT ${String(q.__unit).padStart(2,'0')} · ${title} ${idx+1}`:`${title} ${idx+1}`;
   const unitCandidate=Number(q.__unit||activeUnit),sourceUnit=Number.isInteger(unitCandidate)&&unitCandidate>=1&&unitCandidate<=10?unitCandidate:Number(activeUnit||2);const qidPart=String(q.__qid||'').split(':').pop();const parsedSourceIndex=qidPart!==''?Number(qidPart):Number(idx);const sourceIndex=Number.isInteger(parsedSourceIndex)&&parsedSourceIndex>=0?parsedSourceIndex:Math.max(0,Number(idx)||0);
   const saved=revisionBookmarkExists(sourceUnit,sourceIndex);
-  const actions=`<div class="revision-question-actions"><button type="button" class="revision-q-action ${saved?'saved':''}" onclick="toggleRevisionBookmark(${sourceUnit},${sourceIndex},this)">${saved?'🔖✓ बुकमार्क किया':'🔖 बुकमार्क'}</button><button type="button" class="revision-q-action report-question-icon" title="प्रश्न रिपोर्ट करें" aria-label="प्रश्न रिपोर्ट करें" onclick="reportRevisionQuestion(${sourceUnit},${sourceIndex})">⚑</button>${revisionAdmin?'<button type="button" class="revision-q-action" onclick="editRevisionQuestion('+sourceUnit+','+sourceIndex+')">✎ एडिट / सेव</button><button type="button" class="revision-q-action" onclick="deleteRevisionQuestion('+sourceUnit+','+sourceIndex+')">🗑 डिलीट</button>':''}</div>`;
+  const actions=`<div class="revision-question-actions"><button type="button" class="revision-q-action ${saved?'saved':''}" onclick="toggleRevisionBookmark(${sourceUnit},${sourceIndex},this)">${saved?'🔖✓ बुकमार्क किया':'🔖 बुकमार्क'}</button><button type="button" class="revision-q-action report-question-icon" title="प्रश्न रिपोर्ट करें" aria-label="प्रश्न रिपोर्ट करें" onclick="reportRevisionQuestion(${sourceUnit},${sourceIndex})">⚑</button>${revisionAdmin?'<button type="button" class="revision-q-action" onclick="editRevisionQuestion('+sourceUnit+','+sourceIndex+')">✎ एडिट / सेव</button><button type="button" class="revision-q-action" onclick="deleteRevisionQuestionAt('+idx+')">🗑 डिलीट</button>':''}</div>`;
   const explanationText=lang==='hi'?(q.explanation||''):(englishOnly(q.explanation_en)||englishOnly(q.explanation));const explanationHTML=explanationText?`<div class="explanation-box"><b>${lang==='hi'?'व्याख्या':'Explanation'}:</b> ${esc(explanationText)}</div>`:'';return `<section class="card" id="qcard-${idx}"><div class="qtext">${cardTitle}. ${esc(visibleQuestion)}</div>${tableOverrideHTML||structured.table||legacyMatch}${options}${explanationHTML}${actions}</section>`;
   }catch(questionRenderError){
    console.error('[MPPSC IQ] Question render failed at index '+idx,questionRenderError,DATA[idx]);
@@ -516,6 +516,24 @@ async function editRevisionQuestion(unit,index){
  const answer='ABCD'.indexOf(answerText.trim().toUpperCase());if(answer<0)return alert('सही उत्तर A, B, C या D होना चाहिए।');
  const explanation=prompt('व्याख्या (वैकल्पिक):',q.explanation||'');if(explanation===null)return;
  try{await revisionApi('/admin/question-bank/'+unit+'/'+index,{method:'PUT',body:JSON.stringify({q:question,options,answer,explanation,en:q.en||'',options_en:q.options_en||[],explanation_en:q.explanation_en||'',bankVersion:q._bankVersion||''})});alert('प्रश्न अपडेट हो गया। पेज रिफ्रेश किया जा रहा है।');location.reload();}catch(e){alert(e.message);}
+}
+async function deleteRevisionQuestionAt(displayIndex){
+ const q=Array.isArray(DATA)?DATA[Number(displayIndex)]:null;
+ if(!q||typeof q!=='object'){alert('यह प्रश्न सूची में नहीं मिला। सूची को फिर से खोलें।');return;}
+ const unitCandidate=Number(q.__unit||activeUnit||0);
+ const unit=Number.isInteger(unitCandidate)&&unitCandidate>=1&&unitCandidate<=10?unitCandidate:0;
+ const rawId=String(q.__qid||'');
+ const match=rawId.match(/^(\\d+):(\\d+)$/);
+ let index=match?Number(match[2]):-1;
+ if(!Number.isInteger(index)||index<0){
+  const base=UNIT_DATA_MAP[unit]||[];
+  index=base.indexOf(q);
+ }
+ if(!unit||!Number.isInteger(index)||index<0){
+  alert('इस प्रश्न की सही यूनिट और मूल क्रमांक नहीं मिल पाया। कृपया यूनिट को दोबारा खोलकर हटाएँ।');
+  return;
+ }
+ return deleteRevisionQuestion(unit,index);
 }
 async function deleteRevisionQuestion(unit,index){
  unit=Number(unit);index=Number(index);
