@@ -20,6 +20,27 @@
 #revisionQuizRoot button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #revisionQuizRoot .option{min-height:44px;cursor:pointer}
 #revisionQuizRoot .feedback{overflow-wrap:anywhere}
+/* Main App question visibility recovery: the unit counter can update while
+   inherited dashboard styles collapse the embedded question list. */
+#revisionQuizRoot.quiz-unit-active .wrap,
+#revisionQuizRoot.quiz-unit-active #questions{
+ display:flex!important;visibility:visible!important;opacity:1!important;
+ width:100%!important;max-width:100%!important;height:auto!important;
+ min-height:120px!important;max-height:none!important;overflow:visible!important;
+ flex-direction:column!important;
+}
+#revisionQuizRoot.quiz-unit-active #questions>.card,
+#revisionQuizRoot.quiz-unit-active #questions>.one-liner-card{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ position:relative!important;width:100%!important;height:auto!important;
+ min-height:0!important;max-height:none!important;overflow:visible!important;
+ margin:10px 0!important;
+}
+#revisionQuizRoot.quiz-unit-active #questions:empty::after{
+ content:"प्रश्न स्क्रीन पर लोड नहीं हो पाए। Refresh दबाएँ या यूनिट दोबारा चुनें।";
+ display:block;padding:18px;border:1px solid var(--line);border-radius:12px;color:var(--muted);
+}
+
 @media(max-width:600px){
  .revision-quiz-native{padding:0!important}
  #revisionQuizRoot .wrap{padding-left:0!important;padding-right:0!important;margin-top:8px!important}
