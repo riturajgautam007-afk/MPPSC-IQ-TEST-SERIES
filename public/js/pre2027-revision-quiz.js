@@ -202,20 +202,9 @@ window.choose=choose;
 if(!window.__mppscOptionTapBound){window.__mppscOptionTapBound=true;const quizRoot=document.body;const activateQuizOption=function(event){const target=event.target,button=target&&target.closest?target.closest('button.option[data-quiz-index][data-option-index]'):null;if(!button||!quizRoot.contains(button)||button.disabled)return;event.preventDefault();const qi=Number(button.getAttribute('data-quiz-index')),oi=Number(button.getAttribute('data-option-index'));if(Number.isInteger(qi)&&Number.isInteger(oi)&&oi>=0&&oi<4)choose(qi,oi);};quizRoot.addEventListener('click',activateQuizOption,true);}
 
 function matchTable(q, questionIndex){
- const special={
-  104:{left:[['a','कौषीतकी उपनिषद','Kaushitaki Upanishad'],['b','शतपथ ब्राह्मण','Shatapatha Brahmana'],['c','ऐतरेय ब्राह्मण','Aitareya Brahmana']],right:[['1','रेवोत्तरा (नर्मदा) नदी','Revatottara (Narmada) River'],['2','विश्वामित्र के 50 शापित पुत्रों का मालवा में निवास','Residence of Vishwamitra’s 50 cursed sons in Malwa'],['3','मध्य प्रदेश के विंध्याचल पर्वत का उल्लेख','Reference to the Vindhya mountains of Madhya Pradesh']]},
-  107:{left:[['A','कपिल मुनि व ऋषि मार्कंडेय का आश्रम','Hermitages of Kapila Muni and Rishi Markandeya'],['B','सांदीपनि आश्रम','Sandipani Ashram'],['C','दुगड आश्रम','Dugad Ashram'],['D','ऋषि श्रृंग की तपोस्थली','Tapasthali of Rishi Shring']],right:[['1','अमरकंटक (अनूपपुर)','Amarkantak (Anuppur)'],['2','उज्जैन','Ujjain'],['3','दुगड आश्रम का स्थान: उपलब्ध स्रोत से पुष्टि नहीं','Location of Dugad Ashram: not verified from available sources'],['4','सिंगारपुर, मंडला','Singarpur, Mandla']]}
- };
  function makeTable(left,right,titleLeft,titleRight){
   const count=Math.max(left.length,right.length);
   return `<div class="match-table-wrap"><table class="match-table"><thead><tr><th>${lang==='hi'?titleLeft[0]:titleLeft[1]}</th><th>${lang==='hi'?titleRight[0]:titleRight[1]}</th></tr></thead><tbody>${Array.from({length:count},(_,i)=>`<tr><td>${left[i]?`<b>${esc(left[i][0])}.</b> ${esc(lang==='hi'?left[i][1]:left[i][2]||left[i][1])}`:''}</td><td>${right[i]?`<b>${esc(right[i][0])}.</b> ${esc(lang==='hi'?right[i][1]:right[i][2]||right[i][1])}`:''}</td></tr>`).join('')}</tbody></table></div>`;
- }
- if(special[questionIndex]){
-  const d=special[questionIndex];
-  if(questionIndex===107){
-   return makeTable(d.left,d.right,['सूची–I : स्थल/आश्रम','List I: Sites/Ashrams'],['सूची–II : संबंधित स्थान','List II: Corresponding Places']);
-  }
-  return makeTable(d.left,d.right,['सूची–I : प्राचीन ग्रंथ','List I: Ancient Texts'],['सूची–II : ऐतिहासिक तथ्य','List II: Historical Facts']);
  }
  const raw=String(q||'').replace(/\r/g,'').trim();
  const left=[],right=[];
