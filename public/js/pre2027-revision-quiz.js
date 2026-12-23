@@ -38,7 +38,11 @@ function loadQuestionBankAdditions(){
    const [unitText,indexText]=String(qid).split(':');
    const unit=Number(unitText),index=Number(indexText),base=UNIT_DATA_MAP[unit];
    if(!Number.isInteger(unit)||unit<1||unit>10||!Number.isInteger(index)||index<0||!base||!base[index]||!item||typeof item!=='object')continue;
-   if(item.__deleted){base[index].__deleted=true;}
+   if(item.__deleted){
+    // Legacy delete indexes belong to the previous bundled question order.
+    // The bilingual-v8 bank replaces/reorders that list, so stale indexes must not hide valid questions.
+    if(base[index]._bankVersion!=='bilingual-v8')base[index].__deleted=true;
+   }
    else{Object.assign(base[index],item);base[index].__deleted=false;}
   }
   questionBankAdditionsLoaded=true;
