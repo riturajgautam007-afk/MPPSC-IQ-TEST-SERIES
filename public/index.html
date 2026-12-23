@@ -1551,7 +1551,10 @@ function mountNativeRevisionQuiz(){
     .filter(code=>code.trim())
     // The standalone quiz page redirects the install host to the Telegram platform.
     // Never execute that redirect inside the native Main App quiz runtime.
-    .filter(code=>!code.includes('location.replace("https://mppsc-iq-telegram-platform-mdri.onrender.com"'));
+    .filter(code=>!code.includes('location.replace("https://mppsc-iq-telegram-platform-mdri.onrender.com"'))
+    // Do not run the standalone document-level unit guard inside the embedded quiz.
+    // It calls window.setUnit, while the native quiz exposes selectUnit through __mppscQuizActions.
+    .filter(code=>!code.includes('mppsc-unit-button-click-guard-v1'));
   host.replaceChildren();const root=document.createElement('div');root.id='revisionQuizRoot';root.className='mppsc-native-quiz';
   root.innerHTML=`
   <div id="nativeQuizStickyHeader" class="native-quiz-sticky-header">
