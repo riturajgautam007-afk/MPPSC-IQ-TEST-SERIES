@@ -479,7 +479,7 @@ function previewMoreTextImport(){
   const result=parseQuestionText($("moreQuestionText").value);
   moreTextRows=result.valid;
   $("moreTextStatus").innerHTML="<b>कुल प्रश्न:</b> "+result.total+" · <b>तैयार:</b> "+result.valid.length+" · <b>अमान्य:</b> "+result.invalid.length+" · <b>Paste डुप्लिकेट:</b> "+result.duplicates.length;
-  $("moreTextPreview").innerHTML=result.valid.slice(0,5).map((x,i)=>'<div class="listitem"><b>'+(i+1)+'. '+esc(x.question_hi)+'</b><small>'+x.options.map((v,j)=>'('+String.fromCharCode(65+j)+') '+esc(v)+(Array.isArray(x.options_en)&&x.options_en[j]?' / '+esc(x.options_en[j]):'')).join(' · ')+'</small><small>सही उत्तर: '+String.fromCharCode(65+x.correct_index)+'</small></div>').join("")+(result.invalid.length?'<small>अमान्य प्रश्न: '+result.invalid.slice(0,15).map(x=>esc(x.number)+': '+esc(x.reason)).join(' · ')+'</small>':'');
+  $("moreTextPreview").innerHTML=result.valid.slice(0,5).map((x,i)=>'<div class="listitem"><div><b>'+(i+1)+'. '+esc(x.question_hi)+'</b>'+(x.question_en?'<small><b>English:</b> '+esc(x.question_en)+'</small>':'<small style="color:#b45309">English प्रश्न नहीं पहचाना गया — Paste का format जाँचें।</small>')+'<small>'+x.options.map((v,j)=>'('+String.fromCharCode(65+j)+') '+esc(v)+(Array.isArray(x.options_en)&&x.options_en[j]?' / '+esc(x.options_en[j]):'')).join(' · ')+'</small><small>सही उत्तर: '+String.fromCharCode(65+x.correct_index)+'</small></div></div>').join("")+(result.invalid.length?'<small>अमान्य प्रश्न: '+result.invalid.slice(0,15).map(x=>esc(x.number)+': '+esc(x.reason)).join(' · ')+'</small>':'');
   $("moreTextImportBtn").disabled=!moreTextRows.length;
  }catch(e){moreTextRows=[];$("moreTextImportBtn").disabled=true;$("moreTextStatus").textContent=e.message;}
 }
