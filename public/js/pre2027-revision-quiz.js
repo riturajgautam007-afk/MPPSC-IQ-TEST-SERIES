@@ -453,7 +453,7 @@ function render(){
  document.getElementById('questions').innerHTML=indices.map(idx=>{
   try{
   const q=DATA[idx]||{},chosen=answers[idx],opts=Array.isArray(q.options)?q.options:[];
-  if(q.__deleted){return revisionAdmin?'<section class="card" style="border:1px dashed #d59a50"><b>यह प्रश्न विद्यार्थियों से छिपाया गया है · UNIT '+Number(q.__unit||activeUnit)+'</b><div class="revision-question-actions"><button type="button" class="revision-q-action" onclick="restoreRevisionQuestion('+Number(q.__unit||activeUnit)+','+Number(String(q.__qid||'').split(':').pop())+')">↶ Restore</button></div></section>':'';}
+  if(q.__deleted&&q._bankVersion!=='bilingual-v8'){return revisionAdmin?'<section class="card" style="border:1px dashed #d59a50"><b>यह प्रश्न विद्यार्थियों से छिपाया गया है · UNIT '+Number(q.__unit||activeUnit)+'</b><div class="revision-question-actions"><button type="button" class="revision-q-action" onclick="restoreRevisionQuestion('+Number(q.__unit||activeUnit)+','+Number(String(q.__qid||'').split(':').pop())+')">↶ Restore</button></div></section>':'';}
 
   const separateLang=(isMixedMode?q.__unit===6:activeUnit===6)||idx>=1400;
   
