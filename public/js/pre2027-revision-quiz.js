@@ -29,7 +29,7 @@ function loadQuestionBankAdditions(){
     const item=raw&&typeof raw==='object'?raw:null;if(!item)continue;
     const question=String(item.q||'').trim(),options=Array.isArray(item.options)?item.options.map(v=>String(v||'').trim()):[],answer=Number(item.answer);
     if(!question||options.length!==4||options.some(v=>!v)||!Number.isInteger(answer)||answer<0||answer>3)continue;
-    base.push({q:question,en:String(item.en||''),options,options_en:Array.isArray(item.options_en)?item.options_en:[],answer,explanation:String(item.explanation||''),explanation_en:String(item.explanation_en||''),translation_status:String(item.translation_status||'pending'),__bankAddition:true});
+    base.push({q:question,en:String(item.en||''),options,options_en:Array.isArray(item.options_en)?item.options_en:[],answer,explanation:String(item.explanation||''),explanation_en:String(item.explanation_en||''),translation_status:String(item.translation_status||'pending'),_bankVersion:String(item._bankVersion||bilingual?.bankVersion||''),__bankAddition:true});
    }
   }
   // Apply overrides only after additions are appended; otherwise edits and
