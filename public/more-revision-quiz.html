@@ -52,7 +52,7 @@ body.dark{--paper:#0d1825;--ink:#e8eef5;--muted:#a7b5c3;--line:#2a3c50;color:var
   const hi=parts.find(v=>/[\u0900-\u097F]/.test(v))||raw;
   const stored=Array.isArray(q.options_en)?String(q.options_en[i]||"").trim():"";
   const en=(stored&&!/[\u0900-\u097F]/.test(stored)?stored:"")||parts.find(v=>/[A-Za-z]/.test(v)&&!/[\u0900-\u097F]/.test(v))||"";
-  return en?hi+" / "+en:hi;
+  return lang==="en"?(en||hi):hi;
  }
  async function prepareBilingualOptions(){
   const pending=questions.filter(q=>Array.isArray(q.options)&&q.options.length===4&&(!Array.isArray(q.options_en)||q.options_en.length!==4||q.options_en.some(v=>!v||/[\u0900-\u097F]/.test(String(v)))));
