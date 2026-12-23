@@ -3113,9 +3113,9 @@ Object.assign(window,{setUnit,setPYQs,showAnalysis,setLang,changePage,showWrong,
       if(!button)return;
       const actions=window.__mppscQuizActions;
       let action=null,label=button.id;
-      if(/^unit(?:[1-9]|10)Btn$/.test(button.id)){const n=Number(button.id.replace('unit','').replace('Btn',''));action=()=>actions&&actions.selectUnit(n);}
-      else if(button.id==='pyqBtn')action=()=>actions&&actions.selectPYQs();
-      else if(button.id==='analysisBtn')action=()=>actions&&actions.selectAnalysis();
+      if(/^unit(?:[1-9]|10)Btn$/.test(button.id)){const n=Number(button.id.replace('unit','').replace('Btn',''));action=()=>{if(typeof window.setUnit==='function')return window.setUnit(n);if(actions&&typeof actions.selectUnit==='function')return actions.selectUnit(n);throw new Error('Unit loader is not ready');};}
+      else if(button.id==='pyqBtn')action=()=>{if(typeof window.setPYQs==='function')return window.setPYQs();if(actions&&typeof actions.selectPYQs==='function')return actions.selectPYQs();};
+      else if(button.id==='analysisBtn')action=()=>{if(typeof window.showAnalysis==='function')return window.showAnalysis();if(actions&&typeof actions.selectAnalysis==='function')return actions.selectAnalysis();};
       if(!action)return;
       ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
       try{Promise.resolve(action()).catch(error=>{console.error('[MPPSC IQ] '+label+' open failed:',error);const box=root.querySelector('#questions');if(box)box.innerHTML='<div class="unit-empty">प्रश्न लोड नहीं हो पाए। कृपया दोबारा प्रयास करें।</div>';});}
