@@ -86,11 +86,28 @@ function shuffleArray(items){const a=items.slice();for(let i=a.length-1;i>0;i--)
 async function shuffleCurrentUnit(){await loadQuestionBankAdditions().catch(()=>{});const base=UNIT_DATA_MAP[activeUnit]||[];if(!base.length){alert('इस यूनिट में अभी प्रश्न उपलब्ध नहीं हैं।');return;}isMixedMode=false;isUnitShuffled=true;DATA=shuffleArray(base.map((q,i)=>({...q,__unit:activeUnit,__qid:`${activeUnit}:${i}`})));resetQuizState();updateUnitButtons(activeUnit);document.querySelector('.title').textContent='MPPSC PRE 2027 | UNIT '+String(activeUnit).padStart(2,'0')+' | SHUFFLE PRACTICE';render();window.scrollTo({top:0,behavior:'auto'});}
 async function mixAllUnits(){await loadQuestionBankAdditions().catch(()=>{});const available=Object.entries(UNIT_DATA_MAP).filter(([,items])=>Array.isArray(items)&&items.length);if(!available.length){alert('अभी किसी यूनिट में प्रश्न उपलब्ध नहीं हैं।');return;}const combined=[];for(const [unit,items] of available){for(let i=0;i<items.length;i++)combined.push({...items[i],__unit:Number(unit),__qid:`${unit}:${i}`});}DATA=shuffleArray(combined);activeUnit=0;isMixedMode=true;isUnitShuffled=false;resetQuizState();updateUnitButtons(0);document.querySelector('.title').textContent='MPPSC PRE 2027 | ALL UNITS | MIXED PRACTICE';render();window.scrollTo({top:0,behavior:'auto'});} 
 
-function languagePart(value,target){const raw=String(value??'').trim();if(!raw)return '';const parts=raw.split(/\s*\/\s*/).map(x=>x.trim()).filter(Boolean);if(target==='hi'){const found=parts.find(x=>/[\u0900-\u097F]/.test(x));return found||(/^[^/]+$/.test(raw)&&/[\u0900-\u097F]/.test(raw)?raw:'');}const found=parts.find(x=>/[A-Za-z]/.test(x)&&!/[\u0900-\u097F]/.test(x));return found||(parts.length===1&&/[A-Za-z]/.test(raw)&&!/[\u0900-\u097F]/.test(raw)?raw:'');}
+function languagePart(value,target){
+ const raw=String(value??'').trim();if(!raw)return '';
+ const parts=raw.split(/\s*\/\s*/).map(x=>x.trim()).filter(Boolean);
+ if(target==='hi'){
+  const found=parts.find(x=>/[\u0900-\u097F]/.test(x));
+  return found||(/[\u0900-\u097F]/.test(raw)&&!/[A-Za-z]/.test(raw)?raw:'');
+ }
+ const found=parts.find(x=>/[A-Za-z]/.test(x)&&!/[\u0900-\u097F]/.test(x));
+ return found||(/[A-Za-z]/.test(raw)&&!/[\u0900-\u097F]/.test(raw)?raw:'');
+}
 function cleanLang(s,l){const v=String(s??'');const picked=languagePart(v,l);return (picked||v).replace(/Correct answer:/gi,l==='hi'?'सही उत्तर:':'Correct answer:').replace(/सही उत्तर:/g,l==='hi'?'सही उत्तर:':'Correct answer:').trim()}
 function englishOnly(s){return languagePart(s,'en');}
-function localizedQuestion(q,target){const candidates=target==='hi'?[q?.q,q?.en,q?.question_hi,q?.question_en]:[q?.en,q?.q,q?.question_en,q?.question_hi];for(const candidate of candidates){const picked=languagePart(candidate,target);if(picked)return picked;}return String(target==='hi'?(q?.q||q?.en||''):(q?.en||q?.q||'')).trim();}
-function localizedOption(q,index,target){const raw=Array.isArray(q?.options)?q.options[index]:'';const alternate=target==='hi'?(Array.isArray(q?.options_hi)?q.options_hi[index]:''):(Array.isArray(q?.options_en)?q.options_en[index]:'');return languagePart(raw,target)||languagePart(alternate,target)||String(raw||alternate||'').trim();}
+function localizedQuestion(q,target){
+ const candidates=target==='hi'?[q?.q,q?.question_hi,q?.en,q?.question_en]:[q?.en,q?.question_en,q?.q,q?.question_hi];
+ for(const candidate of candidates){const picked=languagePart(candidate,target);if(picked)return picked;}
+ return '';
+}
+function localizedOption(q,index,target){
+ const raw=Array.isArray(q?.options)?q.options[index]:'';
+ const alternate=target==='hi'?(Array.isArray(q?.options_hi)?q.options_hi[index]:''):(Array.isArray(q?.options_en)?q.options_en[index]:'');
+ return languagePart(raw,target)||languagePart(alternate,target)||'';
+}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function updateLanguageControls(){
  const b=document.getElementById('langToggleBtn');
@@ -356,12 +373,12 @@ function render(){
 
   const separateLang=(isMixedMode?q.__unit===6:activeUnit===6)||idx>=1400;
   
-  const questionText=localizedQuestion(q,lang);
-  questionText=String(questionText).replace(/^(?:(?:प्रश्न|Question|Q)\s*\.?\s*\d+\s*\.?\s*)+/i,'');
+  let questionText=localizedQuestion(q,lang);
+  questionText=String(questionText|| (lang==='hi'?'हिंदी अनुवाद उपलब्ध नहीं':'English translation pending')).replace(/^(?:(?:प्रश्न|Question|Q)\s*\.?\s*\d+\s*\.?\s*)+/i,'');
   const isPairQuestion=/(युग्म|सुमेलित|मिलान|match(?:ing)?|correctly matched|incorrectly matched)/i.test(questionText);
   const optionRows=opts.map((o,k)=>{
    const raw=String(o??'');
-   const shown=localizedOption(q,k,lang)||(lang==='en'?'Translation pending':'');
+   const shown=localizedOption(q,k,lang)||(lang==='hi'?'हिंदी अनुवाद उपलब्ध नहीं':'Translation pending');
    let cls=chosen!==undefined&&k===q.answer?'correct':'';
    if(chosen===k&&k!==q.answer)cls='wrong';
    return {k,shown,cls};
