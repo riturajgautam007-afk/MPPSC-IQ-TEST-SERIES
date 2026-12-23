@@ -447,7 +447,8 @@ function render(){
  }
  const title='Q.';
  document.getElementById('questions').innerHTML=indices.map(idx=>{
-  const q=DATA[idx],chosen=answers[idx],opts=q.options||[];
+  try{
+  const q=DATA[idx]||{},chosen=answers[idx],opts=Array.isArray(q.options)?q.options:[];
   if(q.__deleted){return revisionAdmin?'<section class="card" style="border:1px dashed #d59a50"><b>यह प्रश्न विद्यार्थियों से छिपाया गया है · UNIT '+Number(q.__unit||activeUnit)+'</b><div class="revision-question-actions"><button type="button" class="revision-q-action" onclick="restoreRevisionQuestion('+Number(q.__unit||activeUnit)+','+Number(String(q.__qid||'').split(':').pop())+')">↶ Restore</button></div></section>':'';}
 
   const separateLang=(isMixedMode?q.__unit===6:activeUnit===6)||idx>=1400;
@@ -475,6 +476,11 @@ function render(){
   const saved=revisionBookmarkExists(sourceUnit,sourceIndex);
   const actions=`<div class="revision-question-actions"><button type="button" class="revision-q-action ${saved?'saved':''}" onclick="toggleRevisionBookmark(${sourceUnit},${sourceIndex},this)">${saved?'🔖✓ बुकमार्क किया':'🔖 बुकमार्क'}</button><button type="button" class="revision-q-action report-question-icon" title="प्रश्न रिपोर्ट करें" aria-label="प्रश्न रिपोर्ट करें" onclick="reportRevisionQuestion(${sourceUnit},${sourceIndex})">⚑</button>${revisionAdmin?'<button type="button" class="revision-q-action" onclick="editRevisionQuestion('+sourceUnit+','+sourceIndex+')">✎ एडिट / सेव</button><button type="button" class="revision-q-action" onclick="deleteRevisionQuestion('+sourceUnit+','+sourceIndex+')">🗑 डिलीट</button>':''}</div>`;
   const explanationText=lang==='hi'?(q.explanation||''):(englishOnly(q.explanation_en)||englishOnly(q.explanation));const explanationHTML=explanationText?`<div class="explanation-box"><b>${lang==='hi'?'व्याख्या':'Explanation'}:</b> ${esc(explanationText)}</div>`:'';return `<section class="card" id="qcard-${idx}"><div class="qtext">${cardTitle}. ${esc(visibleQuestion)}</div>${tableOverrideHTML||structured.table||legacyMatch}${options}${explanationHTML}${actions}</section>`;
+  }catch(questionRenderError){
+   console.error('[MPPSC IQ] Question render failed at index '+idx,questionRenderError,DATA[idx]);
+   const fallback=DATA[idx]&&typeof DATA[idx]==='object'?String(DATA[idx].q||DATA[idx].en||'प्रश्न लोड नहीं हो पाया'): 'प्रश्न लोड नहीं हो पाया';
+   return `<section class="card" id="qcard-${idx}"><div class="qtext">${esc(fallback)}</div><div class="review-note">इस प्रश्न को दिखाने में समस्या आई है। बाकी प्रश्न उपलब्ध हैं।</div></section>`;
+  }
  }).join('');
  const wrongBtn=document.querySelector('.bottom button[onclick="showWrong()"]');if(wrongBtn){wrongBtn.textContent=reviewMode?`Next Wrong ${reviewPos+1}/${reviewIds.length}`:`Wrong (${wrong})`;wrongBtn.style.display=unitWrongMode?'none':'';}if(unitWrongMode){['backBtn','nextBtn'].forEach(id=>{const b=document.getElementById(id);if(b)b.style.display='none';});const mb=document.querySelector('.mixbar');if(mb)mb.style.display='none';}
 
