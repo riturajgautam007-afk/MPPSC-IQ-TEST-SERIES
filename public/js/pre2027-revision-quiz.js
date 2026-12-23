@@ -535,12 +535,16 @@ async function deleteRevisionQuestionAt(displayIndex){
   alert('इस प्रश्न की सही यूनिट और मूल क्रमांक नहीं मिल पाया। कृपया यूनिट को दोबारा खोलकर हटाएँ।');
   return;
  }
- return deleteRevisionQuestion(unit,index);
+ const visibleText=String(q.q||q.en||'').trim();
+ const visibleNumberMatch=visibleText.match(/^(?:प्रश्न\\s*)?(?:Q\\s*)?(\\d{1,5})\\s*[.)।:-]/i);
+ const displayNumber=visibleNumberMatch?Number(visibleNumberMatch[1]):index+1;
+ return deleteRevisionQuestion(unit,index,displayNumber);
 }
-async function deleteRevisionQuestion(unit,index){
+async function deleteRevisionQuestion(unit,index,displayNumber){
  unit=Number(unit);index=Number(index);
  if(!Number.isInteger(unit)||unit<1||unit>10||!Number.isInteger(index)||index<0){alert('प्रश्न की यूनिट/पहचान नहीं मिल पाई। कृपया पेज रीफ्रेश करके पुनः प्रयास करें।');return;}
- if(!revisionAdmin||!confirm('UNIT '+String(unit).padStart(2,'0')+' · प्रश्न क्रमांक '+(index+1)+' को विद्यार्थियों से हटाएँ/छिपाएँ?'))return;
+ const shownNumber=Number.isInteger(Number(displayNumber))&&Number(displayNumber)>0?Number(displayNumber):index+1;
+ if(!revisionAdmin||!confirm('UNIT '+String(unit).padStart(2,'0')+' · प्रश्न क्रमांक '+shownNumber+' को विद्यार्थियों से हटाएँ/छिपाएँ?'))return;
  try{await revisionApi('/admin/question-bank/'+unit+'/'+index+'/delete',{method:'POST',body:JSON.stringify({bankVersion:(UNIT_DATA_MAP[unit]||[])[index]?._bankVersion||''})});alert('प्रश्न विद्यार्थियों से छिपा दिया गया।');location.reload();}catch(e){alert(e.message);}
 }
 async function restoreRevisionQuestion(unit,index){
