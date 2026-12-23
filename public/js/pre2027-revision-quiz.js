@@ -11,7 +11,7 @@ function loadQuestionBankAdditions(){
   const bilingual=await revisionApi('/bilingual-question-bank').catch(()=>null);
   if(bilingual&&bilingual.ok&&Array.isArray(bilingual.questions)){
    const grouped={};
-   for(const item of bilingual.questions){const unit=Number(item.unit);if(![1,2,3,5,6,7,8,9,10].includes(unit))continue;(grouped[unit]??=[]).push({q:String(item.q||''),en:String(item.en||''),options:Array.isArray(item.options)?item.options:[],options_en:Array.isArray(item.options_en)?item.options_en:[],answer:Number(item.answer),explanation:String(item.explanation||''),explanation_en:String(item.explanation_en||''),translation_status:String(item.translation_status||'done'),_bankVersion:'bilingual-v8'});}
+   for(const item of bilingual.questions){const unit=Number(item.unit);if(![1,2,3,5,6,7,8,9,10].includes(unit))continue;(grouped[unit]??=[]).push({q:String(item.q||''),en:String(item.en||''),options:Array.isArray(item.options)?item.options:[],options_en:Array.isArray(item.options_en)?item.options_en:[],answer:Number(item.answer),explanation:String(item.explanation||''),explanation_en:String(item.explanation_en||''),translation_status:String(item.translation_status||'done'),_bankVersion:String(item._bankVersion||bilingual.bankVersion||'')});}
    for(const unit of [1,2,3,5,6,7,8,9,10])if(Array.isArray(grouped[unit])&&grouped[unit].length)UNIT_DATA_MAP[unit]=grouped[unit];
   }
   const payload=await revisionApi('/question-bank-overrides');
@@ -515,11 +515,11 @@ async function editRevisionQuestion(unit,index){
  const answerText=prompt('सही उत्तर का अक्षर लिखें (A/B/C/D):','ABCD'[Number(q.answer)]||'A');if(answerText===null)return;
  const answer='ABCD'.indexOf(answerText.trim().toUpperCase());if(answer<0)return alert('सही उत्तर A, B, C या D होना चाहिए।');
  const explanation=prompt('व्याख्या (वैकल्पिक):',q.explanation||'');if(explanation===null)return;
- try{await revisionApi('/admin/question-bank/'+unit+'/'+index,{method:'PUT',body:JSON.stringify({q:question,options,answer,explanation,en:q.en||''})});alert('प्रश्न अपडेट हो गया। पेज रिफ्रेश किया जा रहा है।');location.reload();}catch(e){alert(e.message);}
+ try{await revisionApi('/admin/question-bank/'+unit+'/'+index,{method:'PUT',body:JSON.stringify({q:question,options,answer,explanation,en:q.en||'',options_en:q.options_en||[],explanation_en:q.explanation_en||'',bankVersion:q._bankVersion||''})});alert('प्रश्न अपडेट हो गया। पेज रिफ्रेश किया जा रहा है।');location.reload();}catch(e){alert(e.message);}
 }
 async function deleteRevisionQuestion(unit,index){
  if(!revisionAdmin||!confirm('क्या इस प्रश्न को विद्यार्थियों के लिए हटाना/छिपाना है?'))return;
- try{await revisionApi('/admin/question-bank/'+unit+'/'+index+'/delete',{method:'POST',body:'{}'});alert('प्रश्न विद्यार्थियों से छिपा दिया गया।');location.reload();}catch(e){alert(e.message);}
+ try{await revisionApi('/admin/question-bank/'+unit+'/'+index+'/delete',{method:'POST',body:JSON.stringify({bankVersion:(UNIT_DATA_MAP[unit]||[])[index]?._bankVersion||''})});alert('प्रश्न विद्यार्थियों से छिपा दिया गया।');location.reload();}catch(e){alert(e.message);}
 }
 async function restoreRevisionQuestion(unit,index){
  if(!revisionAdmin||!confirm('क्या इस प्रश्न को फिर से प्रकाशित करना है?'))return;
