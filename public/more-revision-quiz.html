@@ -55,7 +55,7 @@ body.dark{--paper:#0d1825;--ink:#e8eef5;--muted:#a7b5c3;--line:#2a3c50;color:var
   return en?hi+" / "+en:hi;
  }
  async function prepareBilingualOptions(){
-  const pending=questions.filter(q=>Array.isArray(q.options)&&q.options.length===4&&(!Array.isArray(q.options_en)||q.options_en.length!==4||q.options_en.some(v=>!v||/[\u0900-\u097F]/.test(String(v)))));
+  const pending=questions.filter(q=>Array.isArray(q.options)&&q.options.length===4&&(!String(q.en||"").trim()||!Array.isArray(q.options_en)||q.options_en.length!==4||q.options_en.some(v=>!v||/[\u0900-\u097F]/.test(String(v)))));
   for(let start=0;start<pending.length;start+=3){
    await Promise.allSettled(pending.slice(start,start+3).map(async q=>{
     const existing=Array.isArray(q.options_en)?q.options_en.slice():[];
@@ -65,10 +65,12 @@ body.dark{--paper:#0d1825;--ink:#e8eef5;--muted:#a7b5c3;--line:#2a3c50;color:var
      const parts=String(v||"").split(/\s*\/\s*/);
      return parts.find(x=>/[A-Za-z]/.test(x)&&!/[\u0900-\u097F]/.test(x))||"";
     });
-    if(englishOptions.every(Boolean)){q.options_en=englishOptions;return;}
-    const response=await fetch("/api/translate-question",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},cache:"no-store",body:JSON.stringify({question:String(q.q||"").split(/\s*\/\s*/)[0],options:q.options.map(v=>String(v||"").split(/\s*\/\s*/)[0]),explanation:""})});
+    if(String(q.en||"").trim()&&englishOptions.every(Boolean)){q.options_en=englishOptions;return;}
+    const response=await fetch("/api/translate-question",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},cache:"no-store",body:JSON.stringify({question:String(q.en||q.q||"").split(/\s*\/\s*/)[0],options:q.options.map(v=>String(v||"").split(/\s*\/\s*/)[0]),explanation:""})});
     if(!response.ok)throw Error("Translation API "+response.status);
-    const data=await response.json();if(Array.isArray(data.options)&&data.options.length===4)q.options_en=data.options.map(String);
+    const data=await response.json();
+    if(!String(q.en||"").trim()&&data.question)q.en=String(data.question);
+    if(Array.isArray(data.options)&&data.options.length===4)q.options_en=data.options.map(String);
    }));
   }
   render();
