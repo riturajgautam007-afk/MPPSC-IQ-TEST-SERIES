@@ -476,7 +476,7 @@ function render(){
   const tableOverrideHTML=q.table_data&&Array.isArray(q.table_data.headers)&&Array.isArray(q.table_data.rows)?`<div class="match-table-wrap statement-table-wrap"><table class="match-table statement-table"><thead><tr>${q.table_data.headers.map(x=>`<th>${esc(x)}</th>`).join('')}</tr></thead><tbody>${q.table_data.rows.map(row=>`<tr>${row.map(cell=>`<td>${esc(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'';
   const visibleQuestion=structured.table?(structured.intro||title):questionText;
   const cardTitle=isMixedMode?`UNIT ${String(q.__unit).padStart(2,'0')} · ${title} ${idx+1}`:`${title} ${idx+1}`;
-  const sourceUnit=Number(q.__unit||activeUnit||0),sourceIndex=Number(String(q.__qid||`${sourceUnit}:${idx}`).split(':').pop());
+  const unitCandidate=Number(q.__unit||activeUnit),sourceUnit=Number.isInteger(unitCandidate)&&unitCandidate>=1&&unitCandidate<=10?unitCandidate:Number(activeUnit||2);const qidPart=String(q.__qid||'').split(':').pop();const parsedSourceIndex=qidPart!==''?Number(qidPart):Number(idx);const sourceIndex=Number.isInteger(parsedSourceIndex)&&parsedSourceIndex>=0?parsedSourceIndex:Math.max(0,Number(idx)||0);
   const saved=revisionBookmarkExists(sourceUnit,sourceIndex);
   const actions=`<div class="revision-question-actions"><button type="button" class="revision-q-action ${saved?'saved':''}" onclick="toggleRevisionBookmark(${sourceUnit},${sourceIndex},this)">${saved?'🔖✓ बुकमार्क किया':'🔖 बुकमार्क'}</button><button type="button" class="revision-q-action report-question-icon" title="प्रश्न रिपोर्ट करें" aria-label="प्रश्न रिपोर्ट करें" onclick="reportRevisionQuestion(${sourceUnit},${sourceIndex})">⚑</button>${revisionAdmin?'<button type="button" class="revision-q-action" onclick="editRevisionQuestion('+sourceUnit+','+sourceIndex+')">✎ एडिट / सेव</button><button type="button" class="revision-q-action" onclick="deleteRevisionQuestion('+sourceUnit+','+sourceIndex+')">🗑 डिलीट</button>':''}</div>`;
   const explanationText=lang==='hi'?(q.explanation||''):(englishOnly(q.explanation_en)||englishOnly(q.explanation));const explanationHTML=explanationText?`<div class="explanation-box"><b>${lang==='hi'?'व्याख्या':'Explanation'}:</b> ${esc(explanationText)}</div>`:'';return `<section class="card" id="qcard-${idx}"><div class="qtext">${cardTitle}. ${esc(visibleQuestion)}</div>${tableOverrideHTML||structured.table||legacyMatch}${options}${explanationHTML}${actions}</section>`;
@@ -518,7 +518,9 @@ async function editRevisionQuestion(unit,index){
  try{await revisionApi('/admin/question-bank/'+unit+'/'+index,{method:'PUT',body:JSON.stringify({q:question,options,answer,explanation,en:q.en||'',options_en:q.options_en||[],explanation_en:q.explanation_en||'',bankVersion:q._bankVersion||''})});alert('प्रश्न अपडेट हो गया। पेज रिफ्रेश किया जा रहा है।');location.reload();}catch(e){alert(e.message);}
 }
 async function deleteRevisionQuestion(unit,index){
- if(!revisionAdmin||!confirm('क्या इस प्रश्न को विद्यार्थियों के लिए हटाना/छिपाना है?'))return;
+ unit=Number(unit);index=Number(index);
+ if(!Number.isInteger(unit)||unit<1||unit>10||!Number.isInteger(index)||index<0){alert('प्रश्न की यूनिट/पहचान नहीं मिल पाई। कृपया पेज रीफ्रेश करके पुनः प्रयास करें।');return;}
+ if(!revisionAdmin||!confirm('UNIT '+String(unit).padStart(2,'0')+' · प्रश्न क्रमांक '+(index+1)+' को विद्यार्थियों से हटाएँ/छिपाएँ?'))return;
  try{await revisionApi('/admin/question-bank/'+unit+'/'+index+'/delete',{method:'POST',body:JSON.stringify({bankVersion:(UNIT_DATA_MAP[unit]||[])[index]?._bankVersion||''})});alert('प्रश्न विद्यार्थियों से छिपा दिया गया।');location.reload();}catch(e){alert(e.message);}
 }
 async function restoreRevisionQuestion(unit,index){
