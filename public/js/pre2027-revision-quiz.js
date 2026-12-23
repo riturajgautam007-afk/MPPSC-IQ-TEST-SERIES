@@ -142,6 +142,7 @@ async function shuffleCurrentUnit(){await loadQuestionBankAdditions().catch(()=>
 async function mixAllUnits(){await loadQuestionBankAdditions().catch(()=>{});const available=Object.entries(UNIT_DATA_MAP).filter(([,items])=>Array.isArray(items)&&items.length);if(!available.length){alert('अभी किसी यूनिट में प्रश्न उपलब्ध नहीं हैं।');return;}const combined=[];for(const [unit,items] of available){for(let i=0;i<items.length;i++)combined.push({...items[i],__unit:Number(unit),__qid:`${unit}:${i}`});}DATA=shuffleArray(combined);activeUnit=0;isMixedMode=true;isUnitShuffled=false;resetQuizState();updateUnitButtons(0);document.querySelector('.title').textContent='MPPSC PRE 2027 | ALL UNITS | MIXED PRACTICE';render();window.scrollTo({top:0,behavior:'auto'});} 
 
 function cleanLang(s,l){let v=String(s??'');if(l==='hi'){v=v.replace(/\s*\/\s*[^/\n]+/g,'');v=v.replace(/Correct answer:/gi,'सही उत्तर:');}else{v=v.replace(/सही उत्तर:/g,'Correct answer:');v=v.replace(/([^\n/]+)\s*\/\s*/g,'');}return v.trim()}
+function selectQuizLanguage(primary,secondary,l){const source=String(primary||'').trim()||String(secondary||'').trim();if(!source)return '';const parts=source.split(/\s*\/\s*|\r?\n+/).map(x=>x.trim()).filter(Boolean);if(l==='hi'){const hit=parts.find(x=>/[\u0900-\u097F]/.test(x));return cleanLang(hit||source,'hi')}const hit=parts.find(x=>/[A-Za-z]/.test(x)&&!/[\u0900-\u097F]/.test(x));return cleanLang(hit||source,'en')}
 function englishOnly(s){const v=String(s??'').trim();if(!v)return '';const parts=v.split(/\s*\/\s*/);const found=parts.find(x=>/[A-Za-z]/.test(x)&&!/[\u0900-\u097F]/.test(x));if(found)return found.trim();return /[A-Za-z]/.test(v)&&!/[\u0900-\u097F]/.test(v)?v:'';}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function updateLanguageControls(){
@@ -451,18 +452,15 @@ function render(){
 
   const separateLang=(isMixedMode?q.__unit===6:activeUnit===6)||idx>=1400;
   
-  const questionSource=lang==='hi'?(q.q||q.en):(englishOnly(q.en)||englishOnly(q.q));
-  const questionParts=String(questionSource??'').split(/\s*\/\s*/);
-  let questionText=lang==='hi'?(questionParts[0]||questionSource):(questionSource||'English version उपलब्ध नहीं');
+  const questionSource=lang==='hi'?selectQuizLanguage(q.q,q.en,'hi'):selectQuizLanguage(q.en,q.q,'en');
+  let questionText=questionSource||(lang==='hi'?'प्रश्न उपलब्ध नहीं':'English version उपलब्ध नहीं');
   questionText=String(questionText).replace(/^(?:(?:प्रश्न|Question|Q)\s*\.?\s*\d+\s*\.?\s*)+/i,'');
   const isPairQuestion=/(युग्म|सुमेलित|मिलान|match(?:ing)?|correctly matched|incorrectly matched)/i.test(questionText);
   const optionRows=opts.map((o,k)=>{
-   const raw=String(o??'').trim(),parts=raw.split(/\s*\/\s*/);
-   const hindi=parts.find(part=>/[\u0900-\u097F]/.test(part))||raw;
+   const raw=String(o??'').trim();
    const storedEnglish=Array.isArray(q.options_en)?String(q.options_en[k]||'').trim():'';
-   const english=englishOnly(storedEnglish)||parts.find(part=>/[A-Za-z]/.test(part)&&!/[\u0900-\u097F]/.test(part))||'';
-   // Match the selected language in the main Unit quiz; bilingual display is only for More topic quizzes.
-   const shown=lang==='hi'?cleanLang(raw,'hi'):(english||englishOnly(raw)||raw);
+   // Always render one language only: Hindi from options, English from options_en (with a safe fallback).
+   const shown=lang==='hi'?selectQuizLanguage(raw,storedEnglish,'hi'):selectQuizLanguage(storedEnglish,raw,'en');
    let cls=chosen!==undefined&&k===q.answer?'correct':'';
    if(chosen===k&&k!==q.answer)cls='wrong';
    return {k,shown,cls};
