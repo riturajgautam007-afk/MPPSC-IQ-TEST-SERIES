@@ -400,26 +400,24 @@ function parseQuestionText(raw){
  const lines=clean.split("\n"),blocks=[];let current=[];
  const qhead=/^\s*(?:(?:प्रश्न|question|q)\s*#?\s*\d+\s*[.):：-]|प्रश्न\s*संख्या\s*\d+)/i;
  const ans=/(?:^|\n|\s)(?:उत्तर|सही\s*(?:उत्तर|विकल्प)|ans(?:wer)?|correct\s*answer)\s*[:：=–—-]*\s*(?:विकल्प\s*)?\(?\s*[A-D]\s*\)?/im;
- const opt=/\(\s*([A-D])\s*\)|(?:^|\s)([A-D])\s*[).:：-]/gim;
- lines.forEach(line=>{const explicit=qhead.test(line);const bare=/^\s*\d+\s*[.)]\s*\S/.test(line)&&current.join("\n").trim()&&ans.test(current.join("\n"))&&[..."ABCD"].every(ch=>new RegExp("\\("+ch+"\\)|(?:^|\\s)"+ch+"\\s*[).:：-]","im").test(current.join("\n")));if((explicit||bare)&&current.join("\n").trim()){blocks.push(current.join("\n"));current=[];}current.push(line);});
+ lines.forEach(line=>{const explicit=qhead.test(line),previous=current.join("\n").trim(),bare=/^\s*\d+\s*[.)]\s*\S/.test(line)&&previous&&ans.test(previous)&&/\(\s*A\s*\)/i.test(previous);if((explicit||bare)&&previous){blocks.push(previous);current=[];}current.push(line);});
  if(current.join("\n").trim())blocks.push(current.join("\n"));
  const valid=[],invalid=[],duplicates=[],seen=new Set();
- const answerRe=/(?:^|\s)(?:उत्तर|सही\s*(?:उत्तर|विकल्प)|उत्तर\s*कुंजी|\bans(?:wer)?\b|\bcorrect\s*(?:answer|option)\b|सही\s*जवाब)\s*(?:है\s*)?[:：=–—-]*\s*(?:विकल्प\s*)?\(?\s*([A-D])(?:\s*[)\]])?/imu;
- const optionRe=/^\s*(?:\(\s*([A-D])\s*\)|([A-D])\s*[).:：-])\s*/gim;
- const splitPair=s=>{const m=String(s||"").trim().match(/^([\s\S]*?)\s+\/\s+([\s\S]+)$/);return m?{hi:m[1].trim(),en:m[2].trim()}:{hi:String(s||"").trim(),en:""};};
+ const answerRe=/(?:^|\s)(?:उत्तर|सही\s*(?:उत्तर|विकल्प)|उत्तर\s*कुंजी|\bans(?:wer)?\b|\bcorrect\s*(?:answer|option)\b|सही\s*जवाब)\s*(?:है\s*)?[:：=–—-]*\s*(?:विकल्प\s*)?\(?\s*([A-D])\s*\)?/imu;
+ const optionRe=/\(\s*([A-D])\s*\)\s*/g;
+ const splitPair=s=>{const value=String(s||"").trim(),slash=value.match(/^([\s\S]*?)\s+\/\s+([\s\S]+)$/);if(slash)return {hi:slash[1].trim(),en:slash[2].trim()};const bilingual=value.match(/^([\s\S]*?[?।])\s+([A-Z][\s\S]*)$/);return bilingual?{hi:bilingual[1].trim(),en:bilingual[2].trim()}:{hi:value,en:""};};
  blocks.forEach((source,index)=>{
   const h=source.match(/^\s*(?:(?:प्रश्न|question|q)\s*#?\s*(\d+)|प्रश्न\s*संख्या\s*(\d+)|(\d+)\s*[.)])/i),number=h&&(h[1]||h[2]||h[3])||String(index+1);
-  const block=source.replace(/^\s*(?:(?:प्रश्न|question|q)\s*#?\s*\d+\s*[.):：-]|प्रश्न\s*संख्या\s*\d+|\d+\s*[.)])\s*/i,"").trim();
-  const answer=answerRe.exec(block);if(!answer){invalid.push({number,reason:"सही उत्तर नहीं मिला (A/B/C/D)"});return;}
-  const area=block.slice(0,answer.index),marks=[...area.matchAll(optionRe)],letter=m=>(m[1]||m[2]||"").toUpperCase();
-  const stem=(marks.length?area.slice(0,marks[0].index):"").trim(),enMatch=/(?:^|\n)\s*(?:English|EN)\s*[:：-]\s*([\s\S]*)$/i.exec(stem),pair=splitPair(enMatch?stem.slice(0,enMatch.index).trim():stem);
-  const options=["A","B","C","D"].map(ch=>{const i=marks.findIndex(m=>letter(m)===ch);if(i<0)return "";return area.slice(marks[i].index+marks[i][0].length,marks[i+1]?.index??area.length).replace(/\s+/g," ").trim();});
+  const block=source.replace(/^\s*(?:(?:प्रश्न|question|q)\s*#?\s*\d+\s*[.):：-]|प्रश्न\s*संख्या\s*\d+|\d+\s*[.)])\s*/i,"").trim(),answer=answerRe.exec(block);
+  if(!answer){invalid.push({number,reason:"सही उत्तर नहीं मिला (A/B/C/D)"});return;}
+  const area=block.slice(0,answer.index),marks=[...area.matchAll(optionRe)],stem=(marks.length?area.slice(0,marks[0].index):area).trim(),pair=splitPair(stem);
+  const options=["A","B","C","D"].map(ch=>{const i=marks.findIndex(m=>m[1].toUpperCase()===ch);return i<0?"":area.slice(marks[i].index+marks[i][0].length,marks[i+1]?.index??area.length).replace(/\s+/g," ").trim();});
   if(!pair.hi){invalid.push({number,reason:"प्रश्न का टेक्स्ट नहीं मिला"});return;}
-  if(marks.length!==4||options.some(v=>!v)||["A","B","C","D"].some(ch=>marks.filter(m=>letter(m)===ch).length!==1)){invalid.push({number,reason:"चारों विकल्प A/B/C/D नहीं मिले"});return;}
+  if(marks.length!==4||options.some(v=>!v)||["A","B","C","D"].some(ch=>marks.filter(m=>m[1].toUpperCase()===ch).length!==1)){invalid.push({number,reason:"चारों विकल्प (A), (B), (C), (D) नहीं मिले"});return;}
   const op=options.map(splitPair),key=pair.hi.normalize("NFKC").toLowerCase().replace(/\s+/g," ").trim();
   if(seen.has(key)){duplicates.push({number,question:pair.hi});return;}seen.add(key);
   const exp=splitPair(block.slice(answer.index+answer[0].length).replace(/^\s*(?:व्याख्या|स्पष्टीकरण|explanation)\s*[:：-]?\s*/i,"").trim());
-  valid.push({question_hi:pair.hi,question_en:enMatch?enMatch[1].trim():pair.en,options:op.map(v=>v.hi),options_en:op.map(v=>v.en),correct_index:"ABCD".indexOf(answer[1].toUpperCase()),explanation:exp.hi,explanation_en:exp.en});
+  valid.push({question_hi:pair.hi,question_en:pair.en,options:op.map(v=>v.hi),options_en:op.map(v=>v.en),correct_index:"ABCD".indexOf(answer[1].toUpperCase()),explanation:exp.hi,explanation_en:exp.en});
  });
  return {valid,invalid,duplicates,total:blocks.length};
 }
