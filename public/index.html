@@ -3332,6 +3332,33 @@ if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.se
 </script><script>
 window.selectedNotesCategory=window.selectedNotesCategory||"";
 async function loadGeneralStudies(){const host=$('generalStudiesList');if(!paid()){host.innerHTML='<div class="notice">अध्ययन सामग्री देखने के लिए सक्रिय Paid Membership आवश्यक है।</div>';return}host.innerHTML='<div class="empty" role="status">अध्ययन सामग्री लोड हो रही है…</div>';const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),15000);try{resources=await api('/resources?refresh='+Date.now(),{signal:controller.signal,cache:'no-store'});window.selectedNotesCategory="";renderGeneralStudies()}catch(e){const msg=e.name==='AbortError'?'सर्वर से जवाब मिलने में अधिक समय लग रहा है। इंटरनेट जाँचकर दोबारा प्रयास करें।':(e.message||'अध्ययन सामग्री लोड नहीं हो सकी।');host.innerHTML='<div class="empty" style="padding:20px;text-align:center"><div style="margin-bottom:10px">'+esc(msg)+'</div><button class="btn" type="button" onclick="loadGeneralStudies()">↻ दोबारा लोड करें</button></div>';console.error('Notes resources load failed',e)}finally{clearTimeout(timer)}}
+// Explicit More → Notes PDF routing guard: bypass stale inline/fallback handlers.
+(function(){
+ const list=document.getElementById('generalStudiesList');
+ if(!list||list.dataset.pdfRouteGuard==='1')return;
+ list.dataset.pdfRouteGuard='1';
+ list.addEventListener('click',function(ev){
+  const btn=ev.target.closest('button[onclick*="openGeneralStudyResource"],button[data-fallback-open]');
+  if(!btn)return;
+  let id=btn.dataset.fallbackOpen;
+  if(!id){const m=(btn.getAttribute('onclick')||'').match(/openGeneralStudyResource\((\d+)\)/);if(m)id=m[1];}
+  if(!id)return;
+  const item=(Array.isArray(resources)?resources:[]).find(v=>Number(v.id)===Number(id));
+  if(!item)return;
+  const type=String(item.resource_type||'pdf').toLowerCase();
+  if(type!=='pdf'&&type!=='application/pdf')return;
+  ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
+  try{
+   const section=document.getElementById('generalstudies');
+   section?.classList.add('notes-reading-mode');
+   const view=document.getElementById('notesContentView');if(view){view.hidden=true;view.innerHTML='';}
+   list.hidden=true;
+   const cats=document.getElementById('notesCategoryButtons');if(cats)cats.hidden=true;
+   window.showPdfDebug?.('More → Notes click captured. PDF id='+item.id+'; file='+String(item.file_path||''));
+   window.openMppscNotesPdf(item,item.title);
+  }catch(err){window.showPdfDebug?.('More Notes click error: '+(err.message||err));}
+ },true);
+})();
 function renderGeneralStudies(){
  const q=($('generalStudiesSearch').value||'').trim().toLocaleLowerCase('hi');
  const rows=resources.filter(x=>(window.notesMoreOnly?String(x.unit||'').toLowerCase()==='more-notes':String(x.unit||'').toLowerCase()!=='more-notes')&&(String(x.title||'')+' '+String(x.category||'')+' '+String(x.unit||'')).toLocaleLowerCase('hi').includes(q));
