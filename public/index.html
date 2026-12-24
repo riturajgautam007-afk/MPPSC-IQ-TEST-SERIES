@@ -3348,8 +3348,9 @@ function renderGeneralStudies(){
 async function openMppscNotesPdf(resource,title){
  try{window.showPdfDebug('PDF viewer function reached. Resource: '+(resource&&resource.title||title||'unknown')+'; path: '+(resource&&resource.file_path||'missing'));}catch(e){}
  const root=document.getElementById('mppscNotesPdfOverlay');
- if(!root)return;
- root.hidden=false;root.style.display='flex';document.body.style.overflow='hidden';try{window.showPdfDebug('PDF overlay opened; checking PDF.js and file request…');}catch(e){}
+ if(!root){try{window.showPdfDebug('ERROR: PDF overlay element not found');}catch(e){}return;}
+ if(root.parentElement!==document.body)document.body.appendChild(root);
+ root.removeAttribute('hidden');root.style.setProperty('display','flex','important');root.style.setProperty('visibility','visible','important');root.style.setProperty('opacity','1','important');root.style.position='fixed';root.style.inset='0';root.style.zIndex='2147483647';document.body.style.overflow='hidden';try{window.showPdfDebug('More → Notes: PDF overlay forced visible; checking PDF.js and file request…');}catch(e){}
  const status=root.querySelector('[data-pdf-status]'),canvas=root.querySelector('canvas'),scroll=root.querySelector('[data-pdf-scroll]');
  root.querySelector('[data-pdf-title]').textContent=title||'Notes PDF';
  status.textContent='PDF लोड हो रही है…';
