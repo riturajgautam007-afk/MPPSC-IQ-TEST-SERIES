@@ -1410,7 +1410,13 @@ body.admin-inside-open{overflow:hidden!important}
 .noti-item b{display:block;font-size:13px;line-height:1.45;margin-bottom:4px}.noti-item span{display:block;font-size:12px;line-height:1.5;opacity:.82}.noti-item small{display:block;margin-top:6px;font-size:10px;opacity:.65}
 .noti-empty{padding:28px 12px;text-align:center;color:var(--muted,#778195);font-size:13px}
 @media(max-width:480px){.notification-bell{width:38px;height:38px;font-size:18px}#notificationPanel{right:8px;top:calc(55px + env(safe-area-inset-top))}}
-</style></head><body><div class="app">
+</style></head><div id="mppscNotesPdfOverlay" hidden style="position:fixed;inset:0;z-index:2147483000;background:#071124;color:#f8fafc;padding:8px;display:none;flex-direction:column">
+ <style>#mppscNotesPdfOverlay:not([hidden]){display:flex!important}#mppscNotesPdfOverlay *{box-sizing:border-box}#mppscNotesPdfOverlay [data-pdf-scroll]{flex:1;min-height:0;overflow:auto;display:flex;justify-content:center;align-items:flex-start;background:#0e1d3a;border-radius:9px;padding:8px;touch-action:pan-x pan-y}#mppscNotesPdfOverlay canvas{max-width:none;background:#fff;border-radius:4px}#mppscNotesPdfOverlay button{border:1px solid #ffffff30;background:#0e1d3a;color:#fff;border-radius:7px;padding:7px 9px;font-size:12px;font-weight:700}#mppscNotesPdfOverlay [data-pdf-head]{display:flex;align-items:center;gap:8px;padding:5px 0 9px;border-bottom:1px solid #ffffff25}#mppscNotesPdfOverlay [data-pdf-title]{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:800}#mppscNotesPdfOverlay [data-pdf-controls]{display:flex;justify-content:center;align-items:center;gap:5px;flex-wrap:wrap;padding:8px 0}#mppscNotesPdfOverlay [data-pdf-page]{min-width:78px;text-align:center;font-size:12px}#mppscNotesPdfOverlay [data-pdf-status]{font-size:11px;text-align:center;color:#cbd5e1;padding:7px 0 2px}</style>
+ <div data-pdf-head><b data-pdf-title>PDF Notes</b><button type="button" onclick="closeMppscNotesPdf()">बंद करें ✕</button></div>
+ <div data-pdf-controls><button data-pdf-prev>◀ पिछला</button><span data-pdf-page>Page 0 / 0</span><button data-pdf-next>अगला ▶</button><button data-pdf-minus>−</button><button data-pdf-plus>＋</button></div>
+ <div data-pdf-scroll><canvas></canvas></div><div data-pdf-status>सुरक्षित PDF व्यूअर</div>
+</div>
+<body><div class="app">
 <header class="top"><div class="logo" aria-label="IQ">IQ</div><div class="brand">MPPSC IQ<small>PRE 2027 · महाअभ्यास 2.0</small></div><button class="notification-bell" id="notificationBell" type="button" aria-label="सूचनाएँ" aria-expanded="false">🔔<span id="notificationBadge" hidden>0</span></button><button class="topbtn" id="themeBtn" title="Theme">☾</button><a class="topbtn" id="studentLogout" href="/api/auth/logout" onclick="try{sessionStorage.setItem('mppsc_iq_logged_out','1')}catch(e){}" style="text-decoration:none;font-size:13px">Logout</a></header>
 <main class="content">
 <section class="view active" id="home"><div class="hero"><div class="eyebrow">LET'S PREPARE · MPPSC IQ</div><h1>आपकी सफलता की तैयारी</h1><p>MPPSC PRE 2027 · महाअभ्यास 2.0</p></div>
@@ -3163,7 +3169,7 @@ window.loadGeneralStudies = async function(){
   const draw=(cat)=>{const rows=data.filter(x=>(String(x.category||x.unit||'अन्य').trim()||'अन्य')===cat);host.innerHTML=rows.length?rows.map(x=>'<div class="listitem row between"><div><b>'+esc(x.title)+'</b><small>'+esc(String(x.resource_type||'PDF').toUpperCase())+'</small></div><button class="btn" type="button" data-fallback-open="'+Number(x.id)+'">खोलें</button></div>').join(''):'<div class="empty">इस विषय में सामग्री नहीं है।</div>';};
   if(bar){bar.querySelectorAll('[data-fallback-cat]').forEach(b=>b.onclick=()=>draw(b.dataset.fallbackCat));}
   if(cats.length)draw(cats[0]);else host.innerHTML='<div class="empty">अभी कोई प्रकाशित अध्ययन सामग्री उपलब्ध नहीं है।</div>';
-  host.onclick=ev=>{const b=ev.target.closest('[data-fallback-open]');if(!b)return;const x=data.find(v=>Number(v.id)===Number(b.dataset.fallbackOpen));if(!x)return;const view=document.getElementById('notesContentView');if(!view)return;view.hidden=false;host.hidden=true;document.getElementById('generalstudies').classList.add('notes-reading-mode');const type=String(x.resource_type||'pdf').toLowerCase();let content='';if(type==='text'){
+  host.onclick=ev=>{const b=ev.target.closest('[data-fallback-open]');if(!b)return;const x=data.find(v=>Number(v.id)===Number(b.dataset.fallbackOpen));if(!x)return;const view=document.getElementById('notesContentView');if(!view)return;view.hidden=false;host.hidden=true;document.getElementById('generalstudies').classList.add('notes-reading-mode');const type=String(x.resource_type||'pdf').toLowerCase();let content='';if(type==='pdf'||type==='application/pdf'){openMppscNotesPdf(x,x.title);}\n if(type==='text'){
  const cssId='textNotesPremiumStyle';
  if(!document.getElementById(cssId)){const st=document.createElement('style');st.id=cssId;st.textContent=`.text-note-premium{width:100%;max-width:100%;padding:8px 0 14px;background:#0b111b;color:#e6eaf0;font-size:16px;line-height:1.72}.text-note-premium .tn-section{margin:12px 0;padding:11px 14px;border:1.5px solid #b99545;border-radius:12px;background:linear-gradient(135deg,#17263b,#101a2a);color:#f7d77e;font-weight:900;box-shadow:0 5px 18px rgba(0,0,0,.28)}.text-note-premium .tn-table-wrap{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0 16px;border:1.5px solid #b99545;border-radius:13px;background:#111b2a;box-shadow:0 7px 22px rgba(0,0,0,.32)}.text-note-premium table{width:100%;min-width:100%;border-collapse:separate;border-spacing:0;table-layout:auto;background:#111b2a;color:#e6eaf0;border:0}.text-note-premium th{padding:12px 13px;background:linear-gradient(135deg,#213a59,#14263e);color:#ffdc82;text-align:left;font-size:15px;font-weight:900;border-right:1px solid #8f7139;border-bottom:1px solid #8f7139}.text-note-premium th:first-child{width:58px;min-width:58px;text-align:center}.text-note-premium td{padding:12px 13px;vertical-align:top;background:#121e2e;color:#e6eaf0;font-weight:500;border-right:1px solid #66552f;border-bottom:1px solid #66552f}.text-note-premium tr:nth-child(even) td{background:#18263a}.text-note-premium td:first-child{width:58px;min-width:58px;text-align:center;color:#d9bd75;font-weight:600;font-variant-numeric:tabular-nums}.text-note-premium td:last-child,.text-note-premium th:last-child{border-right:0}.text-note-premium tr:last-child td{border-bottom:0}.text-note-premium strong,.text-note-premium b{color:#ffdf83!important;font-weight:900!important}.text-note-premium strong{color:#f2ca68;font-weight:850}.text-note-premium .tn-empty{height:5px}
 .text-note-premium.tn-merge-pick-mode td,.text-note-premium.tn-merge-pick-mode th{cursor:pointer}.text-note-premium .tn-merge-selected{outline:3px solid #ffd84f!important;outline-offset:-3px;background:#51421c!important}
@@ -3336,7 +3342,57 @@ function renderGeneralStudies(){
  const selected=rows.filter(x=>(String(x.category||x.unit||'अन्य').trim()||'अन्य')===window.selectedNotesCategory);
  $('generalStudiesList').innerHTML=selected.length?'<div class="notes-list-heading"><b>'+esc(window.selectedNotesCategory)+'</b><span>'+selected.length+' सामग्री</span></div>'+selected.map(x=>'<div class="listitem row between"><div><b>'+esc(x.title)+'</b><small>'+esc(String(x.resource_type||'pdf').toUpperCase())+' · '+esc(x.category||x.unit||'अन्य')+'</small></div><button class="btn" type="button" onclick="openGeneralStudyResource('+Number(x.id)+')">खोलें</button></div>').join(''):cats.length?'<div class="empty">इस Category में अभी सामग्री नहीं है।</div>':'<div class="empty">अभी Notes उपलब्ध नहीं हैं। Admin Panel से PDF, Text या HTML Notes Publish करें।</div>';
 }
-function openGeneralStudyResource(id){
+
+// In-app PDF.js viewer: renders each PDF page to canvas, fits phones, and overlays a per-user watermark.
+async function openMppscNotesPdf(resource,title){
+ const root=document.getElementById('mppscNotesPdfOverlay');
+ if(!root)return;
+ root.hidden=false;document.body.style.overflow='hidden';
+ const status=root.querySelector('[data-pdf-status]'),canvas=root.querySelector('canvas'),scroll=root.querySelector('[data-pdf-scroll]');
+ root.querySelector('[data-pdf-title]').textContent=title||'Notes PDF';
+ status.textContent='PDF लोड हो रही है…';
+ const tg=window.Telegram?.WebApp;
+ try{tg?.BackButton?.show();}catch(e){}
+ try{
+  if(!window.pdfjsLib){
+   await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=resolve;s.onerror=()=>reject(Error('PDF Viewer लोड नहीं हो सका'));document.head.appendChild(s);});
+  }
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const response=await fetch('/uploads/'+encodeURIComponent(resource.file_path||''),{cache:'no-store',credentials:'same-origin'});
+  if(!response.ok)throw Error('PDF फ़ाइल नहीं मिली ('+response.status+')');
+  const doc=await pdfjsLib.getDocument({data:await response.arrayBuffer()}).promise;
+  let pageNum=1,zoom=1,rendering=false,queued=null;
+  const user=tg?.initDataUnsafe?.user;
+  const label=user?.id?('ID:'+user.id+' • '+(user.username?'@'+user.username:(user.first_name||'Student'))):'MPPSC IQ • STUDY NOTES';
+  const draw=async(n)=>{
+   if(rendering){queued=n;return;}rendering=true;
+   try{
+    const page=await doc.getPage(n),base=page.getViewport({scale:1}),dpr=Math.min(devicePixelRatio||1,2);
+    const fit=Math.max(220,scroll.clientWidth-20)/base.width;
+    const vp=page.getViewport({scale:fit*zoom*dpr});
+    canvas.width=Math.ceil(vp.width);canvas.height=Math.ceil(vp.height);
+    canvas.style.width=Math.ceil(vp.width/dpr)+'px';canvas.style.height=Math.ceil(vp.height/dpr)+'px';
+    const ctx=canvas.getContext('2d');await page.render({canvasContext:ctx,viewport:vp}).promise;
+    ctx.save();ctx.globalAlpha=.15;ctx.fillStyle='#14233d';ctx.font='bold '+Math.max(14,Math.round(canvas.width*.022))+'px sans-serif';ctx.textAlign='center';ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(-.42);
+    const sx=Math.max(210,canvas.width*.42),sy=Math.max(110,canvas.height*.16);
+    for(let y=-canvas.height;y<=canvas.height;y+=sy)for(let x=-canvas.width;x<=canvas.width;x+=sx)ctx.fillText(label,x,y);
+    ctx.restore();pageNum=n;root.querySelector('[data-pdf-page]').textContent='Page '+pageNum+' / '+doc.numPages;scroll.scrollTop=0;
+   }finally{rendering=false;if(queued!==null){const next=queued;queued=null;draw(next);}}
+  };
+  root._pdf={draw,get page(){return pageNum;},get pages(){return doc.numPages;},get zoom(){return zoom;},set zoom(v){zoom=Math.max(.7,Math.min(2.4,v));}};
+  root.querySelector('[data-pdf-prev]').onclick=()=>pageNum>1&&draw(pageNum-1);
+  root.querySelector('[data-pdf-next]').onclick=()=>pageNum<doc.numPages&&draw(pageNum+1);
+  root.querySelector('[data-pdf-minus]').onclick=()=>{zoom=Math.max(.7,zoom-.2);draw(pageNum);};
+  root.querySelector('[data-pdf-plus]').onclick=()=>{zoom=Math.min(2.4,zoom+.2);draw(pageNum);};
+  await draw(1);status.textContent='Watermark सक्रिय • '+label;
+ }catch(e){status.textContent='PDF नहीं खुल सकी: '+(e.message||'त्रुटि');}
+}
+function closeMppscNotesPdf(){
+ const root=document.getElementById('mppscNotesPdfOverlay');if(!root)return;
+ root.hidden=true;document.body.style.overflow='';root._pdf=null;
+ try{window.Telegram?.WebApp?.BackButton?.hide();}catch(e){}
+}
+\nfunction openGeneralStudyResource(id){
  const x=resources.find(v=>Number(v.id)===Number(id));if(!x)return;
  const host=$('notesContentView'),type=String(x.resource_type||'pdf').toLowerCase();
  window.activeTextNoteId=Number(x.id);
@@ -3344,7 +3400,7 @@ function openGeneralStudyResource(id){
  if(type==='text')body='<div id="textNoteContent" class="text-note-premium"></div>';
  else if(type==='html'){body='<div id="htmlNoteContent" style="width:100%;max-width:100%;min-width:0;overflow:visible"></div>';}
 
- else body='<div class="pdf-note-view" style="width:100%;height:calc(100dvh - 150px);min-height:65vh;margin:0;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:#fff"><iframe title="'+esc(x.title)+'" src="/uploads/'+encodeURIComponent(x.file_path||'')+'" loading="eager" style="display:block;width:100%;height:100%;min-height:65vh;border:0;background:#fff" allow="fullscreen"></iframe></div>';
+ else body='<div class="pdf-note-placeholder" style="padding:20px;text-align:center;color:var(--muted)">PDF Viewer खुल रहा है…</div>';
  document.getElementById('generalstudies').classList.add('notes-reading-mode');const canEditText=type==='text';const canEditHtml=type==='html';const canEditNote=canEditText||canEditHtml;const editTools=canEditNote?'<button class="tn-tool-btn" type="button" onclick="window.toggleNotesEditMode()">EDIT</button><button class="tn-tool-btn" type="button" onclick="window.toggleNotesDeleteMode()">DELETE</button><button class="tn-tool-btn tn-save-btn" type="button" onclick="window.saveTextNote()">SAVE</button>'+(canEditText?'<button class="tn-tool-btn" type="button" onmousedown="event.preventDefault()" onclick="window.toggleNoteBold()">B</button><button class="tn-tool-btn" type="button" onmousedown="event.preventDefault()" onclick="window.toggleNoteItalic()">I</button><button class="tn-tool-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteHeading()">H</button><button class="tn-tool-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteAddRowAbove()">Row ↑</button><button class="tn-tool-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteAddRowBelow()">Row ↓</button><button class="tn-tool-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteDeleteCurrentRow()">Delete Row</button><button class="tn-tool-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteMoveCurrentRow(-1)">Move Row ↑</button><button class="tn-tool-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteMoveCurrentRow(1)">Move Row ↓</button><button class="tn-tool-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteAddColumnLeft()">Column ←</button><button class="tn-tool-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteAddColumnRight()">Column →</button><button class="tn-tool-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteDeleteColumn()">Delete Column</button><button class="tn-tool-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteToggleMergeSelect()">Select Cells</button><button class="tn-tool-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteMergeCells()">Merge</button><button class="tn-tool-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteSplitCell()">Split</button><button class="tn-tool-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteDistributeColumns()">Distribute Columns</button><button class="tn-tool-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteDistributeRows()">Distribute Rows</button><button class="tn-tool-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteCellBackground()">Cell Color</button><button class="tn-tool-btn" type="button" onmousedown="event.preventDefault()" onclick="window.noteToggleTableBorder()">Table Border</button>':''):''; 
  host.innerHTML='<div class="tn-toolbar" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;overflow:visible"><button class="btn dark tn-tool-back" type="button" data-notes-back style="background:linear-gradient(135deg,#343d4c,#171d28)!important;border:1px solid #64748b!important;color:#fff!important;border-radius:11px!important;padding:9px 14px!important;font-size:14px!important;font-weight:800!important">← वापस</button>'+editTools+'</div>'+(type==='html'?'':'<h2 style="margin:14px 0 5px">'+esc(x.title)+'</h2><p class="muted">'+esc(x.category||x.unit||'Notes')+'</p>')+body;
 
