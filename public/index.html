@@ -3346,9 +3346,10 @@ function renderGeneralStudies(){
 
 // In-app PDF.js viewer: renders each PDF page to canvas, fits phones, and overlays a per-user watermark.
 async function openMppscNotesPdf(resource,title){
+ try{window.showPdfDebug('PDF viewer function reached. Resource: '+(resource&&resource.title||title||'unknown')+'; path: '+(resource&&resource.file_path||'missing'));}catch(e){}
  const root=document.getElementById('mppscNotesPdfOverlay');
  if(!root)return;
- root.hidden=false;root.style.display='flex';document.body.style.overflow='hidden';
+ root.hidden=false;root.style.display='flex';document.body.style.overflow='hidden';try{window.showPdfDebug('PDF overlay opened; checking PDF.js and file request…');}catch(e){}
  const status=root.querySelector('[data-pdf-status]'),canvas=root.querySelector('canvas'),scroll=root.querySelector('[data-pdf-scroll]');
  root.querySelector('[data-pdf-title]').textContent=title||'Notes PDF';
  status.textContent='PDF लोड हो रही है…';
