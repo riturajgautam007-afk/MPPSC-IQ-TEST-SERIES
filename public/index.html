@@ -3348,32 +3348,48 @@ function renderGeneralStudies(){
 async function openMppscNotesPdf(resource,title){
  const root=document.getElementById('mppscNotesPdfOverlay');
  if(!root)return;
- root.hidden=false;document.body.style.overflow='hidden';
+ root.hidden=false;root.style.display='flex';document.body.style.overflow='hidden';
  const status=root.querySelector('[data-pdf-status]'),canvas=root.querySelector('canvas'),scroll=root.querySelector('[data-pdf-scroll]');
  root.querySelector('[data-pdf-title]').textContent=title||'Notes PDF';
  status.textContent='PDF लोड हो रही है…';
+ canvas.width=1;canvas.height=1;canvas.style.width='1px';canvas.style.height='1px';
  const tg=window.Telegram?.WebApp;
  try{tg?.BackButton?.show();}catch(e){}
  try{
   if(!window.pdfjsLib){
-   await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=resolve;s.onerror=()=>reject(Error('PDF Viewer लोड नहीं हो सका'));document.head.appendChild(s);});
+   const sources=[
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
+    'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js'
+   ];
+   let loaded=false,lastError=null;
+   for(const src of sources){
+    try{await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;script.onload=resolve;script.onerror=()=>reject(new Error('PDF.js डाउनलोड नहीं हुआ'));document.head.appendChild(script);});if(window.pdfjsLib){loaded=true;break;}}catch(err){lastError=err;}
+   }
+   if(!loaded)throw lastError||new Error('PDF व्यूअर लाइब्रेरी उपलब्ध नहीं है');
   }
+  const url='/uploads/'+encodeURIComponent(resource.file_path||'');
+  const response=await fetch(url,{cache:'no-store',credentials:'same-origin'});
+  if(!response.ok)throw Error('PDF फ़ाइल सर्वर से नहीं मिली (HTTP '+response.status+')');
+  const bytes=new Uint8Array(await response.arrayBuffer());
+  if(bytes.length<5||bytes[0]!==37||bytes[1]!==80||bytes[2]!==68||bytes[3]!==70)throw Error('सर्वर से मिली फ़ाइल वैध PDF नहीं है। कृपया PDF दोबारा अपलोड करें।');
   pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-  const response=await fetch('/uploads/'+encodeURIComponent(resource.file_path||''),{cache:'no-store',credentials:'same-origin'});
-  if(!response.ok)throw Error('PDF फ़ाइल नहीं मिली ('+response.status+')');
-  const doc=await pdfjsLib.getDocument({data:await response.arrayBuffer()}).promise;
+  let doc;
+  try{doc=await pdfjsLib.getDocument({data:bytes}).promise;}
+  catch(workerError){doc=await pdfjsLib.getDocument({data:bytes,disableWorker:true}).promise;}
   let pageNum=1,zoom=1,rendering=false,queued=null;
   const user=tg?.initDataUnsafe?.user;
   const label=user?.id?('ID:'+user.id+' • '+(user.username?'@'+user.username:(user.first_name||'Student'))):'MPPSC IQ • STUDY NOTES';
   const draw=async(n)=>{
    if(rendering){queued=n;return;}rendering=true;
    try{
-    const page=await doc.getPage(n),base=page.getViewport({scale:1}),dpr=Math.min(devicePixelRatio||1,2);
-    const fit=Math.max(220,scroll.clientWidth-20)/base.width;
+    const page=await doc.getPage(n),base=page.getViewport({scale:1}),dpr=Math.min(window.devicePixelRatio||1,2);
+    const available=Math.max(240,(scroll.clientWidth||window.innerWidth)-32);
+    const fit=available/base.width;
     const vp=page.getViewport({scale:fit*zoom*dpr});
     canvas.width=Math.ceil(vp.width);canvas.height=Math.ceil(vp.height);
     canvas.style.width=Math.ceil(vp.width/dpr)+'px';canvas.style.height=Math.ceil(vp.height/dpr)+'px';
-    const ctx=canvas.getContext('2d');await page.render({canvasContext:ctx,viewport:vp}).promise;
+    const ctx=canvas.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height);
+    await page.render({canvasContext:ctx,viewport:vp}).promise;
     ctx.save();ctx.globalAlpha=.15;ctx.fillStyle='#14233d';ctx.font='bold '+Math.max(14,Math.round(canvas.width*.022))+'px sans-serif';ctx.textAlign='center';ctx.translate(canvas.width/2,canvas.height/2);ctx.rotate(-.42);
     const sx=Math.max(210,canvas.width*.42),sy=Math.max(110,canvas.height*.16);
     for(let y=-canvas.height;y<=canvas.height;y+=sy)for(let x=-canvas.width;x<=canvas.width;x+=sx)ctx.fillText(label,x,y);
@@ -3385,8 +3401,11 @@ async function openMppscNotesPdf(resource,title){
   root.querySelector('[data-pdf-next]').onclick=()=>pageNum<doc.numPages&&draw(pageNum+1);
   root.querySelector('[data-pdf-minus]').onclick=()=>{zoom=Math.max(.7,zoom-.2);draw(pageNum);};
   root.querySelector('[data-pdf-plus]').onclick=()=>{zoom=Math.min(2.4,zoom+.2);draw(pageNum);};
-  await draw(1);status.textContent='Watermark सक्रिय • '+label;
- }catch(e){status.textContent='PDF नहीं खुल सकी: '+(e.message||'त्रुटि');}
+  await draw(1);status.textContent='PDF खुल गई • '+doc.numPages+' पेज';
+ }catch(e){
+  status.textContent='PDF नहीं खुल सकी: '+(e.message||'त्रुटि');
+  console.error('MPPSC PDF viewer error:',e);
+ }
 }
 function closeMppscNotesPdf(){
  const root=document.getElementById('mppscNotesPdfOverlay');if(!root)return;
