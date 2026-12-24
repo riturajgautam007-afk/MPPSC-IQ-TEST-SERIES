@@ -338,7 +338,7 @@ app.post("/api/revision-content",requireAuth,requireAdmin,ar(async(q,s)=>{
 app.get("/api/resources",requireAuth,ar(async(_q,s)=>{const r=await db.query("SELECT id,title,unit,category,resource_type,content,file_path,published,created_at FROM resources WHERE published=TRUE ORDER BY category,id DESC");s.json(r.rows);}));
 app.get("/api/admin/resources",requireAuth,requireAdmin,ar(async(_q,s)=>{const r=await db.query("SELECT id,title,unit,category,resource_type,content,file_path,published,created_at FROM resources ORDER BY category,id DESC");s.json(r.rows);}));
 app.post("/api/resources",requireAuth,requireAdmin,upload.single("file"),ar(async(q,s)=>{
- const x=q.body||{},type=String(x.resource_type||"pdf").toLowerCase(),title=String(x.title||"").trim(),category=String(x.category||x.unit||"").trim();let content=String(x.content||"");
+ const x=q.body||{},type=String(x.resource_type||"pdf").toLowerCase(),title=String(x.title||"").trim(),category=String(x.category||x.unit||"").trim(),destination=String(x.destination||"main")==="more"?"more":"main";let content=String(x.content||"");
  if(!["pdf","text","html"].includes(type))return s.status(400).json({error:"PDF, Text या HTML चुनें"});
  if(!title||!category)return s.status(400).json({error:"शीर्षक और Category दोनों आवश्यक हैं"});
  if((type==="pdf"||type==="html")&&!q.file)return s.status(400).json({error:type==="html"?"HTML फाइल चुनें":"PDF फाइल चुनें"});
@@ -352,16 +352,16 @@ app.post("/api/resources",requireAuth,requireAdmin,upload.single("file"),ar(asyn
   filePath=Date.now()+"-"+path.basename(q.file.originalname).replace(/[^\\w.-]/g,"_");
   const {error}=await supabase.storage.from(bucket).upload(filePath,q.file.buffer,{contentType:"application/pdf",upsert:false});if(error)throw error;
  }
- const r=await db.query("INSERT INTO resources(title,unit,category,resource_type,content,file_path,published) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id",[title,category,category,type,type==="pdf"?"":content,filePath,x.published!=="false"]);
+ const r=await db.query("INSERT INTO resources(title,unit,category,resource_type,content,file_path,published) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id",[title,destination==="more"?"more-notes":category,category,type,type==="pdf"?"":content,filePath,x.published!=="false"]);
  s.status(201).json({id:r.rows[0].id});
 }));
 app.put("/api/admin/resources/:id",requireAuth,requireAdmin,ar(async(q,s)=>{
- const id=Number(q.params.id),x=q.body||{},title=String(x.title||"").trim(),category=String(x.category||"").trim(),type=String(x.resource_type||"").toLowerCase(),content=String(x.content||"");
+ const id=Number(q.params.id),x=q.body||{},title=String(x.title||"").trim(),category=String(x.category||"").trim(),destination=String(x.destination||"main")==="more"?"more":"main",type=String(x.resource_type||"").toLowerCase(),content=String(x.content||"");
  if(!Number.isInteger(id)||id<1)return s.status(400).json({error:"Resource ID गलत है"});
  if(!title||!category||!["pdf","text","html"].includes(type))return s.status(400).json({error:"शीर्षक, Category और प्रकार आवश्यक हैं"});
  if(type!=="pdf"&&!content.trim())return s.status(400).json({error:"Content खाली है"});
  if(content.length>1500000)return s.status(413).json({error:"Content अधिकतम 1.5 MB तक रखें"});
- const r=await db.query("UPDATE resources SET title=$1,unit=$2,category=$2,resource_type=$3,content=$4,published=$5 WHERE id=$6 RETURNING id",[title,category,type,type==="pdf"?"":content,x.published!==false,id]);
+ const r=await db.query("UPDATE resources SET title=$1,unit=$2,category=$3,resource_type=$4,content=$5,published=$6 WHERE id=$7 RETURNING id",[title,destination==="more"?"more-notes":category,category,type,type==="pdf"?"":content,x.published!==false,id]);
  if(!r.rowCount)return s.status(404).json({error:"Notes सामग्री नहीं मिली"});
  s.json({ok:true});
 }));
