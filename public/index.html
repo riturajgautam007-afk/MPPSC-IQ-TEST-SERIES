@@ -3416,6 +3416,13 @@ function closeMppscNotesPdf(){
  const x=resources.find(v=>Number(v.id)===Number(id));if(!x)return;
  const host=$('notesContentView'),type=String(x.resource_type||'pdf').toLowerCase();
  window.activeTextNoteId=Number(x.id);
+ if(type==='pdf'||type==='application/pdf'){
+  document.getElementById('generalstudies').classList.add('notes-reading-mode');
+  if(host){host.hidden=true;host.innerHTML='';}
+  $('generalStudiesList').hidden=true;$('notesCategoryButtons').hidden=true;
+  openMppscNotesPdf(x,x.title);
+  return;
+ }
  let body='';
  if(type==='text')body='<div id="textNoteContent" class="text-note-premium"></div>';
  else if(type==='html'){body='<div id="htmlNoteContent" style="width:100%;max-width:100%;min-width:0;overflow:visible"></div>';}
