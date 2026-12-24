@@ -3748,6 +3748,7 @@ function closeMppscNotesPdf(){
   });
   target.appendChild(content);
  }
+ if(type==='pdf'||type==='application/pdf'){openMppscNotesPdf(x,x.title);}
  host.hidden=false;$('generalStudiesList').hidden=true;$('notesCategoryButtons').hidden=true;
 }
 window.closeGeneralStudyResource=function(){const view=document.getElementById('notesContentView'),page=document.getElementById('generalstudies'),list=document.getElementById('generalStudiesList'),cats=document.getElementById('notesCategoryButtons');if(view){view.hidden=true;view.classList.remove('notes-html-view');if(view.parentElement)view.parentElement.classList.remove('notes-html-card');}if(page)page.classList.remove('notes-reading-mode');if(list)list.hidden=false;if(cats)cats.hidden=false;window.scrollTo({top:0,behavior:'instant'});};
