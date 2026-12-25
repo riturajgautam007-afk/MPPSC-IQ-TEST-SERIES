@@ -396,4 +396,12 @@ body .question,body .option,body .qno,body .meta,body .result,body .analysis,bod
 body .question{font-size:18px!important;font-weight:400!important;line-height:1.75!important;}
 body .option{font-size:15.5px!important;font-weight:400!important;line-height:1.65!important;}
 @media(max-width:600px){body .question{font-size:16.5px!important}body .option{font-size:15px!important}}
+</style><style id="mppsc-more-tiro-specificity-fix-v3">
+/* Outrank the older #questionCard typography rules that were overriding Tiro. */
+#questionCard .question,#questionCard .question *{font-family:'Tiro Devanagari Hindi',serif!important;font-style:normal!important;font-weight:400!important;}
+#questionCard .option,#questionCard .option *{font-family:'Tiro Devanagari Hindi',serif!important;font-style:normal!important;font-weight:400!important;}
+#questionCard .qno,#questionCard .feedback,#questionCard .feedback *,#questionCard .explain,#questionCard .explain *{font-family:'Tiro Devanagari Hindi',serif!important;}
+#questionCard .question{font-size:18px!important;line-height:1.75!important;}
+#questionCard .option{font-size:15.5px!important;line-height:1.65!important;}
+@media(max-width:600px){#questionCard .question{font-size:16.5px!important}#questionCard .option{font-size:15px!important}}
 </style></body></html>
