@@ -199,6 +199,24 @@ body.dark{background:radial-gradient(ellipse at 50% -10%,#1b3047 0%,#0d1825 60%,
 <style id="mppsc-topic-score-light-v1">
  .topic-item .topic-score{display:block!important;margin-top:5px!important;font-size:12px!important;font-weight:400!important;line-height:1.45!important;color:#8291a4!important}
  body.dark .topic-item .topic-score{color:#9eafc2!important}
+ </style><style id="mppsc-topic-card-compact-readable-v1">
+ .topic-list{gap:8px!important}
+ .topic-item{
+  min-height:0!important;padding:11px 13px!important;gap:9px!important;
+  border-radius:12px!important;border-left-width:4px!important;
+  box-shadow:0 2px 7px rgba(20,45,75,.035)!important;
+ }
+ .topic-item>span:first-child{min-width:0;flex:1}
+ .topic-item b{font-size:14px!important;line-height:1.5!important;font-weight:750!important}
+ .topic-item small{font-size:11px!important;line-height:1.4!important;margin-top:3px!important}
+ .topic-item .topic-score{font-size:11px!important;font-weight:400!important;margin-top:3px!important}
+ .topic-arrow{flex:0 0 26px!important;width:26px!important;height:26px!important;font-size:18px!important}
+ @media(max-width:600px){
+  .topic-list{gap:7px!important}
+  .topic-item{padding:10px 12px!important}
+  .topic-item b{font-size:14px!important}
+ }
+ body.dark .topic-item{box-shadow:none!important}
  </style></head>
 <body>
 <header class="top"><div class="topline"><button class="back" id="backBtn" type="button">← वापस</button><div class="heading"><b>MPPSC IQ · MORE REVISION</b><small id="unitTitle">अलग प्रश्न बैंक</small></div><button class="tool" id="langBtn" type="button">English</button><button class="tool" id="themeBtn" type="button">☾</button><button class="tool" id="mppscNotificationBell" type="button" aria-label="सूचनाएँ" aria-expanded="false">🔔</button></div></header>
