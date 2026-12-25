@@ -194,31 +194,22 @@ function toggleOneLinerMode(){oneLinerMode=!oneLinerMode;render();window.scrollT
 window.toggleOneLinerMode=toggleOneLinerMode;
 function choose(i,k){
  if(answers[i]!==undefined||reviewMode)return;
- currentIndex=i;answers[i]=k;recordPerformance(DATA[i],i,k);scheduleRevisionProgressSync();render();
+ const scrollRoot=document.scrollingElement||document.documentElement;
+ const savedScrollY=window.pageYOffset||scrollRoot.scrollTop||document.body.scrollTop||0;
+ currentIndex=i;
+ answers[i]=k;
+ recordPerformance(DATA[i],i,k);
+ scheduleRevisionProgressSync();
  clearTimeout(autoTimer);
- autoTimer=setTimeout(()=>{
-  const pageEnd=unitWrongMode?DATA.length:Math.min(Math.floor(i/PER)*PER+PER,DATA.length);
-  if(i+1>=pageEnd)return;
-  currentIndex=i+1;render();scheduleRevisionProgressSync();
-  const scrollNextQuestion=()=>{
-   const next=document.getElementById('qcard-'+currentIndex);
-   if(!next)return false;
-   const sticky=document.querySelector('.topsticky');
-   const offset=(sticky?sticky.getBoundingClientRect().height:0)+14;
-   const rect=next.getBoundingClientRect();
-   const target=Math.max(0,(window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0)+rect.top-offset);
-   const root=document.scrollingElement||document.documentElement;
-   try{window.scrollTo({top:target,behavior:'smooth'});}catch(e){}
-   try{root.scrollTop=target;}catch(e){}
-   try{document.documentElement.scrollTop=target;document.body.scrollTop=target;}catch(e){}
-   if(Math.abs(rect.top-offset)>30){
-    try{next.scrollIntoView({behavior:'smooth',block:'start'});}catch(e){try{next.scrollIntoView(true);}catch(_e){}}
-   }
-   return true;
-  };
-  requestAnimationFrame(()=>{if(!scrollNextQuestion())setTimeout(scrollNextQuestion,120);});
-  setTimeout(scrollNextQuestion,220);
- },420);
+ render();
+ // Re-rendering answer feedback must not move the learner to another question.
+ const restoreScroll=()=>{
+  try{window.scrollTo({top:savedScrollY,behavior:'auto'});}catch(e){}
+  try{scrollRoot.scrollTop=savedScrollY;}catch(e){}
+  try{document.body.scrollTop=savedScrollY;}catch(e){}
+ };
+ restoreScroll();
+ requestAnimationFrame(restoreScroll);
 }
 window.choose=choose;
 // Root-scoped delegated taps: works in the native portal and Android WebView.
