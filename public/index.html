@@ -4247,11 +4247,20 @@ document.addEventListener('click',e=>{
     setTimeout(function(){openWhenReady(attempt+1);},150);
     return;
    }
-   host.innerHTML='<div class="notice" role="alert"><strong>क्विज़ लोड नहीं हो सका।</strong><p>मुख्य क्विज़ इंजन उपलब्ध नहीं हुआ। कृपया Refresh करें।</p><button type="button" class="btn" onclick="location.reload()">↻ Refresh</button></div>';
-   console.error('[MPPSC IQ] Quiz loader unavailable after 4.5 seconds', {
+   console.error('[MPPSC IQ] Native quiz loader unavailable; opening standalone quiz inside Main App', {
     readyState:document.readyState,
     scripts:Array.from(document.scripts).map(function(x){return x.src||x.id||'inline';}).slice(-12)
    });
+   // Main App-only recovery: render the existing quiz page in an embedded,
+   // same-origin frame if the native inline loader is unavailable. The
+   // standalone quiz page and Mini App source are not modified.
+   var frame=document.createElement('iframe');
+   frame.title='MPPSC PRE 2027 Quiz';
+   frame.src='/pre2027-revision-quiz.html?embedded=mainapp&v=20261225';
+   frame.setAttribute('loading','eager');
+   frame.setAttribute('referrerpolicy','same-origin');
+   frame.style.cssText='display:block;width:100%;height:calc(100dvh - 190px);min-height:620px;border:0;border-radius:12px;background:#0b1728;';
+   host.replaceChildren(frame);
   }
   openWhenReady(0);
  }
