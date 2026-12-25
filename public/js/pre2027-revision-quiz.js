@@ -503,13 +503,23 @@ async function reportRevisionQuestion(unit,index){const q=(UNIT_DATA_MAP[unit]||
 
 async function editRevisionQuestion(unit,index){
  const q=(UNIT_DATA_MAP[unit]||[])[index];if(!q||!revisionAdmin)return;
- const question=prompt('प्रश्न संपादित करें:',q.q||'');if(question===null)return;
- const optionsText=prompt('चार विकल्प अलग-अलग लाइन में लिखें:',(q.options||[]).join('\n'));if(optionsText===null)return;
- const options=optionsText.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(options.length!==4)return alert('ठीक चार विकल्प अलग-अलग लाइन में लिखें।');
- const answerText=prompt('सही उत्तर का अक्षर लिखें (A/B/C/D):','ABCD'[Number(q.answer)]||'A');if(answerText===null)return;
- const answer='ABCD'.indexOf(answerText.trim().toUpperCase());if(answer<0)return alert('सही उत्तर A, B, C या D होना चाहिए।');
- const explanation=prompt('व्याख्या (वैकल्पिक):',q.explanation||'');if(explanation===null)return;
- try{await revisionApi('/admin/question-bank/'+unit+'/'+index,{method:'PUT',body:JSON.stringify({q:question,options,answer,explanation,en:q.en||'',options_en:q.options_en||[],explanation_en:q.explanation_en||'',bankVersion:q._bankVersion||''})});alert('प्रश्न अपडेट हो गया। पेज रिफ्रेश किया जा रहा है।');location.reload();}catch(e){alert(e.message);}
+ const editingEnglish=lang==='en';
+ const questionLabel=editingEnglish?'Edit English question:':'प्रश्न संपादित करें:';
+ const sourceQuestion=editingEnglish?(q.en||cleanLang(q.q||'','en')):(q.q||'');
+ const question=prompt(questionLabel,sourceQuestion);if(question===null)return;
+ const sourceOptions=editingEnglish
+  ?(Array.isArray(q.options_en)&&q.options_en.length===4?q.options_en:(q.options||[]).map(v=>cleanLang(v,'en')))
+  :(q.options||[]).map(v=>cleanLang(v,'hi'));
+ const optionsText=prompt(editingEnglish?'Enter four English options, one per line:':'चार विकल्प अलग-अलग लाइन में लिखें:',sourceOptions.join('\n'));if(optionsText===null)return;
+ const editedOptions=optionsText.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(editedOptions.length!==4)return alert(editingEnglish?'Enter exactly four options, one per line.':'ठीक चार विकल्प अलग-अलग लाइन में लिखें।');
+ const answerText=prompt(editingEnglish?'Correct answer (A/B/C/D):':'सही उत्तर का अक्षर लिखें (A/B/C/D):','ABCD'[Number(q.answer)]||'A');if(answerText===null)return;
+ const answer='ABCD'.indexOf(answerText.trim().toUpperCase());if(answer<0)return alert(editingEnglish?'Correct answer must be A, B, C or D.':'सही उत्तर A, B, C या D होना चाहिए।');
+ const explanationSource=editingEnglish?(q.explanation_en||''):(q.explanation||'');
+ const explanation=prompt(editingEnglish?'Explanation (optional):':'व्याख्या (वैकल्पिक):',explanationSource);if(explanation===null)return;
+ const payload=editingEnglish
+  ?{q:q.q||'',en:question,options:q.options||[],options_en:editedOptions,answer,explanation:q.explanation||'',explanation_en:explanation,bankVersion:q._bankVersion||''}
+  :{q:question,en:q.en||'',options:editedOptions,options_en:q.options_en||[],answer,explanation,explanation_en:q.explanation_en||'',bankVersion:q._bankVersion||''};
+ try{await revisionApi('/admin/question-bank/'+unit+'/'+index,{method:'PUT',body:JSON.stringify(payload)});alert(editingEnglish?'English question updated. Hindi version has been preserved.':'प्रश्न अपडेट हो गया। English version सुरक्षित रखा गया है। पेज रिफ्रेश किया जा रहा है।');location.reload();}catch(e){alert(e.message);}
 }
 async function deleteRevisionQuestionAt(displayIndex){
  const q=Array.isArray(DATA)?DATA[Number(displayIndex)]:null;
