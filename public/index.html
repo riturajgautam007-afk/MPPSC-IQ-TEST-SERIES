@@ -3391,6 +3391,11 @@ async function openMppscNotesPdf(resource,title){
  const tg=window.Telegram?.WebApp;
  try{tg?.BackButton?.show();}catch(e){}
  try{
+  // In Telegram Mini App, wait for the server-side Telegram session before requesting protected PDF bytes.
+  if(window.__MPPSC_TG_AUTH_PROMISE){
+   status.textContent='Telegram लॉगिन सत्यापित हो रहा है…';
+   await window.__MPPSC_TG_AUTH_PROMISE;
+  }
   if(!window.pdfjsLib){
    const sources=['/vendor/pdfjs/pdf.min.js'];
    let loaded=false,lastError=null;
@@ -3437,21 +3442,28 @@ async function openMppscNotesPdf(resource,title){
   await draw(1);status.textContent='PDF खुल गई • '+doc.numPages+' पेज';
  }catch(e){
   console.error('MPPSC PDF.js viewer error:',e);
-  // Native browser PDF viewer fallback for Android WebView / devices where PDF.js canvas rendering fails.
-  try{
-   const fallbackUrl='/uploads/'+encodeURIComponent(resource.file_path||'');
-   const frame=document.createElement('iframe');
-   frame.title=title||'PDF Notes';
-   frame.src=fallbackUrl;
-   frame.setAttribute('allow','fullscreen');
-   frame.style.cssText='display:block;width:100%;height:100%;min-height:65vh;border:0;background:#fff;border-radius:6px';
-   if(scroll){scroll.replaceChildren(frame);scroll.style.setProperty('display','block','important');scroll.style.setProperty('overflow','auto','important');}
-   if(canvas)canvas.style.display='none';
-   if(status)status.textContent='PDF ब्राउज़र व्यूअर में खोली जा रही है।';
-   try{window.showPdfDebug('PDF.js failed; native PDF fallback used: '+(e.message||e));}catch(_){}
-  }catch(fallbackError){
-   if(status)status.textContent='PDF नहीं खुल सकी: '+(fallbackError.message||e.message||'त्रुटि');
-   try{window.showPdfDebug('PDF viewer fallback error: '+(fallbackError.message||fallbackError));}catch(_){}
+  const inTelegram=!!(window.Telegram&&window.Telegram.WebApp);
+  // Telegram WebView often cannot render a PDF URL inside an iframe. Keep the in-app
+  // PDF.js surface visible there and report the real failure instead of showing white.
+  if(inTelegram){
+   if(canvas){canvas.style.display='block';canvas.width=1;canvas.height=1;canvas.style.width='1px';canvas.style.height='1px';}
+   if(status)status.textContent='PDF नहीं खुल सकी: '+(e.message||'अज्ञात त्रुटि')+' · दोबारा प्रयास करें।';
+   try{window.showPdfDebug('Telegram PDF viewer error: '+(e.stack||e.message||e));}catch(_){}
+  }else{
+   try{
+    const fallbackUrl='/uploads/'+encodeURIComponent(resource.file_path||'');
+    const frame=document.createElement('iframe');
+    frame.title=title||'PDF Notes';
+    frame.src=fallbackUrl;
+    frame.setAttribute('allow','fullscreen');
+    frame.style.cssText='display:block;width:100%;height:100%;min-height:65vh;border:0;background:#fff;border-radius:6px';
+    if(scroll){scroll.replaceChildren(frame);scroll.style.setProperty('display','block','important');scroll.style.setProperty('overflow','auto','important');}
+    if(canvas)canvas.style.display='none';
+    if(status)status.textContent='PDF ब्राउज़र व्यूअर में खोली जा रही है।';
+   }catch(fallbackError){
+    if(status)status.textContent='PDF नहीं खुल सकी: '+(fallbackError.message||e.message||'त्रुटि');
+   }
+   try{window.showPdfDebug('PDF.js error: '+(e.message||e));}catch(_){}
   }
  }
 }
