@@ -45,6 +45,72 @@ body.dark{--paper:#0d1825;--ink:#e8eef5;--muted:#a7b5c3;--line:#2a3c50;color:var
 .reviewrow.review-wrong small{color:#8d4651!important}.reviewrow.review-correct small{color:#356b4d!important}
 @media(max-width:600px){#questionCard .question{font-size:18px!important;line-height:1.78!important}#questionCard .option{font-size:15px!important;padding:12px!important}}
 </style>
+<style id="mppsc-more-unit-premium-v3">
+:root{--navy:#10243d;--blue:#194b78;--gold:#d7b45c;--ink:#172b45;--muted:#65768a;--line:#dce4ee;--paper:#f2f5f9;--green:#19784d;--red:#bd3448}
+body{background:radial-gradient(ellipse at 50% -12%,#e8eef7 0%,#f4f6fa 48%,#eef2f7 100%);font-family:Inter,'Noto Sans Devanagari',sans-serif}
+.top{background:linear-gradient(115deg,#0b1c32 0%,#173b61 58%,#10243d 100%);border-bottom:2px solid #c9a653;box-shadow:0 5px 20px rgba(9,28,49,.18);padding-top:calc(12px + env(safe-area-inset-top))}
+.heading b{font-family:Inter,'Noto Sans Devanagari',sans-serif;font-size:15px;font-weight:850;letter-spacing:.45px}.heading small{font-size:11px;letter-spacing:.15px}
+.back,.tool{border:1px solid rgba(225,194,119,.55);background:linear-gradient(145deg,rgba(255,255,255,.15),rgba(255,255,255,.06));box-shadow:inset 0 1px rgba(255,255,255,.12);border-radius:11px}
+main{padding-top:16px;padding-bottom:calc(34px + env(safe-area-inset-bottom))}
+.meta{align-items:center;margin:2px 1px 12px;font-size:12px;font-weight:750;color:#41536b}.meta span{padding:7px 10px;border:1px solid #dbe3ed;border-radius:999px;background:rgba(255,255,255,.82);box-shadow:0 2px 8px rgba(20,45,75,.04)}
+.track{height:8px;border:1px solid #d9e2ed;background:#e3eaf2;border-radius:999px;box-shadow:inset 0 1px 2px rgba(20,40,60,.07);margin-bottom:16px}.fill{border-radius:999px;background:linear-gradient(90deg,#b88c35,#f0d889 55%,#c69d45);box-shadow:0 0 10px rgba(207,169,82,.28)}
+#questionCard{position:relative;overflow:hidden;border:1px solid #dbe3ed;border-top:3px solid #c9a653;border-radius:19px;background:linear-gradient(160deg,#fff 0%,#fff 75%,#fbfcfe 100%);box-shadow:0 9px 26px rgba(22,48,78,.075);padding:clamp(17px,4vw,25px)}
+#questionCard .qno{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;margin-bottom:13px;border:1px solid #ead9aa;border-radius:999px;background:linear-gradient(135deg,#fff9e8,#f8edcb);color:#80601f;font:850 11px/1.3 Inter,'Noto Sans Devanagari',sans-serif;letter-spacing:.55px;text-transform:uppercase}
+#questionCard .question{font-family:'Noto Serif Devanagari',Georgia,serif!important;font-size:clamp(19px,2.5vw,23px)!important;font-weight:750!important;line-height:1.78!important;letter-spacing:.08px!important;color:#172b49!important;text-wrap:pretty}
+#questionCard .options{gap:11px;margin-top:21px}
+#questionCard .option{position:relative;min-height:54px;align-items:center;gap:12px;padding:13px 14px;border:1px solid #dce4ee;border-radius:14px;background:linear-gradient(145deg,#fff,#f8fafc);box-shadow:0 2px 7px rgba(25,49,75,.035);font-family:Inter,'Noto Sans Devanagari',sans-serif!important;font-size:clamp(15.5px,2vw,18px)!important;font-weight:550!important;line-height:1.62!important;transition:border-color .16s,background .16s,box-shadow .16s}
+#questionCard .option:not(:disabled):active{transform:scale(.992);border-color:#c6a04c;box-shadow:0 3px 10px rgba(176,137,48,.12)}
+#questionCard .letter{flex:0 0 30px;width:30px;height:30px;border:1px solid #dce4ed;border-radius:9px;background:#edf2f7;color:#294763;font:850 12px/1 Inter,sans-serif}
+#questionCard .option.correct{border:1.5px solid #26945e!important;background:linear-gradient(110deg,#e6f7ec,#f5fcf7)!important;color:#175b38!important;box-shadow:0 3px 12px rgba(32,135,81,.09)}
+#questionCard .option.correct .letter{background:#218a55!important;border-color:#218a55;color:#fff}
+#questionCard .option.wrong{border:1.5px solid #d84b5e!important;background:linear-gradient(110deg,#fff0f1,#fff8f8)!important;color:#8d2635!important;box-shadow:0 3px 12px rgba(190,45,62,.08)}
+#questionCard .option.wrong .letter{background:#c83b4e!important;border-color:#c83b4e;color:#fff}
+#questionCard.wrong-question{background:linear-gradient(145deg,#fff9f9,#fff0f1)!important;border:1.5px solid #efb8be!important;border-left:7px solid #c93649!important;box-shadow:0 7px 22px rgba(185,42,60,.10)!important}
+#questionCard.correct-question{background:linear-gradient(145deg,#f8fdf9,#edf8f1)!important;border:1.5px solid #b9dfc7!important;border-left:7px solid #238653!important;box-shadow:0 7px 22px rgba(35,134,83,.08)!important}
+#questionCard .feedback{display:none;margin-top:17px;padding:13px 14px;border:1px solid transparent;border-radius:13px;font-size:14px;font-weight:750;line-height:1.65}
+#questionCard .feedback.show{display:block;animation:moreFeedbackIn .2s ease-out}
+#questionCard .feedback.good{border-color:#b9dfc7;background:#eaf7ee;color:#185d39}
+#questionCard .feedback.bad{border-color:#edbdc3;background:#fff0f1;color:#912b39}
+@keyframes moreFeedbackIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.controls{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:4;display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:8px;margin:16px -2px 0;padding:9px;border:1px solid rgba(205,217,231,.9);border-radius:16px;background:rgba(247,249,252,.92);box-shadow:0 6px 22px rgba(17,39,64,.12);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.controls button{min-height:46px;border-radius:12px;font:800 13px/1.25 Inter,'Noto Sans Devanagari',sans-serif;box-shadow:0 2px 0 rgba(10,30,50,.08);transition:transform .15s,filter .15s}
+.controls button:active,.submit:active{transform:translateY(1px);filter:brightness(.97)}
+.controls .prev{border:1px solid #d6e0eb;background:linear-gradient(145deg,#fff,#eaf0f6);color:#29445d}
+.controls .next{border:1px solid #214e77;background:linear-gradient(145deg,#285f91,#153c65);color:#fff}
+.controls .submit{border:1px solid #1d704a;background:linear-gradient(145deg,#24945e,#12633e);color:#fff;min-height:46px;margin:0;padding:0 8px;font-size:13px}
+.result{margin-top:16px;border:1px solid #dbe3ed;border-top:3px solid #c9a653;border-radius:19px;background:linear-gradient(160deg,#fff,#fbfcfe);box-shadow:0 9px 26px rgba(22,48,78,.075);padding:clamp(16px,3vw,23px)}
+.result h2{font-family:'Noto Serif Devanagari',Georgia,serif;color:#183858;font-size:22px;font-weight:850}.result>p{line-height:1.65;color:#53657a;font-size:13px}
+.resultstat{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:15px 0}
+.resultstat div{padding:13px 4px;border:1px solid #e0e7ef;border-radius:13px;background:linear-gradient(145deg,#fff,#f0f4f8);text-align:center;font-size:11px;font-weight:700;color:#596b80;box-shadow:0 3px 10px rgba(25,49,75,.04)}
+.resultstat b{font:850 21px/1.2 Inter,sans-serif;color:#204d75;margin-bottom:4px}
+.result h3{font-size:16px;color:#203e5e;margin:20px 0 9px}
+.reviewrow{padding:13px!important;margin:9px 0!important;border:1px solid #dce4ed!important;border-radius:13px!important;background:#fff!important;line-height:1.6!important;box-shadow:0 2px 8px rgba(20,45,75,.035)}
+.reviewrow b{font-family:'Noto Serif Devanagari',Georgia,serif;font-size:14px;color:#213d5a;line-height:1.65}
+.reviewrow small{font-size:12px;line-height:1.6;color:#63758a!important}
+.reviewrow.review-wrong{background:linear-gradient(120deg,#fff0f1,#fff8f8)!important;border:1.5px solid #e8aab2!important;border-left:6px solid #c93649!important;color:#842b38!important}
+.reviewrow.review-correct{background:linear-gradient(120deg,#eff9f2,#f8fcf9)!important;border:1.5px solid #b5dcc3!important;border-left:6px solid #238653!important;color:#185a39!important}
+.reviewrow.review-wrong small{color:#8d4651!important}.reviewrow.review-correct small{color:#356b4d!important}
+.topic-list{gap:10px}.topic-item{padding:16px;border:1px solid #dbe3ed;border-left:4px solid #c9a653;border-radius:14px;background:linear-gradient(145deg,#fff,#f8fafc);box-shadow:0 4px 12px rgba(20,45,75,.045);transition:transform .15s,border-color .15s}.topic-item:active{transform:scale(.99);border-color:#c9a653}.topic-item b{font-family:'Noto Sans Devanagari',sans-serif;font-size:15px;font-weight:800;color:#203e5e}.topic-item small{font-size:11px;line-height:1.5}.topic-arrow{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:50%;background:#edf2f7;color:#204e78}
+.empty{padding:36px 16px}.empty b{color:#254766}
+@media(max-width:420px){main{padding-left:10px;padding-right:10px}.meta{font-size:11px}.meta span{padding:6px 8px}.controls{gap:6px;padding:7px}.controls button{font-size:12px;min-height:44px}.resultstat{gap:5px}.resultstat div{padding:11px 2px;font-size:10px}.resultstat b{font-size:19px}}
+body.dark{background:radial-gradient(ellipse at 50% -10%,#1b3047 0%,#0d1825 60%,#0b1420 100%)}
+.dark .top{background:linear-gradient(115deg,#091625,#173553 58%,#0b1b2d);border-bottom-color:#b99443}
+.dark .meta span{background:#172a40;border-color:#31465d;color:#d2deea}
+.dark #questionCard,.dark .result{background:linear-gradient(145deg,#172a40,#122338);border-color:#31465d;color:#e8eef5}
+.dark #questionCard .qno{background:#3a321f;border-color:#6f5c2b;color:#f0d68d}
+.dark #questionCard .question,.dark .reviewrow b{color:#e6edf6!important}
+.dark #questionCard .option{background:#1b3048;border-color:#354c64;color:#e8eef5}
+.dark #questionCard .option.correct{background:#153c2e!important;border-color:#2b9864!important;color:#d9f6e4!important}
+.dark #questionCard .option.wrong{background:#48232e!important;border-color:#c45667!important;color:#ffe0e4!important}
+.dark #questionCard.wrong-question{background:linear-gradient(145deg,#3a202b,#291b27)!important;border-color:#874453!important;border-left-color:#d65b6c!important}
+.dark #questionCard.correct-question{background:linear-gradient(145deg,#19372d,#142c28)!important;border-color:#386d53!important;border-left-color:#39a66e!important}
+.dark #questionCard .feedback.good{background:#163b2d;border-color:#2b7652;color:#c8f0d8}.dark #questionCard .feedback.bad{background:#45232d;border-color:#8d4555;color:#ffd9df}
+.dark .controls{background:rgba(15,31,48,.94);border-color:#30465e}.dark .controls .prev{background:#263c53;color:#e7eff8;border-color:#3a526b}.dark .controls .next{background:linear-gradient(145deg,#285f91,#153c65)}
+.dark .resultstat div{background:#1b3048;border-color:#344b63;color:#bdcbd9}.dark .resultstat b{color:#f0d17c}
+.dark .reviewrow{background:#172a40!important;border-color:#354b62!important}.dark .reviewrow.review-wrong{background:#3c202a!important;border-color:#824452!important}.dark .reviewrow.review-correct{background:#18372c!important;border-color:#386b52!important}.dark .reviewrow small{color:#bdcbd9!important}
+.dark .topic-item{background:linear-gradient(145deg,#172a40,#132438);border-color:#344b63;border-left-color:#b99443}.dark .topic-item b{color:#e6edf6}.dark .topic-arrow{background:#263b51;color:#f0d17c}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
 </head>
 <body>
 <header class="top"><div class="topline"><button class="back" id="backBtn" type="button">← वापस</button><div class="heading"><b>MPPSC IQ · MORE REVISION</b><small id="unitTitle">अलग प्रश्न बैंक</small></div><button class="tool" id="langBtn" type="button">English</button><button class="tool" id="themeBtn" type="button">☾</button><button class="tool" id="mppscNotificationBell" type="button" aria-label="सूचनाएँ" aria-expanded="false">🔔</button></div></header>
@@ -128,7 +194,7 @@ body.dark{--paper:#0d1825;--ink:#e8eef5;--muted:#a7b5c3;--line:#2a3c50;color:var
   $("questionCard").hidden=true;$("track").hidden=true;$("submitBtn").hidden=true;$("prevBtn").hidden=true;$("nextBtn").hidden=true;
   $("resultCard").hidden=false;
   $("progressText").textContent="टेस्ट सबमिट हो गया";$("scoreText").textContent="अंतिम स्कोर: "+score;
-  $("resultCard").innerHTML='<h2>टेस्ट परिणाम</h2><p><b>'+comparison+'</b>'+(previousScore===null?"":'<br><small>पिछला स्कोर: '+previousScore+' अंक · वर्तमान स्कोर: '+score+' अंक</small>')+'</p><div class="resultstat"><div><b>'+score+'</b>कुल अंक</div><div><b>'+correct+'</b>सही</div><div><b>'+wrong+'</b>गलत</div></div><p>कुल प्रश्न: '+questions.length+' · हल किए: '+answered+' · छोड़े: '+skipped+' · सही प्रतिशत: '+Math.round(correct/questions.length*100)+'%</p><h3>उत्तर विश्लेषण</h3>'+questions.map((q,i)=>{const a=answers[i],c=Number(q.answer);return '<div class="reviewrow '+(a===undefined?"review-unanswered":a===c?"review-correct":"review-wrong")+'"><b>प्रश्न '+(i+1)+'. '+esc(field(q))+'</b><small>आपका उत्तर: '+(a===undefined?'नहीं दिया':letters[a]+'. '+esc(optionText(q,a)))+'</small><small>सही उत्तर: '+letters[c]+'. '+esc(optionText(q,c))+'</small>'+(q.explanation?'<small>व्याख्या: '+esc(lang==="en"?(q.explanation_en||english(q.explanation)):q.explanation)+'</small>':'')+'</div>'}).join('');
+  $("resultCard").innerHTML='<h2>टेस्ट परिणाम</h2><p><b>'+comparison+'</b>'+(previousScore===null?"":'<br><small>पिछला स्कोर: '+previousScore+' अंक · वर्तमान स्कोर: '+score+' अंक</small>')+'</p><div class="resultstat"><div><b>'+score+'</b>कुल अंक</div><div><b>'+Math.round(correct/questions.length*100)+'%</b>Accuracy</div><div><b>'+correct+'</b>सही</div><div><b>'+wrong+'</b>गलत</div></div><p>कुल प्रश्न: '+questions.length+' · हल किए: '+answered+' · छोड़े: '+skipped+' · सही प्रतिशत: '+Math.round(correct/questions.length*100)+'%</p><h3>उत्तर विश्लेषण</h3>'+questions.map((q,i)=>{const a=answers[i],c=Number(q.answer);return '<div class="reviewrow '+(a===undefined?"review-unanswered":a===c?"review-correct":"review-wrong")+'"><b>प्रश्न '+(i+1)+'. '+esc(field(q))+'</b><small>आपका उत्तर: '+(a===undefined?'नहीं दिया':letters[a]+'. '+esc(optionText(q,a)))+'</small><small>सही उत्तर: '+letters[c]+'. '+esc(optionText(q,c))+'</small>'+(q.explanation?'<small>व्याख्या: '+esc(lang==="en"?(q.explanation_en||english(q.explanation)):q.explanation)+'</small>':'')+'</div>'}).join('');
  }
  async function load(){
   if(!Number.isInteger(unit)||unit<1||unit>10){$("questionCard").innerHTML='<div class="empty"><b>अमान्य यूनिट</b>कृपया More मेन्यू से Unit चुनें।</div>';return;}
