@@ -535,7 +535,14 @@ async function editRevisionQuestion(unit,index){
   :(q.options||[]).map(v=>cleanLang(v,'hi'));
  const optionsText=prompt(editingEnglish?'Enter four English options, one per line:':'चार विकल्प अलग-अलग लाइन में लिखें:',sourceOptions.join('\n'));if(optionsText===null)return;
  const editedOptions=optionsText.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);if(editedOptions.length!==4)return alert(editingEnglish?'Enter exactly four options, one per line.':'ठीक चार विकल्प अलग-अलग लाइन में लिखें।');
- const answerText=prompt(editingEnglish?'Correct answer (A/B/C/D):':'सही उत्तर का अक्षर लिखें (A/B/C/D):','ABCD'[Number(q.answer)]||'A');if(answerText===null)return;
+ const currentAnswerIndex=Number(q.answer),currentAnswerLetter='ABCD'[currentAnswerIndex]||'A';
+ const currentAnswerText=editingEnglish
+  ?(sourceOptions[currentAnswerIndex]||'')
+  :(sourceOptions[currentAnswerIndex]||'');
+ const answerPrompt=editingEnglish
+  ?'Correct option (A/B/C/D). This answer will update in BOTH Hindi and English versions. Current: '+currentAnswerLetter+(currentAnswerText?' — '+currentAnswerText:'')
+  :'सही विकल्प (A/B/C/D) चुनें। यह उत्तर हिंदी और English दोनों में बदलेगा। वर्तमान: '+currentAnswerLetter+(currentAnswerText?' — '+currentAnswerText:'');
+ const answerText=prompt(answerPrompt,currentAnswerLetter);if(answerText===null)return;
  const answer='ABCD'.indexOf(answerText.trim().toUpperCase());if(answer<0)return alert(editingEnglish?'Correct answer must be A, B, C or D.':'सही उत्तर A, B, C या D होना चाहिए।');
  const explanationSource=editingEnglish?(q.explanation_en||''):(q.explanation||'');
  const explanation=prompt(editingEnglish?'Explanation (optional):':'व्याख्या (वैकल्पिक):',explanationSource);if(explanation===null)return;
