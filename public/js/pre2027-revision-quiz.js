@@ -45,7 +45,30 @@ function loadQuestionBankAdditions(){
     const questionVersion=String(base[index]._bankVersion||'');
     if(savedVersion&&questionVersion&&savedVersion===questionVersion)base[index].__deleted=true;
    }
-   else{Object.assign(base[index],item);base[index].__deleted=false;}
+   else{
+    // Older Main App English edits wrote the English text into the Hindi q/options fields.
+    // When the untouched bilingual source is Hindi, recover its Hindi fields and move
+    // the English-only override into en/options_en instead of displaying it in Hindi mode.
+    const source=base[index],override={...item};
+    const hasHindi=value=>/[\u0900-\u097F]/.test(String(value||''));
+    const sourceHasHindi=hasHindi(source.q);
+    const overrideQuestion=String(override.q||'').trim();
+    if(sourceHasHindi&&overrideQuestion&&!hasHindi(overrideQuestion)){
+     if(!String(override.en||'').trim()||String(override.en).trim()===String(source.en||'').trim())override.en=overrideQuestion;
+     override.q=source.q;
+     const sourceOptions=Array.isArray(source.options)?source.options:[];
+     const editedOptions=Array.isArray(override.options)?override.options:[];
+     if(sourceOptions.length===4&&editedOptions.length===4&&sourceOptions.some(hasHindi)&&editedOptions.every(v=>!hasHindi(v))){
+      if(!Array.isArray(override.options_en)||override.options_en.length!==4||override.options_en.every(v=>!String(v||'').trim()))override.options_en=editedOptions;
+      override.options=sourceOptions;
+     }
+     if(String(override.explanation||'').trim()&&!hasHindi(override.explanation)&&hasHindi(source.explanation||'')){
+      if(!String(override.explanation_en||'').trim())override.explanation_en=override.explanation;
+      override.explanation=source.explanation;
+     }
+    }
+    Object.assign(source,override);source.__deleted=false;
+   }
   }
   questionBankAdditionsLoaded=true;
   // The first screen is rendered before the asynchronous override fetch finishes.
