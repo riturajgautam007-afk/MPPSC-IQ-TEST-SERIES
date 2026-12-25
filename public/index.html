@@ -4234,11 +4234,26 @@ document.addEventListener('click',e=>{
   var outer=document.querySelector('#tests>.back');
   var inner=wrap.querySelector(':scope > .back');
   if(outer)outer.hidden=true;if(inner)inner.hidden=true;
-  if(typeof window.openQuizUnitStep==='function'){
-   try{window.openQuizUnitStep();}catch(e){console.error('[MPPSC IQ] quiz open failed',e);}
-  }else if(!host.querySelector('#revisionQuizRoot')){
-   host.innerHTML='<div class="notice">क्विज़ फ़ंक्शन लोड नहीं हुआ। ऐप को Refresh करें।</div>';
+  // The dashboard and native quiz loader can initialize on different
+  // async paths in Telegram/WebView. Retry briefly instead of leaving a blank
+  // quiz panel when navigation reaches Tests before the loader is exposed.
+  function openWhenReady(attempt){
+   if(typeof window.openQuizUnitStep==='function'){
+    try{window.openQuizUnitStep();return;}catch(e){console.error('[MPPSC IQ] quiz open failed',e);}
+   }
+   if(host.querySelector('#revisionQuizRoot'))return;
+   if(attempt<30){
+    host.innerHTML='<div class="notice" role="status">क्विज़ सिस्टम तैयार हो रहा है…</div>';
+    setTimeout(function(){openWhenReady(attempt+1);},150);
+    return;
+   }
+   host.innerHTML='<div class="notice" role="alert"><strong>क्विज़ लोड नहीं हो सका।</strong><p>मुख्य क्विज़ इंजन उपलब्ध नहीं हुआ। कृपया Refresh करें।</p><button type="button" class="btn" onclick="location.reload()">↻ Refresh</button></div>';
+   console.error('[MPPSC IQ] Quiz loader unavailable after 4.5 seconds', {
+    readyState:document.readyState,
+    scripts:Array.from(document.scripts).map(function(x){return x.src||x.id||'inline';}).slice(-12)
+   });
   }
+  openWhenReady(0);
  }
  var originalGo=window.go;
  if(typeof originalGo==='function'&&!originalGo.__quizViewWrapped){
