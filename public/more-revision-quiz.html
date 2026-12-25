@@ -119,6 +119,12 @@ body.dark{background:radial-gradient(ellipse at 50% -10%,#1b3047 0%,#0d1825 60%,
 @media(max-width:600px){#questionCard .question{font-size:17px!important;line-height:1.7!important}#questionCard .option{font-size:15px!important;line-height:1.6!important;padding:12px 13px!important}}
 @media(min-width:700px){#questionCard .question{font-size:19px!important}#questionCard .option{font-size:16px!important}}
 </style>
+<style id="mppsc-question-scroll-stability-v1">
+ html{scroll-behavior:smooth;scroll-padding-top:86px}
+ #questionCard{scroll-margin-top:86px;overflow-anchor:none;transform:none!important}
+ #questionCard .option{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+ @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+ </style>
 </head>
 <body>
 <header class="top"><div class="topline"><button class="back" id="backBtn" type="button">← वापस</button><div class="heading"><b>MPPSC IQ · MORE REVISION</b><small id="unitTitle">अलग प्रश्न बैंक</small></div><button class="tool" id="langBtn" type="button">English</button><button class="tool" id="themeBtn" type="button">☾</button><button class="tool" id="mppscNotificationBell" type="button" aria-label="सूचनाएँ" aria-expanded="false">🔔</button></div></header>
@@ -171,13 +177,21 @@ body.dark{background:radial-gradient(ellipse at 50% -10%,#1b3047 0%,#0d1825 60%,
   $("prevBtn").disabled=index===0;$("nextBtn").disabled=index===questions.length-1;$("submitBtn").hidden=submitted;
   $("nextBtn").textContent=index===questions.length-1?(lang==="hi"?"अंतिम प्रश्न":"Last question"):(lang==="hi"?"अगला →":"Next →");
  }
+ function keepQuestionInPlace(previousTop){
+  requestAnimationFrame(()=>{const card=$("questionCard");if(!card||card.hidden)return;const shift=card.getBoundingClientRect().top-previousTop;if(Math.abs(shift)>1)window.scrollBy({top:shift,left:0,behavior:"instant"});});
+ }
+ function scrollToQuestion(){
+  requestAnimationFrame(()=>{const card=$("questionCard");if(!card||card.hidden)return;const header=document.querySelector(".top"),offset=(header?header.getBoundingClientRect().height:0)+10;const target=window.scrollY+card.getBoundingClientRect().top-offset;window.scrollTo({top:Math.max(0,target),behavior:"smooth"});});
+ }
  function choose(value){
   if(answers[index]!==undefined||submitted)return;
   const answeredIndex=index;
+  const cardTop=$("questionCard").getBoundingClientRect().top;
   answers[answeredIndex]=value;
   const ok=value===Number(questions[answeredIndex].answer);
   score+=ok?3:-1;
   render();
+  keepQuestionInPlace(cardTop);
   // Show the correct/wrong feedback briefly, then open the next question automatically.
   if(answeredIndex<questions.length-1){
    $("questionCard").querySelectorAll("[data-answer]").forEach(b=>b.disabled=true);
@@ -185,6 +199,7 @@ body.dark{background:radial-gradient(ellipse at 50% -10%,#1b3047 0%,#0d1825 60%,
     if(submitted||index!==answeredIndex)return;
     index=answeredIndex+1;
     render();
+    scrollToQuestion();
    },650);
   }
  }
