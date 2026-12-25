@@ -371,7 +371,16 @@ app.delete("/api/admin/resources/:id",requireAuth,requireAdmin,ar(async(q,s)=>{
  if(r.rows[0].file_path){const {error}=await supabase.storage.from(bucket).remove([r.rows[0].file_path]);if(error)console.warn("Resource storage cleanup:",error.message);}
  s.json({ok:true});
 }));
-app.get("/uploads/:file",requireAuth,ar(async(q,s)=>{const {data,error}=await supabase.storage.from(bucket).createSignedUrl(q.params.file,300);if(error)return s.status(404).json({error:"File नहीं मिली"});s.redirect(data.signedUrl);}));
+app.get("/uploads/:file",requireAuth,ar(async(q,s)=>{
+ const file=String(q.params.file||"");
+ if(!file||file.includes("/")||file.includes("\\"))return s.status(400).json({error:"File path गलत है"});
+ const {data,error}=await supabase.storage.from(bucket).download(file);
+ if(error||!data)return s.status(404).json({error:"PDF फ़ाइल नहीं मिली"});
+ const buffer=Buffer.from(await data.arrayBuffer());
+ if(buffer.length<5||buffer.subarray(0,4).toString("ascii")!=="%PDF")return s.status(415).json({error:"Storage में वैध PDF नहीं है"});
+ s.set({"Content-Type":"application/pdf","Content-Length":String(buffer.length),"Content-Disposition":"inline","Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"});
+ s.status(200).send(buffer);
+}));
 // PWA app-shell headers: keep the existing quiz HTML and UI unchanged.
 app.get("/",(q,s,n)=>{
   // Resolve authenticated role on the server before rendering the login gate.
