@@ -3410,10 +3410,20 @@ async function openMppscNotesPdf(resource,title){
   if(!(response.headers.get('content-type')||'').toLowerCase().includes('application/pdf'))throw Error('सर्वर ने PDF के बजाय '+(response.headers.get('content-type')||'अज्ञात डेटा')+' भेजा।');
   const bytes=new Uint8Array(await response.arrayBuffer());
   if(bytes.length<5||bytes[0]!==37||bytes[1]!==80||bytes[2]!==68||bytes[3]!==70)throw Error('सर्वर से मिली फ़ाइल वैध PDF नहीं है। कृपया PDF दोबारा अपलोड करें।');
+  // Telegram Android WebView is unreliable with PDF.js workers/blob workers.
+  // Render on the main thread first; this avoids a worker startup failure that can leave a blank overlay.
   pdfjsLib.GlobalWorkerOptions.workerSrc='/vendor/pdfjs/pdf.worker.min.js';
   let doc;
-  try{doc=await pdfjsLib.getDocument({data:bytes}).promise;}
-  catch(workerError){doc=await pdfjsLib.getDocument({data:bytes,disableWorker:true}).promise;}
+  status.textContent='PDF पेज तैयार हो रहे हैं…';
+  doc=await pdfjsLib.getDocument({
+   data:bytes,
+   disableWorker:true,
+   isEvalSupported:false,
+   useSystemFonts:true,
+   disableRange:true,
+   disableStream:true,
+   disableAutoFetch:true
+  }).promise;
   let pageNum=1,zoom=1,rendering=false,queued=null;
   const user=tg?.initDataUnsafe?.user;
   const label=user?.id?('ID:'+user.id+' • '+(user.username?'@'+user.username:(user.first_name||'Student'))):'MPPSC IQ • STUDY NOTES';
@@ -3447,7 +3457,14 @@ async function openMppscNotesPdf(resource,title){
   // PDF.js surface visible there and report the real failure instead of showing white.
   if(inTelegram){
    if(canvas){canvas.style.display='block';canvas.width=1;canvas.height=1;canvas.style.width='1px';canvas.style.height='1px';}
-   if(status)status.textContent='PDF नहीं खुल सकी: '+(e.message||'अज्ञात त्रुटि')+' · दोबारा प्रयास करें।';
+   if(scroll){scroll.replaceChildren();scroll.style.setProperty('display','flex','important');scroll.style.setProperty('align-items','center','important');scroll.style.setProperty('justify-content','center','important');}
+   if(status){
+    status.style.setProperty('display','block','important');
+    status.style.setProperty('visibility','visible','important');
+    status.style.setProperty('min-height','48px','important');
+    status.style.setProperty('font-size','14px','important');
+    status.textContent='PDF नहीं खुल सकी: '+(e.message||'अज्ञात त्रुटि')+' · कृपया दोबारा खोलें।';
+   }
    try{window.showPdfDebug('Telegram PDF viewer error: '+(e.stack||e.message||e));}catch(_){}
   }else{
    try{
