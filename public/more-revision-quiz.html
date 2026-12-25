@@ -33,6 +33,18 @@ body.dark{--paper:#0d1825;--ink:#e8eef5;--muted:#a7b5c3;--line:#2a3c50;color:var
   }
 })();
 </script>
+<style id="mppsc-more-unit-premium-v2">
+/* Premium typography and result colors for More > Unit tests. */
+#questionCard .question{font-family:'Noto Serif Devanagari',Georgia,serif!important;font-size:clamp(19px,2.5vw,23px)!important;font-weight:750!important;line-height:1.78!important;letter-spacing:.08px!important;color:#172b49!important;text-wrap:pretty}
+#questionCard .option{font-family:Inter,'Noto Sans Devanagari',sans-serif!important;font-size:clamp(15.5px,2vw,18px)!important;font-weight:550!important;line-height:1.62!important;border-radius:13px!important}
+#questionCard.wrong-question{background:linear-gradient(145deg,#fff8f8,#fff0f1)!important;border:1.5px solid #efb8be!important;border-left:7px solid #c93649!important;box-shadow:0 6px 20px rgba(185,42,60,.10)!important}
+#questionCard.correct-question{background:linear-gradient(145deg,#f6fcf8,#edf8f1)!important;border:1.5px solid #b9dfc7!important;border-left:7px solid #238653!important;box-shadow:0 6px 20px rgba(35,134,83,.08)!important}
+.reviewrow{padding:13px!important;margin:9px 0!important;border:1px solid var(--line)!important;border-radius:12px!important;background:#fff!important}
+.reviewrow.review-wrong{background:#fff1f2!important;border:1.5px solid #e8aab2!important;border-left:6px solid #c93649!important;color:#842b38!important}
+.reviewrow.review-correct{background:#eff9f2!important;border:1.5px solid #b5dcc3!important;border-left:6px solid #238653!important;color:#185a39!important}
+.reviewrow.review-wrong small{color:#8d4651!important}.reviewrow.review-correct small{color:#356b4d!important}
+@media(max-width:600px){#questionCard .question{font-size:18px!important;line-height:1.78!important}#questionCard .option{font-size:15px!important;padding:12px!important}}
+</style>
 </head>
 <body>
 <header class="top"><div class="topline"><button class="back" id="backBtn" type="button">← वापस</button><div class="heading"><b>MPPSC IQ · MORE REVISION</b><small id="unitTitle">अलग प्रश्न बैंक</small></div><button class="tool" id="langBtn" type="button">English</button><button class="tool" id="themeBtn" type="button">☾</button><button class="tool" id="mppscNotificationBell" type="button" aria-label="सूचनाएँ" aria-expanded="false">🔔</button></div></header>
@@ -76,6 +88,7 @@ body.dark{--paper:#0d1825;--ink:#e8eef5;--muted:#a7b5c3;--line:#2a3c50;color:var
  function render(){
   const q=questions[index];if(!q)return;
   const selected=answers[index],done=selected!==undefined,correct=Number(q.answer);
+  $("questionCard").classList.toggle("wrong-question",done&&selected!==correct);$("questionCard").classList.toggle("correct-question",done&&selected===correct);
   $("progressText").textContent=(lang==="hi"?"प्रश्न ":"Question ")+(index+1)+" / "+questions.length;
   $("scoreText").textContent=(lang==="hi"?"स्कोर: ":"Score: ")+score;
   $("progressFill").style.width=((index+1)/questions.length*100)+"%";
@@ -115,7 +128,7 @@ body.dark{--paper:#0d1825;--ink:#e8eef5;--muted:#a7b5c3;--line:#2a3c50;color:var
   $("questionCard").hidden=true;$("track").hidden=true;$("submitBtn").hidden=true;$("prevBtn").hidden=true;$("nextBtn").hidden=true;
   $("resultCard").hidden=false;
   $("progressText").textContent="टेस्ट सबमिट हो गया";$("scoreText").textContent="अंतिम स्कोर: "+score;
-  $("resultCard").innerHTML='<h2>टेस्ट परिणाम</h2><p><b>'+comparison+'</b>'+(previousScore===null?"":'<br><small>पिछला स्कोर: '+previousScore+' अंक · वर्तमान स्कोर: '+score+' अंक</small>')+'</p><div class="resultstat"><div><b>'+score+'</b>कुल अंक</div><div><b>'+correct+'</b>सही</div><div><b>'+wrong+'</b>गलत</div></div><p>कुल प्रश्न: '+questions.length+' · हल किए: '+answered+' · छोड़े: '+skipped+' · सही प्रतिशत: '+Math.round(correct/questions.length*100)+'%</p><h3>उत्तर विश्लेषण</h3>'+questions.map((q,i)=>{const a=answers[i],c=Number(q.answer);return '<div class="reviewrow"><b>प्रश्न '+(i+1)+'. '+esc(field(q))+'</b><small>आपका उत्तर: '+(a===undefined?'नहीं दिया':letters[a]+'. '+esc(optionText(q,a)))+'</small><small>सही उत्तर: '+letters[c]+'. '+esc(optionText(q,c))+'</small>'+(q.explanation?'<small>व्याख्या: '+esc(lang==="en"?(q.explanation_en||english(q.explanation)):q.explanation)+'</small>':'')+'</div>'}).join('');
+  $("resultCard").innerHTML='<h2>टेस्ट परिणाम</h2><p><b>'+comparison+'</b>'+(previousScore===null?"":'<br><small>पिछला स्कोर: '+previousScore+' अंक · वर्तमान स्कोर: '+score+' अंक</small>')+'</p><div class="resultstat"><div><b>'+score+'</b>कुल अंक</div><div><b>'+correct+'</b>सही</div><div><b>'+wrong+'</b>गलत</div></div><p>कुल प्रश्न: '+questions.length+' · हल किए: '+answered+' · छोड़े: '+skipped+' · सही प्रतिशत: '+Math.round(correct/questions.length*100)+'%</p><h3>उत्तर विश्लेषण</h3>'+questions.map((q,i)=>{const a=answers[i],c=Number(q.answer);return '<div class="reviewrow '+(a===undefined?"review-unanswered":a===c?"review-correct":"review-wrong")+'"><b>प्रश्न '+(i+1)+'. '+esc(field(q))+'</b><small>आपका उत्तर: '+(a===undefined?'नहीं दिया':letters[a]+'. '+esc(optionText(q,a)))+'</small><small>सही उत्तर: '+letters[c]+'. '+esc(optionText(q,c))+'</small>'+(q.explanation?'<small>व्याख्या: '+esc(lang==="en"?(q.explanation_en||english(q.explanation)):q.explanation)+'</small>':'')+'</div>'}).join('');
  }
  async function load(){
   if(!Number.isInteger(unit)||unit<1||unit>10){$("questionCard").innerHTML='<div class="empty"><b>अमान्य यूनिट</b>कृपया More मेन्यू से Unit चुनें।</div>';return;}
