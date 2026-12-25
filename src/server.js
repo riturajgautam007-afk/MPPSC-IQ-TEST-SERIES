@@ -83,10 +83,13 @@ app.get("/api/more-question-bank/:unit",ar(async(q,s)=>{const unit=Number(q.para
 app.get("/api/more-question-bank-counts",ar(async(_q,s)=>{const r=await db.query("SELECT unit,COUNT(*)::int AS count FROM more_question_bank_additions GROUP BY unit ORDER BY unit");const counts=Array(10).fill(0);for(const x of r.rows)counts[Number(x.unit)-1]=Number(x.count);s.json({counts});}));
 app.post("/api/admin/more-question-bank/:unit/append",requireAuth,requireAdmin,ar(async(q,s)=>{const unit=Number(q.params.unit),items=q.body?.questions;if(!Number.isInteger(unit)||unit<1||unit>10)return s.status(400).json({error:"More Unit 1 से 10 चुनें"});if(!Array.isArray(items)||!items.length||items.length>1000)return s.status(400).json({error:"More अपलोड जाँच: questions "+(Array.isArray(items)?"मिले ("+items.length+")":"नहीं मिले; body keys: "+Object.keys(q.body||{}).join(", "))+"; Content-Type: "+String(q.headers["content-type"]||"नहीं मिला")});const topic=String(q.body?.topic||"").trim().slice(0,120);if(!topic)return s.status(400).json({error:"Topic का नाम आवश्यक है"});const clean=[];for(let i=0;i<items.length;i++){const x=items[i]||{},opts=x.options,optsEn=Array.isArray(x.options_en)?x.options_en.map(v=>String(v||"").trim()):[];if(typeof x.question_hi!=="string"||!x.question_hi.trim()||!Array.isArray(opts)||opts.length!==4||opts.some(v=>typeof v!=="string"||!v.trim())||!Number.isInteger(Number(x.correct_index))||Number(x.correct_index)<0||Number(x.correct_index)>3)return s.status(400).json({error:"प्रश्न "+(i+1)+" में प्रश्न, चार विकल्प और सही उत्तर जाँचें"});clean.push({q:x.question_hi.trim(),en:String(x.question_en||"").trim(),options:opts.map(v=>v.trim()),options_en:optsEn,answer:Number(x.correct_index),explanation:String(x.explanation||""),explanation_en:String(x.explanation_en||"").trim(),topic});}const norm=v=>String(v||"").normalize("NFKC").toLocaleLowerCase("hi").replace(/[\\s\\p{P}]+/gu," ").trim();const existing=(await db.query("SELECT question_json FROM more_question_bank_additions WHERE unit=$1",[unit])).rows.map(x=>norm(x.question_json?.q));const seen=new Set(existing),fresh=[],duplicates=[];for(let i=0;i<clean.length;i++){const key=norm(clean[i].q);if(seen.has(key)){duplicates.push(i+1);continue;}seen.add(key);fresh.push(clean[i]);}const c=await db.pool.connect();try{await c.query("BEGIN");for(const item of fresh)await c.query("INSERT INTO more_question_bank_additions(unit,question_json) VALUES($1,$2)",[unit,JSON.stringify(item)]);await c.query("COMMIT");if(fresh.length)await createAppNotification({title:"More · Unit "+unit+" · "+topic,body:fresh.length+" नए प्रश्न जोड़े गए हैं। टॉपिक-वाइज टेस्ट उपलब्ध है।",unit,topic,targetUrl:"/more-revision-quiz.html?unit="+unit+"&topic="+encodeURIComponent(topic),eventType:"new_questions"});s.json({ok:true,unit,imported:fresh.length,skipped:duplicates.length,duplicateRows:duplicates});}catch(e){await c.query("ROLLBACK");throw e;}finally{c.release();}}));
 app.put("/api/admin/question-bank/:unit/:index",requireAuth,requireAdmin,ar(async(q,s)=>{
- const unit=Number(q.params.unit),index=Number(q.params.index),x=q.body||{},question=String(x.q||"").trim(),options=Array.isArray(x.options)?x.options.map(v=>String(v||"").trim()):[],answer=Number(x.answer);
+ const unit=Number(q.params.unit),index=Number(q.params.index),x=q.body||{},mode=x.editLanguage==="en"?"en":"hi";
+ const question=String(mode==="en"?(x.en||""):(x.q||"")).trim();
+ const options=Array.isArray(mode==="en"?x.options_en:x.options)?(mode==="en"?x.options_en:x.options).map(v=>String(v||"").trim()):[];
+ const answer=Number(x.answer);
  if(!Number.isInteger(unit)||unit<1||unit>10||!Number.isInteger(index)||index<0)return s.status(400).json({error:"Unit या प्रश्न क्रमांक सही नहीं है"});
  if(!question||options.length!==4||options.some(v=>!v)||!Number.isInteger(answer)||answer<0||answer>3)return s.status(400).json({error:"प्रश्न, चार विकल्प और सही उत्तर A-D आवश्यक हैं"});
- const explanation=String(x.explanation||""),providedOptionsEn=Array.isArray(x.options_en)?x.options_en.map(v=>String(v||"").trim()):[];let en=null;if(!String(x.en||"").trim()||providedOptionsEn.length!==4||providedOptionsEn.some(v=>!v)||(!String(x.explanation_en||"").trim()&&explanation)){try{en=await translateQuestion({question,options,explanation});}catch(translationError){console.warn("Revision question saved; English translation pending:",translationError.message);}}
+ const hasHindi=value=>/[\u0900-\u097F]/.test(String(value||""));
  let bankVersion=String(x.bankVersion||"").trim(),canonical=null;
  try{
   const sourceFile=await supabase.storage.from(bucket).download("question-bank/bilingual-v8.json");
@@ -95,21 +98,49 @@ app.put("/api/admin/question-bank/:unit/:index",requireAuth,requireAdmin,ar(asyn
    bankVersion=bankVersion||String(sourceQuestions[0]?._bankVersion||"");
    const grouped=Array.from({length:11},()=>[]);
    for(const item of sourceQuestions){const u=Number(item.unit);if(Number.isInteger(u)&&u>=1&&u<=10)grouped[u].push(item);}
-   canonical=grouped[unit][index]||null;
+   canonical=grouped[unit]?.[index]||null;
   }
- }catch(versionError){console.warn("Could not resolve canonical question while saving edit:",versionError.message);}
- const hasHindi=value=>/[\u0900-\u097F]/.test(String(value||""));
- const englishOnlyEdit=!hasHindi(question)&&canonical&&hasHindi(canonical.q||"");
- const savedQuestion=englishOnlyEdit?String(canonical.q):question;
- const savedOptions=englishOnlyEdit&&Array.isArray(canonical.options)&&canonical.options.length===4?canonical.options:options;
- const savedEnglish=String(x.en||"").trim()||(englishOnlyEdit?question:(en?.question||""));
- const savedOptionsEn=providedOptionsEn.length===4&&providedOptionsEn.every(Boolean)?providedOptionsEn:(englishOnlyEdit?options:(en?.options||[]));
- const savedExplanation=englishOnlyEdit&&hasHindi(canonical.explanation||"")?String(canonical.explanation):explanation;
- const savedExplanationEn=String(x.explanation_en||"").trim()||(englishOnlyEdit?explanation:(en?.explanation||""));
- const value={q:savedQuestion,en:savedEnglish,options:savedOptions,options_en:savedOptionsEn,answer,explanation:savedExplanation,explanation_en:savedExplanationEn,table_data:x.table_data&&typeof x.table_data==="object"?x.table_data:null,translation_status:(savedEnglish)&&(savedOptionsEn.length===4&&savedOptionsEn.every(Boolean))?"done":"pending",_bankVersion:bankVersion};
+ }catch(sourceError){console.warn("Could not load canonical question for edit:",sourceError.message);}
+ const priorResult=await db.query("SELECT question_json FROM question_bank_edits WHERE unit=$1 AND question_index=$2",[unit,index]);
+ const prior=priorResult.rows[0]?.question_json||{};
+ // Start with the untouched bilingual source, then merge any valid previous edit.
+ const base={...(canonical||prior||{})};
+ if(prior&&Object.keys(prior).length){
+  const priorQ=String(prior.q||"").trim(),priorEn=String(prior.en||"").trim();
+  if(priorQ){
+   if(hasHindi(priorQ)||!canonical)base.q=priorQ;
+   else if(!priorEn||priorEn===String(canonical?.en||""))base.en=priorQ;
+  }
+  if(priorEn)base.en=priorEn;
+  const priorOpts=Array.isArray(prior.options)?prior.options:[];
+  const priorOptsEn=Array.isArray(prior.options_en)?prior.options_en:[];
+  if(priorOpts.length===4){
+   if(priorOpts.some(hasHindi)||!canonical)base.options=priorOpts;
+   else if(!priorOptsEn.length||priorOptsEn.every(v=>!String(v||"").trim()))base.options_en=priorOpts;
+  }
+  if(priorOptsEn.length===4)base.options_en=priorOptsEn;
+  if(prior.explanation!==undefined){
+   if(hasHindi(prior.explanation)||!canonical)base.explanation=prior.explanation;
+   else if(!prior.explanation_en)base.explanation_en=prior.explanation;
+  }
+  if(prior.explanation_en!==undefined)base.explanation_en=prior.explanation_en;
+  if(prior.table_data&&typeof prior.table_data==="object")base.table_data=prior.table_data;
+ }
+ const value={
+  q:mode==="hi"?question:String(base.q||x.q||"").trim(),
+  en:mode==="en"?question:String(base.en||x.en||"").trim(),
+  options:mode==="hi"?options:(Array.isArray(base.options)&&base.options.length===4?base.options:(Array.isArray(x.options)?x.options:[])),
+  options_en:mode==="en"?options:(Array.isArray(base.options_en)&&base.options_en.length===4?base.options_en:(Array.isArray(x.options_en)?x.options_en:[])),
+  answer,
+  explanation:mode==="hi"?String(x.explanation||""):String(base.explanation||""),
+  explanation_en:mode==="en"?String(x.explanation_en||""):String(base.explanation_en||""),
+  table_data:x.table_data&&typeof x.table_data==="object"?x.table_data:(base.table_data&&typeof base.table_data==="object"?base.table_data:null),
+  translation_status:(String(mode==="hi"?base.en||x.en||"":question).trim())?"done":"pending",
+  _bankVersion:bankVersion||String(base._bankVersion||"")
+ };
  await db.query("INSERT INTO question_bank_edits(unit,question_index,question_json,updated_at) VALUES($1,$2,$3,NOW()) ON CONFLICT(unit,question_index) DO UPDATE SET question_json=EXCLUDED.question_json,updated_at=NOW()",[unit,index,JSON.stringify(value)]);
  await createAppNotification({title:"यूनिट "+unit+" में प्रश्न सुधार",body:"प्रश्न क्रमांक "+(index+1)+" में त्रुटि/सामग्री अपडेट की गई है।",unit,targetUrl:"/pre2027-revision-quiz.html?unit="+unit+"&question="+index,eventType:"correction"});
- s.json({ok:true,translation_status:value.translation_status});
+ s.json({ok:true,editLanguage:mode,translation_status:value.translation_status});
 }));
 app.post("/api/admin/question-bank/:unit/:index",requireAuth,requireAdmin,ar(async(q,s)=>{const unit=Number(q.params.unit),index=Number(q.params.index),x=q.body||{};if(!Number.isInteger(unit)||unit<1||unit>10||!Number.isInteger(index)||index<0||index>10000)return s.status(400).json({error:"यूनिट या प्रश्न क्रमांक सही नहीं है"});if(typeof x.q!=="string"||!x.q.trim()||!Array.isArray(x.options)||x.options.length!==4||x.options.some(v=>typeof v!=="string"||!v.trim())||!Number.isInteger(+x.answer)||+x.answer<0||+x.answer>3)return s.status(400).json({error:"प्रश्न, चार विकल्प और सही उत्तर आवश्यक हैं"});const options=x.options.map(v=>String(v).trim()),explanation=String(x.explanation||"");const value={q:x.q.trim(),en:String(x.en||""),options,options_en:Array.isArray(x.options_en)?x.options_en:[],answer:+x.answer,explanation,explanation_en:String(x.explanation_en||""),translation_status:"pending",_bankVersion:"bilingual-v8"};await db.query("INSERT INTO question_bank_edits(unit,question_index,question_json,updated_at) VALUES($1,$2,$3,NOW()) ON CONFLICT(unit,question_index) DO UPDATE SET question_json=EXCLUDED.question_json,updated_at=NOW()",[unit,index,JSON.stringify(value)]);await createAppNotification({title:"यूनिट "+unit+" में प्रश्न सुधार",body:"प्रश्न क्रमांक "+(index+1)+" अपडेट किया गया है।",unit,targetUrl:"/pre2027-revision-quiz.html?unit="+unit+"&question="+index,eventType:"correction"});s.json({ok:true,unit,index,saved:true});}));
 app.post("/api/admin/question-bank/:unit/:index/delete",requireAuth,requireAdmin,ar(async(q,s)=>{
