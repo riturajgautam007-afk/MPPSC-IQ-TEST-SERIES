@@ -404,4 +404,16 @@ body .option{font-size:15.5px!important;font-weight:400!important;line-height:1.
 #questionCard .question{font-size:18px!important;line-height:1.75!important;}
 #questionCard .option{font-size:15.5px!important;line-height:1.65!important;}
 @media(max-width:600px){#questionCard .question{font-size:16.5px!important}#questionCard .option{font-size:15px!important}}
+</style><style id="mppsc-more-tiro-option-span-fix-v4">
+/* Override the later option-label font rule with higher specificity. */
+#questionCard .options .option,
+#questionCard .options .option span,
+#questionCard .options .option span:last-child,
+#questionCard .options .option .letter,
+#questionCard .options .option.correct span,
+#questionCard .options .option.wrong span{
+ font-family:'Tiro Devanagari Hindi',serif!important;
+ font-style:normal!important;
+}
+#questionCard .options .option span:last-child{font-weight:400!important;line-height:1.65!important;}
 </style></body></html>
