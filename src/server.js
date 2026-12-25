@@ -87,9 +87,26 @@ app.put("/api/admin/question-bank/:unit/:index",requireAuth,requireAdmin,ar(asyn
  if(!Number.isInteger(unit)||unit<1||unit>10||!Number.isInteger(index)||index<0)return s.status(400).json({error:"Unit या प्रश्न क्रमांक सही नहीं है"});
  if(!question||options.length!==4||options.some(v=>!v)||!Number.isInteger(answer)||answer<0||answer>3)return s.status(400).json({error:"प्रश्न, चार विकल्प और सही उत्तर A-D आवश्यक हैं"});
  const explanation=String(x.explanation||""),providedOptionsEn=Array.isArray(x.options_en)?x.options_en.map(v=>String(v||"").trim()):[];let en=null;if(!String(x.en||"").trim()||providedOptionsEn.length!==4||providedOptionsEn.some(v=>!v)||(!String(x.explanation_en||"").trim()&&explanation)){try{en=await translateQuestion({question,options,explanation});}catch(translationError){console.warn("Revision question saved; English translation pending:",translationError.message);}}
- let bankVersion=String(x.bankVersion||"").trim();
- if(!bankVersion){try{const sourceFile=await supabase.storage.from(bucket).download("question-bank/bilingual-v8.json");if(!sourceFile.error&&sourceFile.data){const sourceQuestions=JSON.parse(await sourceFile.data.text());bankVersion=String(sourceQuestions[0]?._bankVersion||"");}}catch(versionError){console.warn("Could not resolve question-bank version while saving edit:",versionError.message);}}
- const value={q:question,en:String(x.en||"").trim()||en?.question||"",options,options_en:providedOptionsEn.length===4&&providedOptionsEn.every(Boolean)?providedOptionsEn:(en?.options||[]),answer,explanation,explanation_en:String(x.explanation_en||"").trim()||en?.explanation||"",table_data:x.table_data&&typeof x.table_data==="object"?x.table_data:null,translation_status:(String(x.en||"").trim()||en?.question)&&(providedOptionsEn.length===4&&providedOptionsEn.every(Boolean)||en?.options)?"done":"pending",_bankVersion:bankVersion};
+ let bankVersion=String(x.bankVersion||"").trim(),canonical=null;
+ try{
+  const sourceFile=await supabase.storage.from(bucket).download("question-bank/bilingual-v8.json");
+  if(!sourceFile.error&&sourceFile.data){
+   const sourceQuestions=JSON.parse(await sourceFile.data.text());
+   bankVersion=bankVersion||String(sourceQuestions[0]?._bankVersion||"");
+   const grouped=Array.from({length:11},()=>[]);
+   for(const item of sourceQuestions){const u=Number(item.unit);if(Number.isInteger(u)&&u>=1&&u<=10)grouped[u].push(item);}
+   canonical=grouped[unit][index]||null;
+  }
+ }catch(versionError){console.warn("Could not resolve canonical question while saving edit:",versionError.message);}
+ const hasHindi=value=>/[\u0900-\u097F]/.test(String(value||""));
+ const englishOnlyEdit=!hasHindi(question)&&canonical&&hasHindi(canonical.q||"");
+ const savedQuestion=englishOnlyEdit?String(canonical.q):question;
+ const savedOptions=englishOnlyEdit&&Array.isArray(canonical.options)&&canonical.options.length===4?canonical.options:options;
+ const savedEnglish=String(x.en||"").trim()||(englishOnlyEdit?question:(en?.question||""));
+ const savedOptionsEn=providedOptionsEn.length===4&&providedOptionsEn.every(Boolean)?providedOptionsEn:(englishOnlyEdit?options:(en?.options||[]));
+ const savedExplanation=englishOnlyEdit&&hasHindi(canonical.explanation||"")?String(canonical.explanation):explanation;
+ const savedExplanationEn=String(x.explanation_en||"").trim()||(englishOnlyEdit?explanation:(en?.explanation||""));
+ const value={q:savedQuestion,en:savedEnglish,options:savedOptions,options_en:savedOptionsEn,answer,explanation:savedExplanation,explanation_en:savedExplanationEn,table_data:x.table_data&&typeof x.table_data==="object"?x.table_data:null,translation_status:(savedEnglish)&&(savedOptionsEn.length===4&&savedOptionsEn.every(Boolean))?"done":"pending",_bankVersion:bankVersion};
  await db.query("INSERT INTO question_bank_edits(unit,question_index,question_json,updated_at) VALUES($1,$2,$3,NOW()) ON CONFLICT(unit,question_index) DO UPDATE SET question_json=EXCLUDED.question_json,updated_at=NOW()",[unit,index,JSON.stringify(value)]);
  await createAppNotification({title:"यूनिट "+unit+" में प्रश्न सुधार",body:"प्रश्न क्रमांक "+(index+1)+" में त्रुटि/सामग्री अपडेट की गई है।",unit,targetUrl:"/pre2027-revision-quiz.html?unit="+unit+"&question="+index,eventType:"correction"});
  s.json({ok:true,translation_status:value.translation_status});
