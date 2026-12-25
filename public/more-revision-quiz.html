@@ -239,7 +239,21 @@ body.dark{background:radial-gradient(ellipse at 50% -10%,#1b3047 0%,#0d1825 60%,
   #questionCard .option{padding:8px 10px!important;font-size:14px!important;line-height:1.48!important}
   #questionCard .letter{flex-basis:24px!important;width:24px!important;height:24px!important}
  }
- </style></head>
+ </style>
+<style id="mppsc-more-premium-hindi-typography-v1">
+/* Premium Hindi type system for More Revision questions and options. */
+body,button,.question,.option,.qno,.meta,.result,.analysis,.topic-card,.topic-title{
+ font-family:'Noto Sans Devanagari','Hind','Noto Sans',sans-serif!important;
+ font-feature-settings:'kern' 1,'liga' 1;
+ letter-spacing:0!important;
+ text-rendering:optimizeLegibility;
+}
+.question{font-size:18px!important;font-weight:650!important;line-height:1.72!important}
+.option{font-size:15.5px!important;font-weight:500!important;line-height:1.62!important}
+.qno{font-size:13px!important;font-weight:700!important}
+@media(max-width:600px){.question{font-size:16.5px!important;line-height:1.7!important}.option{font-size:15px!important;line-height:1.6!important}}
+</style>
+</head>
 <body>
 <header class="top"><div class="topline"><button class="back" id="backBtn" type="button">← वापस</button><div class="heading"><b>MPPSC IQ · MORE REVISION</b><small id="unitTitle">अलग प्रश्न बैंक</small></div><button class="tool" id="langBtn" type="button">English</button><button class="tool" id="themeBtn" type="button">☾</button><button class="tool" id="mppscNotificationBell" type="button" aria-label="सूचनाएँ" aria-expanded="false">🔔</button></div></header>
 <main><div class="meta"><span id="progressText">प्रश्न लोड हो रहे हैं…</span><span id="scoreText">स्कोर: 0</span></div><div class="track" id="track"><div class="fill" id="progressFill"></div></div><section class="card" id="questionCard"><div class="empty">प्रश्न लोड हो रहे हैं…</div></section><div class="controls"><button class="prev" id="prevBtn" type="button" disabled>← पिछला</button><button class="next" id="nextBtn" type="button" disabled>अगला →</button><button class="submit" id="submitBtn" type="button">सबमिट</button></div><section class="result card" id="resultCard" hidden></section></main>
