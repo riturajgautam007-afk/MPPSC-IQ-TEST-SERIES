@@ -188,10 +188,19 @@ body.dark{background:radial-gradient(ellipse at 50% -10%,#1b3047 0%,#0d1825 60%,
    },650);
   }
  }
+ let finalResult=null;
+ function renderResult(){
+  if(!finalResult)return;
+  const {correct,wrong,skipped,answered,previousScore,comparison}=finalResult,en=lang==="en";
+  const L=en?{title:"Test Result",score:"Total Score",accuracy:"Accuracy",correct:"Correct",wrong:"Incorrect",total:"Total questions",solved:"Attempted",skipped:"Skipped",analysis:"Answer Analysis",your:"Your answer",not:"Not answered",right:"Correct answer",explain:"Explanation",previous:"Previous score",current:"Current score",submitted:"Test submitted",final:"Final score"}:{title:"टेस्ट परिणाम",score:"कुल अंक",accuracy:"Accuracy",correct:"सही",wrong:"गलत",total:"कुल प्रश्न",solved:"हल किए",skipped:"छोड़े",analysis:"उत्तर विश्लेषण",your:"आपका उत्तर",not:"नहीं दिया",right:"सही उत्तर",explain:"व्याख्या",previous:"पिछला स्कोर",current:"वर्तमान स्कोर",submitted:"टेस्ट सबमिट हो गया",final:"अंतिम स्कोर"};
+  const comparisonText=en?(previousScore===null?"This is your first attempt for this topic.":score>previousScore?"You scored "+(score-previousScore)+" more points than last time.":score<previousScore?"You scored "+(previousScore-score)+" fewer points than last time.":"Same score as your previous attempt."):comparison;
+  $("progressText").textContent=L.submitted;$("scoreText").textContent=L.final+": "+score;
+  $("resultCard").innerHTML='<h2>'+L.title+'</h2><p><b>'+comparisonText+'</b>'+(previousScore===null?"":'<br><small>'+L.previous+': '+previousScore+' · '+L.current+': '+score+'</small>')+'</p><div class="resultstat"><div><b>'+score+'</b>'+L.score+'</div><div><b>'+Math.round(correct/questions.length*100)+'%</b>'+L.accuracy+'</div><div><b>'+correct+'</b>'+L.correct+'</div><div><b>'+wrong+'</b>'+L.wrong+'</div></div><p>'+L.total+': '+questions.length+' · '+L.solved+': '+answered+' · '+L.skipped+': '+skipped+' · '+L.accuracy+': '+Math.round(correct/questions.length*100)+'%</p><h3>'+L.analysis+'</h3>'+questions.map((q,i)=>{const a=answers[i],c=Number(q.answer);return '<div class="reviewrow '+(a===undefined?"review-unanswered":a===c?"review-correct":"review-wrong")+'"><b>'+(en?"Question ":"प्रश्न ")+(i+1)+'. '+esc(field(q))+'</b><small>'+L.your+': '+(a===undefined?L.not:letters[a]+'. '+esc(optionText(q,a)))+'</small><small>'+L.right+': '+letters[c]+'. '+esc(optionText(q,c))+'</small>'+(q.explanation?'<small>'+L.explain+': '+esc(en?(q.explanation_en||english(q.explanation)):q.explanation)+'</small>':'')+'</div>'}).join('');
+ }
  function submitTest(){
   if(submitted)return;
   const answered=Object.keys(answers).length;
-  if(!confirm("टेस्ट सबमिट करें? हल किए गए प्रश्न: "+answered+" / "+questions.length))return;
+  if(!confirm(lang==="en"?"Submit the test? Attempted questions: "+answered+" / "+questions.length:"टेस्ट सबमिट करें? हल किए गए प्रश्न: "+answered+" / "+questions.length))return;
   submitted=true;
   const correct=questions.filter((q,i)=>answers[i]!==undefined&&answers[i]===Number(q.answer)).length;
   const wrong=questions.filter((q,i)=>answers[i]!==undefined&&answers[i]!==Number(q.answer)).length;
@@ -199,10 +208,9 @@ body.dark{background:radial-gradient(ellipse at 50% -10%,#1b3047 0%,#0d1825 60%,
   const previousRaw=safeGet(scoreKey()),previousScore=previousRaw===null?null:Number(previousRaw);
   safeSet(scoreKey(),String(score));
   const comparison=previousScore===null?"यह इस Topic का पहला प्रयास है।":(score>previousScore?"पिछली बार से "+(score-previousScore)+" अंक अधिक।":score<previousScore?"पिछली बार से "+(previousScore-score)+" अंक कम।":"पिछली बार जितने ही अंक।");
+  finalResult={correct,wrong,skipped,answered,previousScore,comparison};
   $("questionCard").hidden=true;$("track").hidden=true;$("submitBtn").hidden=true;$("prevBtn").hidden=true;$("nextBtn").hidden=true;
-  $("resultCard").hidden=false;
-  $("progressText").textContent="टेस्ट सबमिट हो गया";$("scoreText").textContent="अंतिम स्कोर: "+score;
-  $("resultCard").innerHTML='<h2>टेस्ट परिणाम</h2><p><b>'+comparison+'</b>'+(previousScore===null?"":'<br><small>पिछला स्कोर: '+previousScore+' अंक · वर्तमान स्कोर: '+score+' अंक</small>')+'</p><div class="resultstat"><div><b>'+score+'</b>कुल अंक</div><div><b>'+Math.round(correct/questions.length*100)+'%</b>Accuracy</div><div><b>'+correct+'</b>सही</div><div><b>'+wrong+'</b>गलत</div></div><p>कुल प्रश्न: '+questions.length+' · हल किए: '+answered+' · छोड़े: '+skipped+' · सही प्रतिशत: '+Math.round(correct/questions.length*100)+'%</p><h3>उत्तर विश्लेषण</h3>'+questions.map((q,i)=>{const a=answers[i],c=Number(q.answer);return '<div class="reviewrow '+(a===undefined?"review-unanswered":a===c?"review-correct":"review-wrong")+'"><b>प्रश्न '+(i+1)+'. '+esc(field(q))+'</b><small>आपका उत्तर: '+(a===undefined?'नहीं दिया':letters[a]+'. '+esc(optionText(q,a)))+'</small><small>सही उत्तर: '+letters[c]+'. '+esc(optionText(q,c))+'</small>'+(q.explanation?'<small>व्याख्या: '+esc(lang==="en"?(q.explanation_en||english(q.explanation)):q.explanation)+'</small>':'')+'</div>'}).join('');
+  $("resultCard").hidden=false;renderResult();
  }
  async function load(){
   if(!Number.isInteger(unit)||unit<1||unit>10){$("questionCard").innerHTML='<div class="empty"><b>अमान्य यूनिट</b>कृपया More मेन्यू से Unit चुनें।</div>';return;}
@@ -216,7 +224,7 @@ body.dark{background:radial-gradient(ellipse at 50% -10%,#1b3047 0%,#0d1825 60%,
  $("prevBtn").addEventListener("click",()=>{index=Math.max(0,index-1);render();});
  $("nextBtn").addEventListener("click",()=>{index=Math.min(questions.length-1,index+1);render();});
  $("backBtn").addEventListener("click",()=>{if(topic){location.href="https://mppsc-iq-telegram-platform-mdri.onrender.com/more-revision-quiz.html?unit="+unit+"&_back="+Date.now();return;}location.href="https://mppsc-iq-telegram-platform-mdri.onrender.com/pre2027-revision-quiz.html";});
- $("langBtn").addEventListener("click",()=>{lang=lang==="hi"?"en":"hi";safeSet("app_lang",lang);$("langBtn").textContent=lang==="hi"?"English":"हिंदी";render();});
+ $("langBtn").addEventListener("click",()=>{lang=lang==="hi"?"en":"hi";safeSet("app_lang",lang);$("langBtn").textContent=lang==="hi"?"English":"हिंदी";if(submitted)renderResult();else render();});
  $("themeBtn").addEventListener("click",()=>{document.body.classList.toggle("dark");safeSet("mppscIqTheme",document.body.classList.contains("dark")?"dark":"light");});
  if(safeGet("mppscIqTheme")==="dark")document.body.classList.add("dark");
  $("langBtn").textContent=lang==="hi"?"English":"हिंदी";load();
