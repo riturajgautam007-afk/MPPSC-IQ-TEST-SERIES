@@ -194,22 +194,29 @@ function toggleOneLinerMode(){oneLinerMode=!oneLinerMode;render();window.scrollT
 window.toggleOneLinerMode=toggleOneLinerMode;
 function choose(i,k){
  if(answers[i]!==undefined||reviewMode)return;
- const scrollRoot=document.scrollingElement||document.documentElement;
- const savedScrollY=window.pageYOffset||scrollRoot.scrollTop||document.body.scrollTop||0;
  currentIndex=i;
  answers[i]=k;
  recordPerformance(DATA[i],i,k);
  scheduleRevisionProgressSync();
  clearTimeout(autoTimer);
  render();
- // Re-rendering answer feedback must not move the learner to another question.
- const restoreScroll=()=>{
-  try{window.scrollTo({top:savedScrollY,behavior:'auto'});}catch(e){}
-  try{scrollRoot.scrollTop=savedScrollY;}catch(e){}
-  try{document.body.scrollTop=savedScrollY;}catch(e){}
- };
- restoreScroll();
- requestAnimationFrame(restoreScroll);
+ // After feedback is painted, move smoothly to the next unanswered question.
+ autoTimer=setTimeout(()=>{
+  const pageEnd=unitWrongMode?DATA.length:Math.min(Math.floor(i/PER)*PER+PER,DATA.length);
+  if(i+1>=pageEnd)return;
+  const next=document.getElementById('qcard-'+(i+1));
+  if(!next)return;
+  const sticky=document.querySelector('.topsticky');
+  const offset=(sticky?sticky.getBoundingClientRect().height:0)+12;
+  requestAnimationFrame(()=>{
+   requestAnimationFrame(()=>{
+    const rect=next.getBoundingClientRect();
+    const currentY=window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0;
+    const target=Math.max(0,currentY+rect.top-offset);
+    try{window.scrollTo({top:target,behavior:'smooth'});}catch(e){}
+   });
+  });
+ },500);
 }
 window.choose=choose;
 // Root-scoped delegated taps: works in the native portal and Android WebView.
