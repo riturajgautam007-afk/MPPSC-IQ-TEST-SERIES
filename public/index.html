@@ -2636,7 +2636,7 @@ const enLanguageButton=documentRoot.querySelector('#enBtn');
 if(hiLanguageButton)hiLanguageButton.addEventListener('click',function(){setLang('hi');});
 if(enLanguageButton)enLanguageButton.addEventListener('click',function(){setLang('en');});
 // Expose quiz controls referenced by inline onclick attributes after sandboxing the quiz in this wrapper.
-Object.assign(window,{setUnit,setPYQs,showAnalysis,setLang,changePage,showWrong,refreshAll,shuffleCurrentUnit,mixAllUnits});
+Object.assign(window,{setUnit,setPYQs,showAnalysis,setLang,changePage,showWrong,refreshAll,shuffleCurrentUnit,mixAllUnits,toggleRevisionBookmark,reportRevisionQuestion,editRevisionQuestion,deleteRevisionQuestionAt,restoreRevisionQuestion,showRevisionBookmarks,openRevisionBookmark});
 })();`;
   // Hide explanation blocks in the native quiz (the source page's style tags are not imported).
   const hideQuizExplanations=document.createElement('style');
