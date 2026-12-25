@@ -3436,8 +3436,23 @@ async function openMppscNotesPdf(resource,title){
   root.querySelector('[data-pdf-plus]').onclick=()=>{zoom=Math.min(2.4,zoom+.2);draw(pageNum);};
   await draw(1);status.textContent='PDF खुल गई • '+doc.numPages+' पेज';
  }catch(e){
-  status.textContent='PDF नहीं खुल सकी: '+(e.message||'त्रुटि');
-  console.error('MPPSC PDF viewer error:',e);
+  console.error('MPPSC PDF.js viewer error:',e);
+  // Native browser PDF viewer fallback for Android WebView / devices where PDF.js canvas rendering fails.
+  try{
+   const fallbackUrl='/uploads/'+encodeURIComponent(resource.file_path||'');
+   const frame=document.createElement('iframe');
+   frame.title=title||'PDF Notes';
+   frame.src=fallbackUrl;
+   frame.setAttribute('allow','fullscreen');
+   frame.style.cssText='display:block;width:100%;height:100%;min-height:65vh;border:0;background:#fff;border-radius:6px';
+   if(scroll){scroll.replaceChildren(frame);scroll.style.setProperty('display','block','important');scroll.style.setProperty('overflow','auto','important');}
+   if(canvas)canvas.style.display='none';
+   if(status)status.textContent='PDF ब्राउज़र व्यूअर में खोली जा रही है।';
+   try{window.showPdfDebug('PDF.js failed; native PDF fallback used: '+(e.message||e));}catch(_){}
+  }catch(fallbackError){
+   if(status)status.textContent='PDF नहीं खुल सकी: '+(fallbackError.message||e.message||'त्रुटि');
+   try{window.showPdfDebug('PDF viewer fallback error: '+(fallbackError.message||fallbackError));}catch(_){}
+  }
  }
 }
 function closeMppscNotesPdf(){
