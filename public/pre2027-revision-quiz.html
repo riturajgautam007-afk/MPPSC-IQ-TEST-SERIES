@@ -2368,6 +2368,20 @@ body:not(.dark) .statement-table td{color:#17243b!important;border-color:#d9e2ed
 }
 </style>
 
+
+<style id="mppsc-main-quiz-scroll-stability-v1">
+/* Stable touch scrolling: prevent layout anchoring from shifting quiz cards. */
+html{scroll-behavior:smooth;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+body{overscroll-behavior-y:contain}
+#questions{overflow-anchor:none;touch-action:pan-y}
+#questions .card{overflow-anchor:none;scroll-margin-top:calc(var(--mppsc-sticky-height, 124px) + 14px)}
+#questions .option{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+#questions .option:active{transform:none}
+#questions .option:focus{outline:none}
+#questions .option:focus-visible{outline:2px solid rgba(231,198,108,.85);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#questions .option{transition:none}}
+</style>
+
 </body>
 </html>
 
