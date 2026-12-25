@@ -3397,8 +3397,9 @@ async function openMppscNotesPdf(resource,title){
    if(!loaded)throw lastError||new Error('PDF व्यूअर लाइब्रेरी उपलब्ध नहीं है');
   }
   const url='/uploads/'+encodeURIComponent(resource.file_path||'');
-  const response=await fetch(url,{cache:'no-store',credentials:'same-origin'});
+  const response=await fetch(url,{cache:'no-store',credentials:'same-origin',headers:{'Accept':'application/pdf'}});
   if(!response.ok)throw Error('PDF फ़ाइल सर्वर से नहीं मिली (HTTP '+response.status+')');
+  if(!(response.headers.get('content-type')||'').toLowerCase().includes('application/pdf'))throw Error('सर्वर ने PDF के बजाय '+(response.headers.get('content-type')||'अज्ञात डेटा')+' भेजा।');
   const bytes=new Uint8Array(await response.arrayBuffer());
   if(bytes.length<5||bytes[0]!==37||bytes[1]!==80||bytes[2]!==68||bytes[3]!==70)throw Error('सर्वर से मिली फ़ाइल वैध PDF नहीं है। कृपया PDF दोबारा अपलोड करें।');
   pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
