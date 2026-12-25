@@ -3392,10 +3392,7 @@ async function openMppscNotesPdf(resource,title){
  try{tg?.BackButton?.show();}catch(e){}
  try{
   if(!window.pdfjsLib){
-   const sources=[
-    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',
-    'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js'
-   ];
+   const sources=['/vendor/pdfjs/pdf.min.js'];
    let loaded=false,lastError=null;
    for(const src of sources){
     try{await new Promise((resolve,reject)=>{const script=document.createElement('script');script.src=src;script.onload=resolve;script.onerror=()=>reject(new Error('PDF.js डाउनलोड नहीं हुआ'));document.head.appendChild(script);});if(window.pdfjsLib){loaded=true;break;}}catch(err){lastError=err;}
@@ -3408,7 +3405,7 @@ async function openMppscNotesPdf(resource,title){
   if(!(response.headers.get('content-type')||'').toLowerCase().includes('application/pdf'))throw Error('सर्वर ने PDF के बजाय '+(response.headers.get('content-type')||'अज्ञात डेटा')+' भेजा।');
   const bytes=new Uint8Array(await response.arrayBuffer());
   if(bytes.length<5||bytes[0]!==37||bytes[1]!==80||bytes[2]!==68||bytes[3]!==70)throw Error('सर्वर से मिली फ़ाइल वैध PDF नहीं है। कृपया PDF दोबारा अपलोड करें।');
-  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  pdfjsLib.GlobalWorkerOptions.workerSrc='/vendor/pdfjs/pdf.worker.min.js';
   let doc;
   try{doc=await pdfjsLib.getDocument({data:bytes}).promise;}
   catch(workerError){doc=await pdfjsLib.getDocument({data:bytes,disableWorker:true}).promise;}
