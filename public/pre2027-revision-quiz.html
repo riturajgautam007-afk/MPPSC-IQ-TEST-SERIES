@@ -2348,6 +2348,26 @@ body:not(.dark) .statement-table td{color:#17243b!important;border-color:#d9e2ed
 #questions .card .option.correct:disabled,
 #questions .card .option.wrong:disabled,
 #questions .card .option span{font-weight:550!important;}
-</style></body>
+</style>
+<style id="mppsc-main-question-option-weight-reverse-v1">
+/* Make the question visually stronger and keep all options lighter. */
+#questions .card .qtext,
+#questions .card .qtext *,
+#questions .card .qtext strong,
+#questions .card .qtext b{
+  font-weight:600!important;
+}
+#questions .card .option,
+#questions .card .option *,
+#questions .card .option.correct,
+#questions .card .option.wrong,
+#questions .card .option:disabled,
+#questions .card .option.correct:disabled,
+#questions .card .option.wrong:disabled{
+  font-weight:400!important;
+}
+</style>
+
+</body>
 </html>
 
