@@ -2621,7 +2621,7 @@ function mountNativeRevisionQuiz(){
   quizSource=quizSource.replace("{method:'POST',body:JSON.stringify({q:question,options,answer,explanation,en:q.en||''})}","{method:'PUT',body:JSON.stringify({q:question,options,answer,explanation,en:q.en||''})}");
   const runner=document.createElement('script');
   runner.textContent=`(function(){
-const document=new Proxy(window.document,{get(target,prop){if(prop==="body")return documentRoot;if(prop==="getElementById")return id=>documentRoot.querySelector("#"+CSS.escape(id))||target.getElementById(id);if(prop==="querySelector")return sel=>documentRoot.querySelector(sel)||target.querySelector(sel);if(prop==="querySelectorAll")return sel=>{const local=documentRoot.querySelectorAll(sel);return local.length?local:target.querySelectorAll(sel);};const value=Reflect.get(target,prop,target);return typeof value==="function"?value.bind(target):value;}});
+const document=new Proxy(window.document,{get(target,prop){if(prop==="body")return documentRoot;if(prop==="getElementById")return id=>documentRoot.querySelector("#"+CSS.escape(id));if(prop==="querySelector")return sel=>documentRoot.querySelector(sel);if(prop==="querySelectorAll")return sel=>documentRoot.querySelectorAll(sel);const value=Reflect.get(target,prop,target);return typeof value==="function"?value.bind(target):value;}});
 const documentRoot=window.document.getElementById("revisionQuizRoot");
 ${quizSource}
 ${inlineQuizEnhancements.join('\n')}
