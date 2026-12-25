@@ -3377,8 +3377,14 @@ async function openMppscNotesPdf(resource,title){
  const root=document.getElementById('mppscNotesPdfOverlay');
  if(!root){try{window.showPdfDebug('ERROR: PDF overlay element not found');}catch(e){}return;}
  if(root.parentElement!==document.body)document.body.appendChild(root);
- root.removeAttribute('hidden');root.style.setProperty('display','flex','important');root.style.setProperty('visibility','visible','important');root.style.setProperty('opacity','1','important');root.style.position='fixed';root.style.inset='0';root.style.zIndex='2147483647';document.body.style.overflow='hidden';try{window.showPdfDebug('More → Notes: PDF overlay forced visible; checking PDF.js and file request…');}catch(e){}
- const status=root.querySelector('[data-pdf-status]'),canvas=root.querySelector('canvas'),scroll=root.querySelector('[data-pdf-scroll]');
+ root.removeAttribute('hidden');
+ Object.assign(root.style,{display:'flex',visibility:'visible',opacity:'1',position:'fixed',inset:'0',width:'100vw',height:'100dvh',minHeight:'100vh',zIndex:'2147483647',background:'#071124',color:'#f8fafc',padding:'8px',flexDirection:'column',overflow:'hidden'});
+ document.body.style.overflow='hidden';
+ const status=root.querySelector('[data-pdf-status]'),canvas=root.querySelector('canvas'),scroll=root.querySelector('[data-pdf-scroll]'),head=root.querySelector('[data-pdf-head]'),controls=root.querySelector('[data-pdf-controls]');
+ [head,controls,status].forEach(el=>{if(el){el.style.setProperty('display','flex','important');el.style.setProperty('visibility','visible','important');el.style.setProperty('opacity','1','important');el.style.setProperty('flex','0 0 auto','important');el.style.setProperty('color','#f8fafc','important');}});
+ if(scroll){scroll.style.setProperty('display','flex','important');scroll.style.setProperty('visibility','visible','important');scroll.style.setProperty('flex','1 1 auto','important');scroll.style.setProperty('height','auto','important');scroll.style.setProperty('min-height','0','important');scroll.style.setProperty('width','100%','important');scroll.style.setProperty('background','#0e1d3a','important');scroll.style.setProperty('overflow','auto','important');}
+ if(status){status.style.setProperty('display','block','important');status.style.setProperty('min-height','32px','important');status.style.setProperty('padding','10px','important');status.style.setProperty('background','#172b4d','important');status.style.setProperty('color','#ffffff','important');status.textContent='PDF व्यूअर शुरू हो रहा है…';}
+ try{window.showPdfDebug('PDF overlay layout initialized');}catch(e){}
  root.querySelector('[data-pdf-title]').textContent=title||'Notes PDF';
  status.textContent='PDF लोड हो रही है…';
  canvas.width=1;canvas.height=1;canvas.style.width='1px';canvas.style.height='1px';
