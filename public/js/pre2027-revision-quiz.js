@@ -547,8 +547,8 @@ async function editRevisionQuestion(unit,index){
  const explanationSource=editingEnglish?(q.explanation_en||''):(q.explanation||'');
  const explanation=prompt(editingEnglish?'Explanation (optional):':'व्याख्या (वैकल्पिक):',explanationSource);if(explanation===null)return;
  const payload=editingEnglish
-  ?{q:q.q||'',en:question,options:q.options||[],options_en:editedOptions,answer,explanation:q.explanation||'',explanation_en:explanation,bankVersion:q._bankVersion||''}
-  :{q:question,en:q.en||'',options:editedOptions,options_en:q.options_en||[],answer,explanation,explanation_en:q.explanation_en||'',bankVersion:q._bankVersion||''};
+  ?{editLanguage:'en',q:q.q||'',en:question,options:q.options||[],options_en:editedOptions,answer,explanation:q.explanation||'',explanation_en:explanation,bankVersion:q._bankVersion||''}
+  :{editLanguage:'hi',q:question,en:q.en||'',options:editedOptions,options_en:q.options_en||[],answer,explanation,explanation_en:q.explanation_en||'',bankVersion:q._bankVersion||''};
  try{await revisionApi('/admin/question-bank/'+unit+'/'+index,{method:'PUT',body:JSON.stringify(payload)});alert(editingEnglish?'English question updated. Hindi version has been preserved.':'प्रश्न अपडेट हो गया। English version सुरक्षित रखा गया है। पेज रिफ्रेश किया जा रहा है।');location.reload();}catch(e){alert(e.message);}
 }
 async function deleteRevisionQuestionAt(displayIndex){
