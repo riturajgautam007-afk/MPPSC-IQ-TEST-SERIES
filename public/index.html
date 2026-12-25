@@ -3145,7 +3145,13 @@ Object.assign(window,{setUnit,setPYQs,showAnalysis,setLang,changePage,showWrong,
       else if(button.id==='pyqBtn')action=()=>{if(actions&&typeof actions.selectPYQs==='function')return actions.selectPYQs();if(typeof window.setPYQs==='function')return window.setPYQs();};
       else if(button.id==='analysisBtn')action=()=>{if(actions&&typeof actions.selectAnalysis==='function')return actions.selectAnalysis();if(typeof window.showAnalysis==='function')return window.showAnalysis();};
       if(!action)return;
+      // This capture handler intentionally stops the click before legacy handlers.
+      // Therefore it must also switch the native quiz from unit-menu to active mode.
       ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
+      root.classList.remove('quiz-unit-menu');
+      root.classList.add('quiz-unit-active');
+      const backButton=root.querySelector('#nativeQuizBack');
+      if(backButton){backButton.hidden=false;backButton.style.setProperty('display','flex','important');}
       try{Promise.resolve(action()).catch(error=>{console.error('[MPPSC IQ] '+label+' open failed:',error);const box=root.querySelector('#questions');if(box)box.innerHTML='<div class="unit-empty">प्रश्न लोड नहीं हो पाए। कृपया दोबारा प्रयास करें।</div>';});}
       catch(error){console.error('[MPPSC IQ] '+label+' open failed:',error);}
     },true);
