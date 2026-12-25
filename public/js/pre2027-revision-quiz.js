@@ -467,6 +467,22 @@ function render(){
  document.getElementById('questions').innerHTML=indices.map(idx=>{
   try{
   const q=DATA[idx]||{},chosen=answers[idx],opts=Array.isArray(q.options)?q.options:[];
+  // Some legacy bank sections store Hindi and English as two adjacent question rows.
+  // Hide a single-language row when it does not match the selected language; retain
+  // genuinely bilingual rows where q.q and q.en provide both language versions.
+  const hasHindiText=value=>/[\u0900-\u097F]/.test(String(value||''));
+  const hasEnglishText=value=>/[A-Za-z]/.test(String(value||''))&&!hasHindiText(value);
+  const rawQ=String(q.q||'').trim(),rawEn=String(q.en||'').trim();
+  const qHindi=hasHindiText(rawQ),qEnglish=hasEnglishText(rawQ);
+  const enHindi=hasHindiText(rawEn),enEnglish=hasEnglishText(rawEn);
+  const hasHindiVersion=qHindi||enHindi,hasEnglishVersion=qEnglish||enEnglish;
+  const hasBothInSameRow=(qHindi&&enEnglish)||(qEnglish&&enHindi)||(qHindi&&qEnglish)||(enHindi&&enEnglish);
+  if(!hasBothInSameRow&&hasHindiVersion&&hasEnglishVersion===false&&lang==='en')return '';
+  if(!hasBothInSameRow&&hasEnglishVersion&&hasHindiVersion===false&&lang==='hi')return '';
+  if(qEnglish&&!rawEn&&lang==='hi')return '';
+  if(qHindi&&!rawEn&&lang==='en')return '';
+  if(qEnglish&&enHindi&&lang==='hi')return '';
+  if(qHindi&&enEnglish&&lang==='en'&&!qEnglish)return '';
   if(q.__deleted&&q._bankVersion!=='bilingual-v8'){return revisionAdmin?'<section class="card" style="border:1px dashed #d59a50"><b>यह प्रश्न विद्यार्थियों से छिपाया गया है · UNIT '+Number(q.__unit||activeUnit)+'</b><div class="revision-question-actions"><button type="button" class="revision-q-action" onclick="restoreRevisionQuestion('+Number(q.__unit||activeUnit)+','+Number(String(q.__qid||'').split(':').pop())+')">↶ Restore</button></div></section>':'';}
 
   const separateLang=(isMixedMode?q.__unit===6:activeUnit===6)||idx>=1400;
