@@ -391,7 +391,7 @@ function render(){
   const cardTitle=isMixedMode?`UNIT ${String(q.__unit).padStart(2,'0')} · ${title} ${idx+1}`:`${title} ${idx+1}`;
   const sourceUnit=Number(q.__unit||activeUnit||0),sourceIndex=Number(String(q.__qid||`${sourceUnit}:${idx}`).split(':').pop());
   const saved=revisionBookmarkExists(sourceUnit,sourceIndex);
-  const actions=`<div class="revision-question-actions"><button type="button" class="revision-q-action ${saved?'saved':''}" onclick="toggleRevisionBookmark(${sourceUnit},${sourceIndex},this)">${saved?'🔖✓ बुकमार्क किया':'🔖 बुकमार्क'}</button><button type="button" class="revision-q-action" onclick="reportRevisionQuestion(${sourceUnit},${sourceIndex})">⚑ प्रश्न रिपोर्ट करें</button>${revisionAdmin?'<button type="button" class="revision-q-action" onclick="editRevisionQuestion('+sourceUnit+','+sourceIndex+')">✎ एडिट / सेव</button><button type="button" class="revision-q-action" onclick="deleteRevisionQuestion('+sourceUnit+','+sourceIndex+')">🗑 डिलीट</button>':''}</div>`;
+  const actions=`<div class="revision-question-actions"><button type="button" class="revision-q-action ${saved?'saved':''}" onclick="toggleRevisionBookmark(${sourceUnit},${sourceIndex},this)">${saved?'🔖✓ बुकमार्क किया':'🔖 बुकमार्क'}</button><button type="button" class="revision-q-action" onclick="reportRevisionQuestion(${sourceUnit},${sourceIndex})">⚑ प्रश्न रिपोर्ट करें</button>${revisionAdmin?'<button type="button" class="revision-q-action" onclick="editRevisionQuestion('+sourceUnit+','+sourceIndex+')">✎ एडिट / सेव</button><button type="button" class="revision-q-action revision-delete-fresh" data-unit="'+sourceUnit+'" data-index="'+sourceIndex+'" onclick="window.handleFreshRevisionDelete(this)">🗑 डिलीट</button>':''}</div>`;
   const explanationText=lang==='hi'?(q.explanation||''):(englishOnly(q.explanation_en)||englishOnly(q.explanation));const explanationHTML=explanationText?`<div class="explanation-box"><b>${lang==='hi'?'व्याख्या':'Explanation'}:</b> ${esc(explanationText)}</div>`:'';return `<section class="card" id="qcard-${idx}"><div class="qtext">${cardTitle}. ${esc(visibleQuestion)}</div>${tableOverrideHTML||structured.table||legacyMatch}${options}${explanationHTML}${actions}</section>`;
  }).join('');
  const wrongBtn=document.querySelector('.bottom button[onclick="showWrong()"]');if(wrongBtn){wrongBtn.textContent=reviewMode?`Next Wrong ${reviewPos+1}/${reviewIds.length}`:`Wrong (${wrong})`;wrongBtn.style.display=unitWrongMode?'none':'';}if(unitWrongMode){['backBtn','nextBtn'].forEach(id=>{const b=document.getElementById(id);if(b)b.style.display='none';});const mb=document.querySelector('.mixbar');if(mb)mb.style.display='none';}
@@ -472,6 +472,17 @@ async function deleteRevisionQuestion(unit,index){
  }
 }
 window.deleteRevisionQuestion=deleteRevisionQuestion;
+// Fresh replacement button handler: reads identifiers from the new button itself.
+window.handleFreshRevisionDelete=function(button){
+ try{
+  if(!button){showRevisionDeleteDiagnostic('नया Delete Button element नहीं मिला।');return;}
+  const unit=Number(button.getAttribute('data-unit'));
+  const index=Number(button.getAttribute('data-index'));
+  showRevisionDeleteDiagnostic('नया Delete Button क्लिक हुआ।\\nUnit: '+unit+' | Question index: '+index);
+  if(!Number.isInteger(unit)||unit<1||unit>10||!Number.isInteger(index)||index<0){showRevisionDeleteDiagnostic('Button data invalid: unit='+unit+', index='+index);return;}
+  deleteRevisionQuestion(unit,index);
+ }catch(e){showRevisionDeleteDiagnostic('New button handler error: '+(e&&e.message?e.message:String(e)));}
+};
 async function restoreRevisionQuestion(unit,index){
  if(!revisionAdmin||!confirm('क्या इस प्रश्न को फिर से प्रकाशित करना है?'))return;
  try{await revisionApi('/admin/question-bank/'+unit+'/'+index,{method:'DELETE'});location.reload();}catch(e){alert(e.message);}
