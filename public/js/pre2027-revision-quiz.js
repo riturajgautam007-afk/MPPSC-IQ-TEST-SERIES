@@ -425,10 +425,53 @@ async function editRevisionQuestion(unit,index){
  const explanation=prompt('व्याख्या (वैकल्पिक):',q.explanation||'');if(explanation===null)return;
  try{await revisionApi('/admin/question-bank/'+unit+'/'+index,{method:'PUT',body:JSON.stringify({q:question,options,answer,explanation,en:q.en||''})});alert('प्रश्न अपडेट हो गया। पेज रिफ्रेश किया जा रहा है।');location.reload();}catch(e){alert(e.message);}
 }
-async function deleteRevisionQuestion(unit,index){
- if(!revisionAdmin||!confirm('क्या इस प्रश्न को विद्यार्थियों के लिए हटाना/छिपाना है?'))return;
- try{await revisionApi('/admin/question-bank/'+unit+'/'+index+'/delete',{method:'POST',body:'{}'});alert('प्रश्न विद्यार्थियों से छिपा दिया गया।');location.reload();}catch(e){alert(e.message);}
+function showRevisionDeleteDiagnostic(message){
+ let box=document.getElementById('mppsc-delete-diagnostic');
+ if(!box){
+  box=document.createElement('div');box.id='mppsc-delete-diagnostic';
+  box.style.cssText='position:fixed;left:10px;right:10px;bottom:12px;z-index:2147483647;background:#101b2b;color:#fff;border:2px solid #e6bd59;border-radius:12px;padding:12px;font:14px/1.45 system-ui,sans-serif;box-shadow:0 8px 28px #0009;white-space:pre-wrap;overflow-wrap:anywhere;max-height:42vh;overflow:auto';
+  document.body.appendChild(box);
+ }
+ box.innerHTML='<b style="color:#ffe08a">DELETE DIAGNOSTIC</b><br><span id="mppsc-delete-diagnostic-text"></span><br><button type="button" id="mppsc-delete-diagnostic-close" style="margin-top:8px;padding:6px 12px;border-radius:7px">बंद करें</button>';
+ const t=document.getElementById('mppsc-delete-diagnostic-text');if(t)t.textContent=String(message);
+ const close=document.getElementById('mppsc-delete-diagnostic-close');if(close)close.onclick=()=>box.remove();
 }
+window.showRevisionDeleteDiagnostic=showRevisionDeleteDiagnostic;
+(function installRevisionDeleteDiagnostics(){
+ if(window.__mppscRevisionDeleteDiagnostics)return;
+ window.__mppscRevisionDeleteDiagnostics=true;
+ document.addEventListener('click',function(ev){
+  const b=ev.target&&ev.target.closest?ev.target.closest('.revision-question-actions button'):null;
+  if(!b||!/डिलीट|delete/i.test(b.textContent||''))return;
+  window.__mppscDeleteTapAt=Date.now();
+  showRevisionDeleteDiagnostic('क्लिक बटन तक पहुँचा।\nButton: '+(b.textContent||'').trim()+'\nअब Delete Function की प्रतीक्षा…');
+  setTimeout(()=>{if(window.__mppscDeleteStage!=='started'&&window.__mppscDeleteStage!=='api'&&window.__mppscDeleteStage!=='success'&&window.__mppscDeleteStage!=='error'){showRevisionDeleteDiagnostic('क्लिक बटन तक पहुँचा, लेकिन Delete Function शुरू नहीं हुआ।\nInline handler / JavaScript binding में समस्या है।');}},900);
+ },true);
+ window.addEventListener('error',function(e){showRevisionDeleteDiagnostic('JavaScript Error: '+(e.message||'unknown')+'\nFile: '+(e.filename||'')+'\nLine: '+(e.lineno||''));});
+ window.addEventListener('unhandledrejection',function(e){const r=e.reason;showRevisionDeleteDiagnostic('Promise Error: '+(r&&r.message?r.message:String(r)));});
+})();
+async function deleteRevisionQuestion(unit,index){
+ window.__mppscDeleteStage='started';
+ showRevisionDeleteDiagnostic('Delete Function शुरू हुआ।\nUnit: '+unit+' | Question index: '+index+'\nAdmin permission: '+revisionAdmin);
+ if(!revisionAdmin){window.__mppscDeleteStage='error';showRevisionDeleteDiagnostic('Delete Function चला, लेकिन Admin Permission FALSE है।\nइस Preview में वर्तमान session admin के रूप में पहचाना नहीं गया।');return;}
+ let approved=false;
+ try{approved=confirm('क्या इस प्रश्न को विद्यार्थियों के लिए हटाना/छिपाना है?');}
+ catch(e){window.__mppscDeleteStage='error';showRevisionDeleteDiagnostic('Confirmation Dialog Error: '+(e.message||e));return;}
+ if(!approved){window.__mppscDeleteStage='error';showRevisionDeleteDiagnostic('Confirmation Dialog खुला, लेकिन Cancel/Close हुआ।');return;}
+ window.__mppscDeleteStage='api';
+ showRevisionDeleteDiagnostic('Confirmation मिला।\nDelete API Request भेजी जा रही है…\nEndpoint: /admin/question-bank/'+unit+'/'+index+'/delete');
+ try{
+  const result=await revisionApi('/admin/question-bank/'+unit+'/'+index+'/delete',{method:'POST',body:'{}'});
+  window.__mppscDeleteStage='success';
+  showRevisionDeleteDiagnostic('API SUCCESS\nप्रश्न विद्यार्थियों से छिपा दिया गया।\nServer response: '+JSON.stringify(result||{}).slice(0,1200));
+  alert('प्रश्न विद्यार्थियों से छिपा दिया गया।');location.reload();
+ }catch(e){
+  window.__mppscDeleteStage='error';
+  showRevisionDeleteDiagnostic('DELETE API ERROR\nName: '+(e.name||'Error')+'\nMessage: '+(e.message||String(e))+'\nStatus: '+(e.status||e.statusCode||'not exposed'));
+  alert('Delete Error: '+(e.message||e));
+ }
+}
+window.deleteRevisionQuestion=deleteRevisionQuestion;
 async function restoreRevisionQuestion(unit,index){
  if(!revisionAdmin||!confirm('क्या इस प्रश्न को फिर से प्रकाशित करना है?'))return;
  try{await revisionApi('/admin/question-bank/'+unit+'/'+index,{method:'DELETE'});location.reload();}catch(e){alert(e.message);}
