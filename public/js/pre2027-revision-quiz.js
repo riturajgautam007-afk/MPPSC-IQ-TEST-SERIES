@@ -194,13 +194,31 @@ function toggleOneLinerMode(){oneLinerMode=!oneLinerMode;render();window.scrollT
 window.toggleOneLinerMode=toggleOneLinerMode;
 function choose(i,k){
  if(answers[i]!==undefined||reviewMode)return;
+ // Keep the tapped card anchored while its answer feedback is rendered.
+ const beforeCard=document.getElementById('qcard-'+i);
+ const beforeTop=beforeCard?beforeCard.getBoundingClientRect().top:null;
+ const beforeScroll=window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0;
  currentIndex=i;
  answers[i]=k;
  recordPerformance(DATA[i],i,k);
  scheduleRevisionProgressSync();
  clearTimeout(autoTimer);
  render();
- // After feedback is painted, move smoothly to the next unanswered question.
+ const restoreTappedCard=()=>{
+  const card=document.getElementById('qcard-'+i);
+  if(card&&beforeTop!==null){
+   const delta=card.getBoundingClientRect().top-beforeTop;
+   if(Math.abs(delta)>1){
+    const y=(window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0)+delta;
+    try{window.scrollTo({top:Math.max(0,y),behavior:'auto'});}catch(e){}
+   }
+  }else{
+   try{window.scrollTo({top:beforeScroll,behavior:'auto'});}catch(e){}
+  }
+ };
+ restoreTappedCard();
+ requestAnimationFrame(restoreTappedCard);
+ // Move only one card forward after feedback settles; no page-top reset or long jump.
  autoTimer=setTimeout(()=>{
   const pageEnd=unitWrongMode?DATA.length:Math.min(Math.floor(i/PER)*PER+PER,DATA.length);
   if(i+1>=pageEnd)return;
@@ -208,15 +226,11 @@ function choose(i,k){
   if(!next)return;
   const sticky=document.querySelector('.topsticky');
   const offset=(sticky?sticky.getBoundingClientRect().height:0)+12;
-  requestAnimationFrame(()=>{
-   requestAnimationFrame(()=>{
-    const rect=next.getBoundingClientRect();
-    const currentY=window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0;
-    const target=Math.max(0,currentY+rect.top-offset);
-    try{window.scrollTo({top:target,behavior:'smooth'});}catch(e){}
-   });
-  });
- },500);
+  const rect=next.getBoundingClientRect();
+  const currentY=window.pageYOffset||document.documentElement.scrollTop||document.body.scrollTop||0;
+  const target=Math.max(0,currentY+rect.top-offset);
+  try{window.scrollTo({top:target,behavior:'smooth'});}catch(e){}
+ },120);
 }
 window.choose=choose;
 // Root-scoped delegated taps: works in the native portal and Android WebView.
