@@ -356,41 +356,46 @@ body,button,.question,.option,.qno,.meta,.result,.analysis,.topic-card,.topic-ti
   $("resultCard").hidden=false;renderResult();
  }
  async function load(){
-  if(!Number.isInteger(unit)||unit<1||unit>10){$("questionCard").innerHTML='<div class="empty"><b>अमान्य यूनिट</b>कृपया More मेन्यू से Unit चुनें।</div>';return;}
+  if(!Number.isInteger(unit)||unit<1||unit>10){$("questionCard").innerHTML='<div class="empty"><b>अमान्य यूनिट</b>कृपया Unit चुनें।</div>';return;}
   $("unitTitle").textContent="UNIT "+String(unit).padStart(2,"0")+" · "+(topic||"Topics");
-  try{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);let r;try{const endpoint=topic?("/api/more-question-bank/"+unit+"/topic/"+encodeURIComponent(topic)):("/api/more-question-bank/"+unit+"/topics");r=await fetch(endpoint,{credentials:"same-origin",cache:"no-store",signal:controller.signal});}finally{clearTimeout(timer);}const raw=await r.text();let d;try{d=JSON.parse(raw)}catch(_){throw Error("सर्वर से सही डेटा नहीं मिला (HTTP "+r.status+")");}if(!r.ok)throw Error(d.error||"डेटा लोड नहीं हुआ (HTTP "+r.status+")");
-   if(!topic){const topics=Array.isArray(d.topics)?d.topics:[];$("progressText").textContent=topics.length+" विषय";$("scoreText").textContent="UNIT "+String(unit).padStart(2,"0");$("track").hidden=true;$("prevBtn").hidden=true;$("nextBtn").hidden=true;$("submitBtn").hidden=true;if(!topics.length){$("questionCard").innerHTML='<div class="empty"><b>इस यूनिट में अभी कोई टॉपिक उपलब्ध नहीं है।</b></div>';return;}$("questionCard").innerHTML='<h2 style="margin:0 0 14px">विषय चुनें</h2><div class="topic-list">'+topics.map(t=>{const previous=safeGet("mppsc_more_topic_score_"+unit+"_"+t.name);return '<button type="button" class="topic-item" data-topic="'+esc(t.name)+'"><span class="topic-main"><b>'+esc(t.name)+'</b><small class="topic-count">'+Number(t.count||0)+' प्रश्न</small>'+(previous===null?'<small class="topic-score">पिछला स्कोर: अभी प्रयास नहीं किया</small>':'<small class="topic-score">पिछला स्कोर: '+esc(previous)+' अंक</small>')+'</span><span class="topic-arrow">›</span></button>'}).join("")+'</div>';$("questionCard").querySelectorAll("[data-topic]").forEach(b=>b.addEventListener("click",()=>{location.href="/more-revision-quiz.html?unit="+unit+"&topic="+encodeURIComponent(b.dataset.topic)}));return;}
-   questions=Array.isArray(d.questions)?d.questions:[];if(!questions.length){$("questionCard").innerHTML='<div class="empty"><b>इस Topic में प्रश्न उपलब्ध नहीं हैं।</b></div>'; $("progressText").textContent="0 प्रश्न";return;}render();prepareBilingualOptions().catch(e=>console.warn("More bilingual option translation failed",e));}
-  catch(e){const msg=e.name==="AbortError"?"सर्वर से जवाब आने में 15 सेकंड से अधिक लगे। इंटरनेट जाँचकर पुनः प्रयास करें।":e.message;$("progressText").textContent="प्रश्न लोड नहीं हुए";$("questionCard").innerHTML='<div class="empty"><b>प्रश्न लोड नहीं हो पाए</b>'+esc(msg)+'<div style="margin-top:18px"><button type="button" id="retryLoadBtn" class="next" style="min-height:44px;padding:10px 22px;border:0;border-radius:10px">पुनः प्रयास करें</button></div></div>';$("retryLoadBtn").addEventListener("click",()=>{ $("progressText").textContent="प्रश्न दोबारा लोड हो रहे हैं…";$("questionCard").innerHTML='<div class="empty">प्रश्न लोड हो रहे हैं…</div>';load();});}
+  try{
+   if(!window.__MPPSC_MORE_BACKUP_BANK){
+    const response=await fetch("/data/more-question-bank.json",{cache:"force-cache"});
+    if(!response.ok)throw Error("स्थानीय प्रश्न बैंक नहीं मिला (HTTP "+response.status+")");
+    const bank=await response.json();
+    if(!Array.isArray(bank))throw Error("प्रश्न बैंक का प्रारूप सही नहीं है।");
+    window.__MPPSC_MORE_BACKUP_BANK=bank;
+   }
+   const unitQuestions=window.__MPPSC_MORE_BACKUP_BANK.filter(q=>Number(q.unit)===unit);
+   if(!topic){
+    const counts=new Map();
+    unitQuestions.forEach(q=>{const name=String(q.topic||"अन्य");counts.set(name,(counts.get(name)||0)+1);});
+    const topics=[...counts.entries()].map(([name,count])=>({name,count}));
+    $("progressText").textContent=topics.length+" विषय";$("scoreText").textContent="UNIT "+String(unit).padStart(2,"0");
+    $("track").hidden=true;$("prevBtn").hidden=true;$("nextBtn").hidden=true;$("submitBtn").hidden=true;
+    if(!topics.length){$("questionCard").innerHTML='<div class="empty"><b>इस यूनिट का प्रश्न बैंक इस Backup में उपलब्ध नहीं है।</b></div>';return;}
+    $("questionCard").innerHTML='<h2 style="margin:0 0 14px">विषय चुनें</h2><div class="topic-list">'+topics.map(t=>{const previous=safeGet("mppsc_more_topic_score_"+unit+"_"+t.name);return '<button type="button" class="topic-item" data-topic="'+esc(t.name)+'"><span class="topic-main"><b>'+esc(t.name)+'</b><small class="topic-count">'+Number(t.count||0)+' प्रश्न</small>'+(previous===null?'<small class="topic-score">पिछला स्कोर: अभी प्रयास नहीं किया</small>':'<small class="topic-score">पिछला स्कोर: '+esc(previous)+' अंक</small>')+'</span><span class="topic-arrow">›</span></button>'}).join("")+'</div>';
+    $("questionCard").querySelectorAll("[data-topic]").forEach(b=>b.addEventListener("click",()=>{location.href="/more-revision-quiz.html?unit="+unit+"&topic="+encodeURIComponent(b.dataset.topic)}));return;
+   }
+   questions=unitQuestions.filter(q=>String(q.topic||"अन्य")===topic);
+   if(!questions.length){$("questionCard").innerHTML='<div class="empty"><b>इस Topic में प्रश्न उपलब्ध नहीं हैं।</b></div>';$("progressText").textContent="0 प्रश्न";return;}
+   render();
+  }catch(e){
+   $("progressText").textContent="प्रश्न लोड नहीं हुए";
+   $("questionCard").innerHTML='<div class="empty"><b>प्रश्न लोड नहीं हो पाए</b>'+esc(e.message||"स्थानीय प्रश्न बैंक पढ़ने में समस्या हुई।")+'<div style="margin-top:18px"><button type="button" id="retryLoadBtn" class="next" style="min-height:44px;padding:10px 22px;border:0;border-radius:10px">पुनः प्रयास करें</button></div></div>';
+   $("retryLoadBtn").addEventListener("click",()=>load());
+  }
  }
  $("submitBtn").addEventListener("click",submitTest);
  $("prevBtn").addEventListener("click",()=>{index=Math.max(0,index-1);render();});
  $("nextBtn").addEventListener("click",()=>{index=Math.min(questions.length-1,index+1);render();});
- $("backBtn").addEventListener("click",()=>{if(topic){location.href="https://mppsc-iq-telegram-platform-mdri.onrender.com/more-revision-quiz.html?unit="+unit+"&_back="+Date.now();return;}location.href="https://mppsc-iq-telegram-platform-mdri.onrender.com/pre2027-revision-quiz.html";});
+ $("backBtn").addEventListener("click",()=>{if(topic){location.href="/more-revision-quiz.html?unit="+unit;return;}location.href="/backup.html";});
  $("langBtn").addEventListener("click",()=>{lang=lang==="hi"?"en":"hi";safeSet("app_lang",lang);$("langBtn").textContent=lang==="hi"?"English":"हिंदी";if(submitted)renderResult();else render();});
  $("themeBtn").addEventListener("click",()=>{document.body.classList.toggle("dark");safeSet("mppscIqTheme",document.body.classList.contains("dark")?"dark":"light");});
  if(safeGet("mppscIqTheme")==="dark")document.body.classList.add("dark");
  $("langBtn").textContent=lang==="hi"?"English":"हिंदी";load();
 })();
-</script><script id="mppsc-inapp-notification-bell">
-(function(){
- const bell=document.getElementById('mppscNotificationBell');if(!bell||bell.dataset.ready)return;bell.dataset.ready='1';
- const badge=document.createElement('span');badge.className='mppsc-noti-badge';badge.hidden=true;bell.appendChild(badge);
- const panel=document.createElement('section');panel.className='mppsc-noti-panel';panel.hidden=true;panel.innerHTML='<div class="mppsc-noti-head"><b>🔔 नई सूचनाएँ</b><button type="button" class="mppsc-noti-readall">सभी पढ़ें</button></div><div class="mppsc-noti-list"><div class="mppsc-noti-empty">सूचनाएँ लोड हो रही हैं…</div></div>';document.body.appendChild(panel);
- const list=panel.querySelector('.mppsc-noti-list');let items=[];
- const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const date=v=>{try{return new Date(v).toLocaleString('hi-IN',{dateStyle:'medium',timeStyle:'short'});}catch(e){return '';}};
- async function request(path,options){const r=await fetch('/api'+path,{credentials:'same-origin',cache:'no-store',...(options||{}),headers:{'Content-Type':'application/json',...((options&&options.headers)||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(d.error||'सूचना लोड नहीं हुई'),{status:r.status});return d;}
- function draw(){const n=items.filter(x=>!x.is_read).length;badge.textContent=n>99?'99+':String(n);badge.hidden=!n;if(!items.length){list.innerHTML='<div class="mppsc-noti-empty">अभी कोई नई सूचना नहीं है।</div>';return;}list.innerHTML=items.map(x=>'<button type="button" class="mppsc-noti-item '+(!x.is_read?'unread':'')+'" data-id="'+Number(x.id)+'"><b>'+esc(x.title)+'</b><span>'+esc(x.body)+'</span><small>'+esc(date(x.created_at))+'</small></button>').join('');list.querySelectorAll('[data-id]').forEach(b=>b.onclick=async()=>{const x=items.find(v=>Number(v.id)===Number(b.dataset.id));if(!x)return;try{await request('/notifications/'+Number(x.id)+'/read',{method:'POST'});}catch(e){}x.is_read=true;draw();panel.hidden=true;bell.setAttribute('aria-expanded','false');if(x.target_url){const u=new URL(x.target_url,location.origin);if(u.origin===location.origin)location.href=u.pathname+u.search+u.hash;}});}
- async function refresh(){try{if(window.__MPPSC_REVISION_AUTH_PROMISE)await window.__MPPSC_REVISION_AUTH_PROMISE;const d=await request('/notifications');items=Array.isArray(d.notifications)?d.notifications:[];draw();}catch(e){if(e.status===401){badge.hidden=true;return;}list.innerHTML='<div class="mppsc-noti-empty">सूचनाएँ लोड नहीं हो सकीं।</div>';}}
- bell.addEventListener('click',async()=>{panel.hidden=!panel.hidden;bell.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden)await refresh();});
- panel.querySelector('.mppsc-noti-readall').onclick=async()=>{try{await request('/notifications/read-all',{method:'POST'});items.forEach(x=>x.is_read=true);draw();}catch(e){}};
- document.addEventListener('click',e=>{if(!panel.hidden&&!panel.contains(e.target)&&!bell.contains(e.target)){panel.hidden=true;bell.setAttribute('aria-expanded','false');}});
- refresh();
- setInterval(refresh,60000);
- document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
-})();
-</script><style id="mppsc-more-tiro-final-override-v2">
+</script><script>/* Notifications are disabled in the standalone backup app. */</script><style id="mppsc-more-tiro-final-override-v2">
 /* Final override for every rendered Hindi question and answer in More Revision. */
 body .question,body .option,body .qno,body .meta,body .result,body .analysis,body .topic-card,body .topic-title{font-family:'Tiro Devanagari Hindi',serif!important;font-style:normal!important;}
 body .question{font-size:18px!important;font-weight:400!important;line-height:1.75!important;}
