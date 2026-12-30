@@ -410,24 +410,19 @@ function parseQuestionText(raw){
  const splitPair=s=>{
   const value=String(s||"").replace(/\r/g,"").trim();
   if(!value)return {hi:"",en:""};
-  const hasHi=v=>/[\u0900-\u097F]/.test(String(v||""));
-  const hasEn=v=>/[A-Za-z]/.test(String(v||""));
   const clean=v=>String(v||"").replace(/^[\s|·•/–—-]+|[\s|·•/–—-]+$/g,"").trim();
   const candidates=value.split(/\s*(?:\/|\||·|•)\s*|\n+/).map(clean).filter(Boolean);
-  const hiParts=candidates.filter(hasHi);
-  const enParts=candidates.filter(v=>hasEn(v)&&!hasHi(v));
-  if(hiParts.length&&enParts.length)return {hi:hiParts.join(" ").trim(),en:enParts.join(" ").trim()};
-  if(hiParts.length&&!enParts.length){
-   const mixed=value.match(/([A-Za-z][A-Za-z0-9 ,.'’()&-]*[A-Za-z0-9])\s*([\u0900-\u097F][\s\S]*)/);
-   if(mixed)return {hi:clean(mixed[2]),en:clean(mixed[1])};
-   return {hi:hiParts.join(" ").trim(),en:""};
+  const count=(v,re)=>((String(v||"").match(re)||[]).length);
+  let hi=[],en=[];
+  for(const part of candidates){
+   const h=count(part,/[ऀ-ॿ]/g),e=count(part,/[A-Za-z]/g);
+   if(h&&(!e||h>=e))hi.push(part);
+   else if(e)en.push(part);
   }
-  if(enParts.length&&!hiParts.length){
-   const mixed=value.match(/([\u0900-\u097F][\u0900-\u097F0-9 ,.'’()&-]*)\s*([A-Za-z][\s\S]*)/);
-   if(mixed)return {hi:clean(mixed[1]),en:clean(mixed[2])};
-   return {hi:"",en:enParts.join(" ").trim()};
-  }
-  return hasHi(value)?{hi:value,en:""}:{hi:"",en:value};
+  if(hi.length&&en.length)return {hi:hi.join(" / ").trim(),en:en.join(" / ").trim()};
+  if(hi.length)return {hi:hi.join(" / ").trim(),en:""};
+  if(en.length)return {hi:"",en:en.join(" / ").trim()};
+  return {hi:value,en:""};
  };
  blocks.forEach((source,index)=>{
   const h=source.match(/^\s*(?:(?:प्रश्न|question|q)\s*#?\s*(\d+)|प्रश्न\s*संख्या\s*(\d+)|(\d+)\s*[.)])/i),number=h&&(h[1]||h[2]||h[3])||String(index+1);
