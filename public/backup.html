@@ -3,53 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b203d">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
-<meta name="theme-color" content="#142b25">
-<title>MPPSC IQ | Revision Backup</title>
-<style>
-:root{color-scheme:dark;--bg:#0d1512;--panel:#172b40;--line:#52677e;--gold:#f1cf70;--text:#f5f3eb;--muted:#c0cad4}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% -10%,#294866 0,transparent 48%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}
-main{max-width:760px;margin:auto;padding:16px 14px 30px}
-.hero{border:3px solid var(--gold);border-radius:25px;padding:24px 18px;background:linear-gradient(120deg,#14283f,#254566 55%,#14283f);box-shadow:0 8px 25px #0006;text-align:center}
-.brand{display:inline-block;border:2px solid var(--gold);border-radius:40px;padding:5px 25px;color:#ffe19a;font-size:clamp(25px,7vw,40px);font-weight:950;letter-spacing:1px;text-shadow:0 2px 3px #0008}
-.tag{font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:800;margin-top:12px}
-.intro{font-size:14px;line-height:1.7;color:#e0e7ed;margin:18px 0 0}
-h2{font-size:18px;margin:25px 3px 12px;color:#f4d77e}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.tile{min-height:150px;text-decoration:none;color:var(--text);background:linear-gradient(145deg,#203b57,#14283d);border:2px solid #71879c;border-radius:18px;padding:17px 13px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 5px 12px #0004;transition:transform .15s,border-color .15s}
-.tile:active{transform:scale(.98)}.tile:hover{border-color:var(--gold)}
-.ico{width:48px;height:48px;border-radius:14px;background:#304d68;color:var(--gold);display:grid;place-items:center;font-size:26px}
-.tile b{font-size:17px;margin-top:13px}.tile small{font-size:12px;color:var(--muted);line-height:1.5;margin-top:5px}
-.notice{margin-top:20px;padding:13px 14px;border:1px solid #53677b;border-radius:14px;color:var(--muted);font-size:12px;line-height:1.7;background:#142337}
-.footer{text-align:center;color:#9eacb9;font-size:11px;margin-top:20px}
-@media(max-width:360px){.grid{grid-template-columns:1fr}.tile{min-height:125px}}
-</style>
-</head>
-<body>
-<main>
-<header class="hero">
- <div class="brand">MPPSC IQ</div>
- <div class="tag">REVISION BACKUP</div>
- <p class="intro">अभ्यास जारी रखें। नीचे पुराने Telegram Mini App के दो मुख्य Revision विकल्प उपलब्ध हैं।</p>
-</header>
-<h2>अभ्यास शुरू करें</h2>
-<section class="grid">
- <a class="tile" href="/revision-quiz-loader.html"><span class="ico">✍️</span><b>Revision Quiz</b><small>Revision प्रश्नों का अभ्यास करें</small></a>
- <a class="tile" href="/more-revision-menu.html"><span class="ico">📚</span><b>More</b><small>Unit-wise अतिरिक्त Revision</small></a>
-</section>
-<div class="notice"><b style="color:var(--gold)">सूचना:</b> यह Telegram Mini App के Revision भाग का अलग बैकअप है। Main App APK और उसका Admin Panel इससे अलग हैं। यहाँ केवल उपलब्ध Revision सामग्री शामिल है; लॉगिन, Admin Panel और सर्वर से परिणाम सिंक इसमें शामिल नहीं हैं।</div>
-<div class="footer">MPPSC IQ · Revision Backup</div>
-</main>
+<title>MPPSC IQ</title>
 <script>
 (function(){
- const tg=window.Telegram&&window.Telegram.WebApp;
- if(!tg)return;
- tg.ready();
- tg.expand();
- try{tg.setHeaderColor('#14283f');tg.setBackgroundColor('#0d1512');}catch(e){}
- if(tg.BackButton){tg.BackButton.hide();}
+  try {
+    if (window.Telegram && window.Telegram.WebApp) {
+      Telegram.WebApp.ready();
+      Telegram.WebApp.expand();
+      Telegram.WebApp.setHeaderColor('#0b203d');
+      Telegram.WebApp.setBackgroundColor('#f5f7fa');
+    }
+  } catch(e) {}
+  window.location.replace('/telegram-miniapp.html');
 })();
 </script>
+</head>
+<body style="margin:0;background:#0b203d;color:#fff;font-family:Arial,sans-serif;display:grid;place-items:center;min-height:100vh">
+  <p>MPPSC IQ Mini App खोला जा रहा है… <a href="/telegram-miniapp.html" style="color:#f5d675">यहाँ क्लिक करें</a></p>
 </body>
 </html>
