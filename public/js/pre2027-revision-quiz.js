@@ -10,9 +10,14 @@ function loadQuestionBankAdditions(){
  if(!questionBankAdditionsPromise)questionBankAdditionsPromise=(async()=>{
   // Cloudflare static backup: fall back to the exported local question bank when the API is unavailable.
   const localBackup=await fetch('/data/revision-quiz-backup-data.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
-  const bilingual=await revisionApi('/bilingual-question-bank').catch(()=>null)||(
-   localBackup&&Array.isArray(localBackup.questions)?{ok:true,bankVersion:localBackup.bankVersion||'bilingual-v8',questions:localBackup.questions}:null
-  );
+  // On the Cloudflare static backup, always prefer the bundled export over any reachable API.
+  // A stale API response must never replace the newer 10,780-question local bank.
+  const isStaticBackup=location.hostname.endsWith('.pages.dev');
+  const bilingual=(isStaticBackup&&localBackup&&Array.isArray(localBackup.questions))
+   ?{ok:true,bankVersion:localBackup.bankVersion||'bilingual-v8',questions:localBackup.questions}
+   :(await revisionApi('/bilingual-question-bank').catch(()=>null)||(
+    localBackup&&Array.isArray(localBackup.questions)?{ok:true,bankVersion:localBackup.bankVersion||'bilingual-v8',questions:localBackup.questions}:null
+   ));
   if(bilingual&&bilingual.ok&&Array.isArray(bilingual.questions)){
    const grouped={};
    for(const item of bilingual.questions){const unit=Number(item.unit);if(![1,2,3,5,6,7,8,9,10].includes(unit))continue;(grouped[unit]??=[]).push({q:String(item.q||''),en:String(item.en||''),options:Array.isArray(item.options)?item.options:[],options_en:Array.isArray(item.options_en)?item.options_en:[],answer:Number(item.answer),explanation:String(item.explanation||''),explanation_en:String(item.explanation_en||''),translation_status:String(item.translation_status||'done'),_bankVersion:String(item._bankVersion||bilingual.bankVersion||'')});}
