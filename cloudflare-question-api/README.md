@@ -21,3 +21,5 @@ This folder is a new, isolated Cloudflare Workers + D1 backend. It does not modi
 Question payload: `{unit,topic,question_hi,question_en,options:[A,B,C,D],correct_index,explanation_hi,explanation_en}`. correct_index is 0-based.
 
 The live Mini App is intentionally not connected or edited in this phase. Once the API is deployed and verified, its integration can be planned as a separate, explicitly approved change.
+
+Cloudflare Pages/Workers build trigger: backup-app branch deployment check.
