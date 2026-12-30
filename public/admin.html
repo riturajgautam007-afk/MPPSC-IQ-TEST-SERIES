@@ -410,23 +410,29 @@ function parseQuestionText(raw){
  const splitPair=s=>{
   const value=String(s||"").replace(/\r/g,"").trim();
   if(!value)return {hi:"",en:""};
+  const hasHi=v=>/[\u0900-\u097F]/.test(String(v||""));
+  const hasEn=v=>/[A-Za-z]/.test(String(v||""));
   const clean=v=>String(v||"").replace(/^[\s|·•/–—-]+|[\s|·•/–—-]+$/g,"").trim();
-  const candidates=value.split(/\s*(?:\/|\||·|•)\s*|\n+/).map(clean).filter(Boolean);
-  let hi=[],en=[];
-  for(const part of candidates){
-   const devanagari=part.search(/[ऀ-ॿ]/);
-   const latin=part.search(/[A-Za-z]/);
-   if(devanagari<0&&latin>=0)en.push(part);
-   else if(latin<0&&devanagari>=0)hi.push(part);
-   else if(latin>=0&&devanagari>=0){
-    if(latin<devanagari)en.push(part);
-    else hi.push(part);
-   }
+  // A slash is the explicit Hindi/English separator. English may contain
+  // Devanagari transliterations such as "Study of टिश्यूज", so Latin script
+  // must still classify that segment as English.
+  const slashParts=value.split(/\s*\/\s*/).map(clean).filter(Boolean);
+  if(slashParts.length===2){
+   const [left,right]=slashParts;
+   if(hasHi(left)&&hasEn(right))return {hi:left,en:right};
+   if(hasEn(left)&&hasHi(right))return {hi:right,en:left};
   }
-  if(hi.length&&en.length)return {hi:hi.join(" / ").trim(),en:en.join(" / ").trim()};
-  if(hi.length)return {hi:hi.join(" / ").trim(),en:""};
-  if(en.length)return {hi:"",en:en.join(" / ").trim()};
-  return {hi:value,en:""};
+  const candidates=value.split(/\s*(?:\||·|•)\s*|\n+/).map(clean).filter(Boolean);
+  const hiParts=candidates.filter(v=>hasHi(v)&&!hasEn(v));
+  const enParts=candidates.filter(v=>hasEn(v));
+  if(hiParts.length&&enParts.length)return {hi:hiParts.join(" ").trim(),en:enParts.join(" ").trim()};
+  if(hiParts.length&&!enParts.length)return {hi:hiParts.join(" ").trim(),en:""};
+  if(enParts.length&&!hiParts.length)return {hi:"",en:enParts.join(" ").trim()};
+  if(hasHi(value)&&hasEn(value)){
+   const mixed=value.match(/^([\u0900-\u097F][\s\S]*?)\s+([A-Za-z][\s\S]*)$/);
+   if(mixed)return {hi:clean(mixed[1]),en:clean(mixed[2])};
+  }
+  return hasHi(value)?{hi:value,en:""}:{hi:"",en:value};
  };
  blocks.forEach((source,index)=>{
   const h=source.match(/^\s*(?:(?:प्रश्न|question|q)\s*#?\s*(\d+)|प्रश्न\s*संख्या\s*(\d+)|(\d+)\s*[.)])/i),number=h&&(h[1]||h[2]||h[3])||String(index+1);
