@@ -423,8 +423,11 @@ function parseQuestionText(raw){
    if(hasEn(left)&&hasHi(right))return {hi:right,en:left};
   }
   const candidates=value.split(/\s*(?:\||·|•)\s*|\n+/).map(clean).filter(Boolean);
-  const hiParts=candidates.filter(v=>hasHi(v)&&!hasEn(v));
-  const enParts=candidates.filter(v=>hasEn(v));
+  // Hindi text may naturally contain English terms/acronyms in the middle.
+  // Treat any Devanagari-containing segment as Hindi; only a Latin-only
+  // segment is independently classified as English when no slash is used.
+  const hiParts=candidates.filter(v=>hasHi(v));
+  const enParts=candidates.filter(v=>hasEn(v)&&!hasHi(v));
   if(hiParts.length&&enParts.length)return {hi:hiParts.join(" ").trim(),en:enParts.join(" ").trim()};
   if(hiParts.length&&!enParts.length)return {hi:hiParts.join(" ").trim(),en:""};
   if(enParts.length&&!hiParts.length)return {hi:"",en:enParts.join(" ").trim()};
