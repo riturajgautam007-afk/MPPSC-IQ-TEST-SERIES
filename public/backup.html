@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <meta name="theme-color" content="#142b25">
 <title>MPPSC IQ | Revision Backup</title>
 <style>
@@ -40,5 +41,15 @@ h2{font-size:18px;margin:25px 3px 12px;color:#f4d77e}
 <div class="notice"><b style="color:var(--gold)">सूचना:</b> यह Telegram Mini App के Revision भाग का अलग बैकअप है। Main App APK और उसका Admin Panel इससे अलग हैं। यहाँ केवल उपलब्ध Revision सामग्री शामिल है; लॉगिन, Admin Panel और सर्वर से परिणाम सिंक इसमें शामिल नहीं हैं।</div>
 <div class="footer">MPPSC IQ · Revision Backup</div>
 </main>
+<script>
+(function(){
+ const tg=window.Telegram&&window.Telegram.WebApp;
+ if(!tg)return;
+ tg.ready();
+ tg.expand();
+ try{tg.setHeaderColor('#14283f');tg.setBackgroundColor('#0d1512');}catch(e){}
+ if(tg.BackButton){tg.BackButton.hide();}
+})();
+</script>
 </body>
 </html>
