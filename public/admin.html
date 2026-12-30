@@ -446,8 +446,15 @@ function parseQuestionText(raw){
   if(!pair.hi){invalid.push({number,reason:"हिंदी प्रश्न नहीं मिला"});return;}
   if(!pair.en){invalid.push({number,reason:"English प्रश्न अलग से नहीं पहचाना गया"});return;}
   if(marks.length!==4||options.some(v=>!v)||["A","B","C","D"].some(ch=>marks.filter(m=>m[1].toUpperCase()===ch).length!==1)){invalid.push({number,reason:"चारों विकल्प (A), (B), (C), (D) नहीं मिले"});return;}
-  const op=options.map(splitPair);
-  if(op.some(v=>!v.hi||!v.en)){invalid.push({number,reason:"चारों विकल्पों में Hindi और English दोनों टेक्स्ट अलग-अलग पहचान में नहीं आए"});return;}
+  const op=options.map(value=>{
+   const pair=splitPair(value);
+   // Codes, numbers, and single-language labels (e.g. MP SH-38A)
+   // are valid options; mirror them into the other language field.
+   if(pair.hi&&!pair.en)pair.en=pair.hi;
+   if(pair.en&&!pair.hi)pair.hi=pair.en;
+   return pair;
+  });
+  if(op.some(v=>!v.hi||!v.en)){invalid.push({number,reason:"चारों विकल्प (A), (B), (C), (D) में टेक्स्ट होना आवश्यक है"});return;}
   const key=pair.hi.normalize("NFKC").toLowerCase().replace(/\s+/g," ").trim();
   if(seen.has(key)){duplicates.push({number,question:pair.hi});return;}seen.add(key);
   const exp=splitPair(block.slice(answer.index+answer[0].length).replace(/^\s*(?:व्याख्या|स्पष्टीकरण|explanation)\s*[:：-]?\s*/i,"").trim());
