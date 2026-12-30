@@ -94,8 +94,32 @@ function init(){
     sub.appendChild(b);
    });
   }catch(err){
-   sub.innerHTML='<div class="more-topic-heading">UNIT '+String(unit).padStart(2,'0')+' · TOPIC-WISE</div><div class="more-topic-empty">'+esc(err.message||'टॉपिक लोड नहीं हो सके')+' <button type="button" class="more-topic" data-retry-unit="'+unit+'">पुनः प्रयास</button></div>';
-   const retry=sub.querySelector('[data-retry-unit]');if(retry)retry.onclick=()=>{button.setAttribute('aria-expanded','false');openTopics(unit,button);};
+   try{
+    if(!window.__MPPSC_MORE_BACKUP_BANK){
+     const local=await fetch('/data/more-question-bank.json',{cache:'force-cache'});
+     if(!local.ok)throw Error('स्थानीय प्रश्न बैंक उपलब्ध नहीं है');
+     const bank=await local.json();
+     if(!Array.isArray(bank))throw Error('स्थानीय प्रश्न बैंक का प्रारूप गलत है');
+     window.__MPPSC_MORE_BACKUP_BANK=bank;
+    }
+    const counts=new Map();
+    window.__MPPSC_MORE_BACKUP_BANK.filter(q=>Number(q.unit)===Number(unit)).forEach(q=>{
+     const name=String(q.topic||'अन्य').trim()||'अन्य';
+     counts.set(name,(counts.get(name)||0)+1);
+    });
+    const topics=[...counts.entries()].map(([name,count])=>({name,count}));
+    sub.innerHTML='<div class="more-topic-heading">UNIT '+String(unit).padStart(2,'0')+' · TOPIC-WISE</div>';
+    if(!topics.length){sub.innerHTML+='<div class="more-topic-empty">इस यूनिट में अभी प्रश्न उपलब्ध नहीं हैं।</div>';return;}
+    topics.forEach(t=>{
+     const b=document.createElement('button');b.type='button';b.className='more-topic';
+     b.textContent=t.name+' · '+t.count+' प्रश्न';
+     b.dataset.url='/more-revision-quiz.html?unit='+unit+'&topic='+encodeURIComponent(t.name);
+     sub.appendChild(b);
+    });
+   }catch(localErr){
+    sub.innerHTML='<div class="more-topic-heading">UNIT '+String(unit).padStart(2,'0')+' · TOPIC-WISE</div><div class="more-topic-empty">'+esc(localErr.message||err.message||'टॉपिक लोड नहीं हो सके')+' <button type="button" class="more-topic" data-retry-unit="'+unit+'">पुनः प्रयास</button></div>';
+    const retry=sub.querySelector('[data-retry-unit]');if(retry)retry.onclick=()=>{button.setAttribute('aria-expanded','false');openTopics(unit,button);};
+   }
   }
  }
  window.toggleQuizMoreMenu=function(){panel.hidden=!panel.hidden;document.body.classList.toggle('quiz-more-open',!panel.hidden);trigger.setAttribute('aria-expanded',String(!panel.hidden));};
