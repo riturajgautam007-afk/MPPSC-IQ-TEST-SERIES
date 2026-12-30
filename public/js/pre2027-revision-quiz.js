@@ -9,7 +9,7 @@ function loadQuestionBankAdditions(){
  if(questionBankAdditionsLoaded)return Promise.resolve();
  if(!questionBankAdditionsPromise)questionBankAdditionsPromise=(async()=>{
   // Cloudflare static backup: fall back to the exported local question bank when the API is unavailable.
-  const localBackup=await fetch('/data/revision-quiz-backup-data.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+  const localBackup=await fetch('/data/revision-quiz-backup-data-all-units.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
   // On the Cloudflare static backup, always prefer the bundled export over any reachable API.
   // A stale API response must never replace the newer 10,780-question local bank.
   const isStaticBackup=location.hostname.endsWith('.pages.dev');
