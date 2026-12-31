@@ -1,0 +1,8 @@
+name = "mppsc-iq-question-api"
+main = "src/index.js"
+compatibility_date = "2026-12-30"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "mppsc-iq-question-bank"
+database_id = "9d360386-8236-4272-8935-d2e66ee767a9"
