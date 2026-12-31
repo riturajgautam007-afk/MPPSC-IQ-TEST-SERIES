@@ -619,8 +619,10 @@ async function loadMoreManagedQuestions(unit,button){
    const [unitNo,topic]=key.split("||");
    const rows=managedMoreRows.filter(x=>String(x.unit||managedMoreUnit)===unitNo&&(String(x.topic||"सामान्य प्रश्न").trim()||"सामान्य प्रश्न")===topic);
    return '<details class="card" open style="margin:10px 0"><summary>UNIT '+String(unitNo).padStart(2,"0")+' · '+esc(topic)+' · '+rows.length+' प्रश्न</summary><div class="collapsebody">'+rows.map((x,i)=>{
-    const q=x||{};
-    return '<div class="listitem" style="display:block"><label style="display:flex;gap:8px;align-items:flex-start"><input class="more-row-check" type="checkbox" value="'+Number(x.id)+'"> <b>'+(i+1)+'. '+esc(q.q||"")+'</b></label><small>'+((q.options||[]).map((v,j)=>'('+String.fromCharCode(65+j)+') '+esc(v)).join(" · "))+'</small></div>';
+    const q=x||{},number=i+1,options=Array.isArray(q.options)?q.options:[],optionsEn=Array.isArray(q.options_en)?q.options_en:[];
+    const englishQuestion=String(q.en||q.question_en||"").trim();
+    const englishOptions=optionsEn.map((v,j)=>v?'<span>('+String.fromCharCode(65+j)+') '+esc(v)+'</span>':'').filter(Boolean).join(" · ");
+    return '<div class="listitem" style="display:block"><label style="display:flex;gap:8px;align-items:flex-start"><input class="more-row-check" type="checkbox" value="'+Number(x.id)+'"> <b>'+number+'. '+esc(q.q||"")+'</b></label>'+(englishQuestion?'<div style="margin:6px 0 0 26px"><b>'+number+'. '+esc(englishQuestion)+'</b></div>':'')+'<small>'+options.map((v,j)=>'('+String.fromCharCode(65+j)+') '+esc(v)).join(" · ")+'</small>'+(englishOptions?'<small style="display:block;color:#475569">English: '+englishOptions+'</small>':'')+'</div>';
    }).join("")+'</div></details>';
   }).join("");
  }catch(e){$("moreManageTopic").textContent="प्रश्न सूची लोड नहीं हुई: "+e.message;$("moreManageQuestions").textContent="";}
