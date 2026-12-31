@@ -622,11 +622,37 @@ async function loadMoreManagedQuestions(unit,button){
     const q=x||{},number=i+1,options=Array.isArray(q.options)?q.options:[],optionsEn=Array.isArray(q.options_en)?q.options_en:[];
     const englishQuestion=String(q.en||q.question_en||"").trim();
     const englishOptions=optionsEn.map((v,j)=>v?'<span>('+String.fromCharCode(65+j)+') '+esc(v)+'</span>':'').filter(Boolean).join(" · ");
-    return '<div class="listitem" style="display:block"><label style="display:flex;gap:8px;align-items:flex-start"><input class="more-row-check" type="checkbox" value="'+Number(x.id)+'"> <b>'+number+'. '+esc(q.q||"")+'</b></label>'+(englishQuestion?'<div style="margin:6px 0 0 26px"><b>'+number+'. '+esc(englishQuestion)+'</b></div>':'')+'<small>'+options.map((v,j)=>'('+String.fromCharCode(65+j)+') '+esc(v)).join(" · ")+'</small>'+(englishOptions?'<small style="display:block;color:#475569">English: '+englishOptions+'</small>':'')+'</div>';
+    return '<div class="listitem" style="display:block" id="more-question-row-'+Number(x.id)+'"><div style="display:flex;gap:8px;align-items:flex-start"><input class="more-row-check" type="checkbox" value="'+Number(x.id)+'" style="width:18px;min-height:18px;margin:2px 0"><div style="flex:1;min-width:0"><b>'+number+'. '+esc(q.q||"")+'</b>'+(englishQuestion?'<div style="margin:6px 0 0"><b>'+number+'. '+esc(englishQuestion)+'</b></div>':'')+'<small>'+options.map((v,j)=>'('+String.fromCharCode(65+j)+') '+esc(v)).join(" · ")+'</small>'+(englishOptions?'<small style="display:block;color:#475569">English: '+englishOptions+'</small>':'')+'<div style="margin-top:9px"><button type="button" class="btn soft" style="min-height:36px;padding:7px 12px;font-size:13px" onclick="editMoreQuestion('+Number(x.id)+')">✏️ Edit प्रश्न</button></div></div></div><div id="more-question-editor-'+Number(x.id)+'"></div></div>';
    }).join("")+'</div></details>';
   }).join("");
  }catch(e){$("moreManageTopic").textContent="प्रश्न सूची लोड नहीं हुई: "+e.message;$("moreManageQuestions").textContent="";}
 }
+
+function editMoreQuestion(id){
+ const q=managedMoreRows.find(x=>Number(x.id)===Number(id));
+ const host=document.getElementById("more-question-editor-"+Number(id));
+ if(!q||!host){toast("प्रश्न नहीं मिला; सूची Refresh करें");return;}
+ const opts=Array.isArray(q.options)?q.options:[],optsEn=Array.isArray(q.options_en)?q.options_en:[];
+ const field=(label,key,value)=>'<label style="margin:9px 0 4px">'+label+'</label><textarea id="more-edit-'+id+'-'+key+'" rows="2" style="margin:4px 0 8px">'+esc(value||"")+'</textarea>';
+ host.innerHTML='<div class="card" style="margin:12px 0;background:#f8fafc;border:1px solid #d8e1ed"><b>प्रश्न संपादित करें</b>'+field("प्रश्न (हिंदी)","q",q.q)+field("Question (English)","en",q.en||q.question_en||"")+
+ [0,1,2,3].map(i=>field("विकल्प "+String.fromCharCode(65+i)+" (हिंदी)","o"+i,opts[i]||"")).join("")+
+ [0,1,2,3].map(i=>field("Option "+String.fromCharCode(65+i)+" (English)","e"+i,optsEn[i]||"")).join("")+
+ '<label>सही उत्तर</label><select id="more-edit-'+id+'-answer">'+[0,1,2,3].map(i=>'<option value="'+i+'" '+(Number(q.answer)===i?"selected":"")+'>विकल्प '+String.fromCharCode(65+i)+'</option>').join("")+'</select>'+
+ field("व्याख्या (हिंदी)","explanation",q.explanation||"")+field("Explanation (English)","explanation_en",q.explanation_en||"")+
+ '<div class="row" style="gap:8px"><button type="button" class="btn gold" onclick="saveMoreQuestion('+id+')">सेव करें</button><button type="button" class="btn soft" onclick="cancelEditMoreQuestion('+id+')">रद्द करें</button></div><small class="hint">सेव करने पर यही बदलाव विद्यार्थियों के More Quiz में लागू होंगे।</small></div>';
+ host.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function cancelEditMoreQuestion(id){const host=document.getElementById("more-question-editor-"+Number(id));if(host)host.innerHTML="";}
+async function saveMoreQuestion(id){
+ const get=k=>document.getElementById("more-edit-"+id+"-"+k)?.value.trim()||"";
+ const data={q:get("q"),en:get("en"),options:[0,1,2,3].map(i=>get("o"+i)),options_en:[0,1,2,3].map(i=>get("e"+i)),answer:Number(document.getElementById("more-edit-"+id+"-answer")?.value),explanation:get("explanation"),explanation_en:get("explanation_en")};
+ if(!data.q||data.options.some(v=>!v)){toast("हिंदी प्रश्न और चारों हिंदी विकल्प भरें");return;}
+ if(data.options_en.some(v=>!v)){toast("चारों English विकल्प भी भरें");return;}
+ if(!data.en){toast("English प्रश्न भरें");return;}
+ if(!confirm("क्या इस प्रश्न और सभी विकल्पों में किया गया बदलाव विद्यार्थियों के प्रश्न बैंक में सेव करें?"))return;
+ try{await api("/admin/more-question-bank/additions/"+Number(id),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});toast("प्रश्न सफलतापूर्वक अपडेट हुआ; विद्यार्थियों के Quiz में बदलाव लागू है");await loadMoreManagedQuestions(managedMoreUnit);}catch(e){toast(e.message||"प्रश्न सेव नहीं हुआ");}
+}
+
 async function downloadAllUnitQuestionsExcel(){
  try{
   if(!window.XLSX)throw Error("Excel सुविधा लोड नहीं हुई। पेज रीफ्रेश करके पुनः प्रयास करें।");
