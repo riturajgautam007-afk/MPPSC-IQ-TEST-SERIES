@@ -8,8 +8,8 @@ const {Pool}=require("pg");
 const pool=new Pool({connectionString:process.env.DATABASE_URL,ssl:process.env.DATABASE_SSL==="false"?false:{rejectUnauthorized:false},max:1,connectionTimeoutMillis:15000});
 const ROOT=path.resolve(__dirname,"..");
 const baseTables=["students","tests","questions","attempts","wrong_questions","resources","question_bank_edits","question_bank_additions","student_memberships","membership_payment_requests"];
-const optionalTables=["announcements","support_tickets","question_bookmarks","question_reports","revision_quiz_bookmarks","revision_quiz_reports","revision_quiz_progress","revision_quiz_answers"];
-const serialTables=["students","tests","questions","attempts","wrong_questions","resources","question_bank_additions","student_memberships","membership_payment_requests","announcements","support_tickets","question_bookmarks","question_reports","revision_quiz_bookmarks","revision_quiz_reports"];
+const optionalTables=["more_question_bank_additions","app_notifications","app_notification_reads","announcements","support_tickets","question_bookmarks","question_reports","revision_quiz_bookmarks","revision_quiz_reports","revision_quiz_progress","revision_quiz_answers"];
+const serialTables=["students","tests","questions","attempts","wrong_questions","resources","question_bank_additions","more_question_bank_additions","app_notifications","student_memberships","membership_payment_requests","announcements","support_tickets","question_bookmarks","question_reports","revision_quiz_bookmarks","revision_quiz_reports"];
 const assetLimits=new Map([["public/js/pre2027-revision-quiz.js",10*1024*1024],["public/pre2027-revision-quiz.html",2*1024*1024]]);
 const requiredAssets=[...assetLimits.keys()];
 function validateAssets(data){

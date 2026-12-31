@@ -1,0 +1,69 @@
+name: MPPSC IQ Full Database Backup and Download
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - backup/full-db-20261231
+permissions:
+  contents: read
+jobs:
+  backup-verify-export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dependencies
+        run: npm install --no-package-lock
+      - name: Create full database backup
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_SSL: ${{ secrets.DATABASE_SSL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_STORAGE_BUCKET: ${{ secrets.SUPABASE_STORAGE_BUCKET }}
+          BACKUP_RETENTION_DAYS: "30"
+        run: npm run backup:daily
+      - name: Verify full backup
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_STORAGE_BUCKET: ${{ secrets.SUPABASE_STORAGE_BUCKET }}
+        run: node scripts/verify-backup.js
+      - name: Export verified backup file
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_STORAGE_BUCKET: ${{ secrets.SUPABASE_STORAGE_BUCKET }}
+        run: node scripts/export-latest-backup.js
+      - name: Checkout canonical app source
+        uses: actions/checkout@v4
+        with:
+          repository: riturajgautam007-afk/MPPSC-IQ-TEST-SERIES
+          ref: main
+          path: source-repos/MPPSC-IQ-TEST-SERIES
+      - name: Checkout quiz and notes repository
+        uses: actions/checkout@v4
+        with:
+          repository: riturajgautam007-afk/MPPSC-IQ-TEST-
+          ref: main
+          path: source-repos/MPPSC-IQ-TEST
+      - name: Package canonical source repositories
+        run: |
+          mkdir -p backup-export/source-repositories
+          git -C source-repos/MPPSC-IQ-TEST-SERIES archive --format=zip HEAD > backup-export/source-repositories/MPPSC-IQ-TEST-SERIES-Source.zip
+          git -C source-repos/MPPSC-IQ-TEST archive --format=zip HEAD > backup-export/source-repositories/MPPSC-IQ-TEST-Source.zip
+          zip -qr backup-export/source-repositories/MPPSC-IQ-ADMIN-API-Source.zip backup-snapshots/MPPSC-IQ-ADMIN-API
+      - name: Upload downloadable backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MPPSC-IQ-Full-Database-Backup
+          path: |
+            backup-export/MPPSC_IQ_Full_DB_Backup.json
+            backup-export/source-repositories/*.zip
+          if-no-files-found: error
+          retention-days: 30
