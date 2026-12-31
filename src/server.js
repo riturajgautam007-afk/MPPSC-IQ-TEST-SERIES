@@ -102,11 +102,11 @@ app.post("/api/admin/more-question-bank/:unit/import-json",requireAuth,requireAd
  if(!file)return s.status(400).json({error:"JSON फ़ाइल चुनें"});
  let groups;try{groups=JSON.parse(file.buffer.toString("utf8"));}catch(_){return s.status(400).json({error:"JSON फ़ाइल पढ़ी नहीं जा सकी"});}
  if(!Array.isArray(groups)||!groups.length||groups.length>100)return s.status(400).json({error:"JSON में टॉपिक की सूची सही नहीं है"});
- const splitPair=value=>{const parts=String(value||"").split(/\\s+\\/\\s+/,2);return {hi:(parts[0]||"").trim(),en:(parts[1]||"").trim()};};
+ const splitPair=value=>{const parts=String(value||"").split(/\s+\/\s+/,2);return {hi:(parts[0]||"").trim(),en:(parts[1]||"").trim()};};
  const cleanGroups=[],totalInput=groups.reduce((n,g)=>n+(Array.isArray(g?.questions)?g.questions.length:0),0);
  if(totalInput<1||totalInput>50000)return s.status(400).json({error:"प्रश्नों की कुल संख्या सही नहीं है"});
  for(let ti=0;ti<groups.length;ti++){
-  const g=groups[ti]||{},topic=String(g.title||"").split(/\\s+\\/\\s+/)[0].replace(/^\\s*\\d+\\.\\s*/,"").trim().slice(0,120),items=g.questions;
+  const g=groups[ti]||{},topic=String(g.title||"").split(/\s+\/\s+/)[0].replace(/^\s*\d+\.\s*/,"").trim().slice(0,120),items=g.questions;
   if(!topic||!Array.isArray(items)||!items.length)return s.status(400).json({error:"टॉपिक "+(ti+1)+" का नाम या प्रश्न सूची सही नहीं है"});
   const questions=[];
   for(let qi=0;qi<items.length;qi++){
@@ -118,7 +118,7 @@ app.post("/api/admin/more-question-bank/:unit/import-json",requireAuth,requireAd
   cleanGroups.push({topic,questions});
  }
  const existingRows=(await db.query("SELECT question_json FROM more_question_bank_additions WHERE unit=$1",[unit])).rows;
- const norm=v=>String(v||"").normalize("NFKC").toLocaleLowerCase("hi").replace(/[\\s\\p{P}]+/gu," ").trim();
+ const norm=v=>String(v||"").normalize("NFKC").toLocaleLowerCase("hi").replace(/[\s\p{P}]+/gu," ").trim();
  const seen=new Set(existingRows.map(x=>norm(x.question_json?.q))),freshByTopic=[],counts=[];
  for(const group of cleanGroups){const fresh=[];let skipped=0;for(const item of group.questions){const key=norm(item.q);if(seen.has(key)){skipped++;continue;}seen.add(key);fresh.push(item);}freshByTopic.push({topic:group.topic,questions:fresh});counts.push({topic:group.topic,total:group.questions.length,imported:fresh.length,skipped});}
  const client=await db.pool.connect();let imported=0;
