@@ -264,7 +264,7 @@ body,button,.question,.option,.qno,.meta,.result,.analysis,.topic-card,.topic-ti
  const $=id=>document.getElementById(id),letters=["A","B","C","D"];
  let questions=[],index=0,answers={},lang="hi",score=0,submitted=false,isMoreAdmin=false;const safeGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},safeSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};lang=safeGet("app_lang")==="en"?"en":"hi";
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const english=s=>String(s||"").split(/\s*\/\s*/).slice(1).join(" / ")||String(s||"");
+ const english=s=>{const raw=String(s||"").trim();const parts=raw.split(/\s*\/\s*/).map(v=>v.trim()).filter(Boolean);const en=parts.filter(v=>/[A-Za-z]/.test(v)&&!/[\u0900-\u097F]/.test(v));return en.join(" / ")||raw;};
  function field(q){return lang==="en"?(q.en||english(q.q)):q.q;}
  function cleanOptionLabel(value){return String(value??"").trim().replace(/^\s*\(?[A-D]\)?\s*[.)：:-]\s*/i,"");}
  function optionText(q,i){
