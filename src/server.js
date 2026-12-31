@@ -103,7 +103,7 @@ app.post("/api/admin/more-question-bank/:unit/import-json",requireAuth,requireAd
  let groups;try{groups=JSON.parse(file.buffer.toString("utf8"));}catch(_){return s.status(400).json({error:"JSON फ़ाइल पढ़ी नहीं जा सकी"});}
  if(!Array.isArray(groups)||!groups.length||groups.length>100)return s.status(400).json({error:"JSON में टॉपिक की सूची सही नहीं है"});
  const splitBilingual=value=>{
-  const lines=String(value??"").replace(/\\\\n/g,"<br>").replace(/\r?\n/g,"<br>").split(/<br\s*\/?\s*>/i);
+  const lines=String(value??"").replace(/\\n/g,"<br>").replace(/\r?\n/g,"<br>").split(/<br\s*\/?\s*>/i);
   const hi=[],en=[];
   for(const line of lines){
    const clean=String(line||"").trim();if(!clean)continue;
