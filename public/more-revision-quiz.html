@@ -293,6 +293,37 @@ body,button,.question,.option,.qno,.meta,.result,.analysis,.topic-card,.topic-ti
   }
   render();
  }
+ async function editCurrentMoreQuestion(q){
+  if(!isMoreAdmin||!q?.id)return;
+  const fields=[
+   ["q","प्रश्न (हिंदी)",q.q||"","textarea"],
+   ["en","Question (English)",q.en||"","textarea"],
+   ...[0,1,2,3].flatMap(i=>[
+    ["opt"+i,"विकल्प "+letters[i]+" (हिंदी)",q.options?.[i]||"","input"],
+    ["enopt"+i,"Option "+letters[i]+" (English)",q.options_en?.[i]||"","input"]
+   ]),
+   ["explanation","व्याख्या (हिंदी)",q.explanation||"","textarea"],
+   ["explanation_en","Explanation (English)",q.explanation_en||"","textarea"],
+   ["topic","Topic",q.topic||topic,"input"]
+  ];
+  const overlay=document.createElement("div");overlay.style.cssText="position:fixed;inset:0;z-index:99999;background:#0009;display:flex;align-items:center;justify-content:center;padding:12px";
+  const panel=document.createElement("div");panel.style.cssText="background:var(--card,#fff);color:var(--text,#17243b);width:min(620px,100%);max-height:90dvh;overflow:auto;border-radius:16px;padding:16px;box-shadow:0 12px 40px #0005";
+  panel.innerHTML='<h3 style="margin:0 0 12px">✏️ प्रश्न और विकल्प Edit करें</h3>';
+  const controls={};
+  fields.forEach(([key,label,value,type])=>{const wrap=document.createElement("label");wrap.style.cssText="display:block;margin:10px 0;font-size:13px;font-weight:700";wrap.textContent=label;const el=document.createElement(type==="textarea"?"textarea":"input");el.value=value;el.style.cssText="display:block;box-sizing:border-box;width:100%;margin-top:5px;padding:10px;border:1px solid #aab5c4;border-radius:9px;background:transparent;color:inherit;font:inherit;min-height:"+(type==="textarea"?"70px":"42px");if(type==="textarea")el.rows=3;controls[key]=el;wrap.appendChild(el);panel.appendChild(wrap);});
+  const answerWrap=document.createElement("label");answerWrap.style.cssText="display:block;margin:12px 0;font-weight:700";answerWrap.textContent="सही उत्तर";const answer=document.createElement("select");answer.style.cssText="display:block;width:100%;padding:10px;margin-top:5px;border:1px solid #aab5c4;border-radius:9px;background:transparent;color:inherit";letters.forEach((l,i)=>{const o=document.createElement("option");o.value=String(i);o.textContent=l;o.selected=i===Number(q.answer);answer.appendChild(o);});answerWrap.appendChild(answer);panel.appendChild(answerWrap);
+  const actions=document.createElement("div");actions.style.cssText="display:flex;gap:9px;position:sticky;bottom:-16px;background:inherit;padding:12px 0 0";
+  const cancel=document.createElement("button");cancel.type="button";cancel.textContent="रद्द करें";cancel.className="prev";cancel.style.flex="1";
+  const save=document.createElement("button");save.type="button";save.textContent="बदलाव Save करें";save.className="next";save.style.flex="1";
+  actions.append(cancel,save);panel.appendChild(actions);overlay.appendChild(panel);document.body.appendChild(overlay);
+  const close=()=>overlay.remove();cancel.onclick=close;overlay.addEventListener("click",e=>{if(e.target===overlay)close();});
+  save.onclick=async()=>{const payload={q:controls.q.value.trim(),en:controls.en.value.trim(),options:[0,1,2,3].map(i=>controls["opt"+i].value.trim()),options_en:[0,1,2,3].map(i=>controls["enopt"+i].value.trim()),answer:Number(answer.value),explanation:controls.explanation.value.trim(),explanation_en:controls.explanation_en.value.trim(),topic:controls.topic.value.trim()};
+   if(!payload.q||!payload.en||payload.options.some(x=>!x)||payload.options_en.some(x=>!x)){alert("हिंदी और English प्रश्न तथा चारों विकल्प भरें।");return;}
+   save.disabled=true;save.textContent="Save हो रहा है…";
+   try{const r=await fetch("/api/admin/more-question-bank/additions/"+Number(q.id),{method:"PUT",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"बदलाव Save नहीं हुए");Object.assign(q,payload);answers={};score=0;submitted=false;close();render();$("progressText").textContent="बदलाव Save हुए · "+(index+1)+" / "+questions.length;}
+   catch(e){alert(e.message||"बदलाव Save नहीं हुए");save.disabled=false;save.textContent="बदलाव Save करें";}
+  };
+ }
  async function deleteCurrentMoreQuestion(q){
   const id=Number(q.id);if(!Number.isInteger(id)||id<1)return;
   if(!confirm("इस प्रश्न को More Unit "+unit+" से स्थायी रूप से हटाएँ?\n\n"+String(q.q||"").slice(0,180)+"\n\nहटाने के बाद प्रश्नों का क्रम अपने आप व्यवस्थित हो जाएगा।"))return;
@@ -311,7 +342,7 @@ body,button,.question,.option,.qno,.meta,.result,.analysis,.topic-card,.topic-ti
   $("progressFill").style.width=((index+1)/questions.length*100)+"%";
   $("questionCard").innerHTML='<div class="qno">'+(lang==="hi"?"प्रश्न ":"QUESTION ")+(index+1)+'</div><div class="question">'+esc(field(q)).replace(/&lt;br\s*\/?\s*&gt;/gi,"<br>").replace(/\\n/g,"<br>").replace(/\r?\n/g,"<br>")+'</div><div class="options">'+q.options.map((o,i)=>{const isCorrect=i===correct,isWrong=done&&i===selected&&!isCorrect;return '<button type="button" class="option '+(done&&isCorrect?"correct":isWrong?"wrong":"")+'" data-answer="'+i+'" '+(done?"disabled":"")+'><span class="letter">'+letters[i]+'</span><span>'+esc(optionText(q,i))+'</span></button>';}).join("")+'</div><div class="feedback '+(done?"show "+(selected===correct?"good":"bad"):"")+'">'+(done?(selected===correct?(lang==="hi"?"✓ सही उत्तर! +3 अंक":"✓ Correct! +3 points"):(lang==="hi"?"✕ गलत उत्तर। सही उत्तर: ":"✕ Incorrect. Correct answer: ")+letters[correct]+". "+esc(optionText(q,correct)))+(q.explanation?'<div class="explain"><b>'+(lang==="hi"?"व्याख्या: ":"Explanation: ")+'</b>'+esc(lang==="en"?(q.explanation_en||english(q.explanation)):q.explanation)+'</div>':""):"")+'</div>';
   $("questionCard").querySelectorAll("[data-answer]").forEach(b=>b.addEventListener("click",()=>choose(Number(b.dataset.answer))));
-  if(isMoreAdmin&&!submitted&&q.id){const adminDelete=document.createElement("button");adminDelete.type="button";adminDelete.className="next";adminDelete.style.cssText="margin-top:14px;background:#b42318;color:#fff;width:100%";adminDelete.textContent="🗑️ यह प्रश्न हटाएँ";adminDelete.addEventListener("click",()=>deleteCurrentMoreQuestion(q));$("questionCard").appendChild(adminDelete);}
+  if(isMoreAdmin&&!submitted&&q.id){const adminEdit=document.createElement("button");adminEdit.type="button";adminEdit.className="next";adminEdit.style.cssText="margin-top:14px;width:100%";adminEdit.textContent="✏️ प्रश्न / विकल्प Edit करें";adminEdit.addEventListener("click",()=>editCurrentMoreQuestion(q));$("questionCard").appendChild(adminEdit);const adminDelete=document.createElement("button");adminDelete.type="button";adminDelete.className="next";adminDelete.style.cssText="margin-top:8px;background:#b42318;color:#fff;width:100%";adminDelete.textContent="🗑️ यह प्रश्न हटाएँ";adminDelete.addEventListener("click",()=>deleteCurrentMoreQuestion(q));$("questionCard").appendChild(adminDelete);}
   $("prevBtn").disabled=index===0;$("nextBtn").disabled=index===questions.length-1;$("submitBtn").hidden=submitted;
   $("nextBtn").textContent=index===questions.length-1?(lang==="hi"?"अंतिम प्रश्न":"Last question"):(lang==="hi"?"अगला →":"Next →");
  }
