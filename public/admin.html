@@ -243,6 +243,13 @@ body.embedded #login{display:none!important}
 <button class="btn soft full" type="button" onclick="previewMoreExcel()">Excel / CSV जाँचें</button>
 <div id="moreExcelPreview" class="hint">कॉलम: question_hi, question_en, A, B, C, D, answer, explanation.</div>
 <button class="btn gold full" type="button" id="moreExcelImportBtn" onclick="importMoreExcel()" disabled>＋ More Unit में Excel / CSV प्रश्न जोड़ें</button>
+<hr>
+<h3>35 टॉपिक वाला JSON एक साथ Import</h3>
+<p class="hint">Unit 5 की मूल topic-wise JSON फ़ाइल चुनें। सभी टॉपिक और प्रश्न एक ही बार में जुड़ेंगे; पहले से मौजूद प्रश्न डुप्लिकेट मानकर छोड़े जाएँगे।</p>
+<label for="moreTopicJsonFile">Topic-wise JSON फ़ाइल</label>
+<input id="moreTopicJsonFile" type="file" accept=".json,application/json">
+<button class="btn gold full" type="button" id="moreTopicJsonImportBtn" onclick="importMoreTopicJson()">⬆ Unit 5 के सभी टॉपिक Import करें</button>
+<div id="moreTopicJsonStatus" class="hint" style="margin-top:10px">फ़ाइल चुनें और Import दबाएँ।</div>
 <div id="moreBankCounts" class="hint">Unit-wise प्रश्न संख्या लोड हो रही है…</div><div id="moreBankManager" style="margin-top:16px;padding-top:14px;border-top:1px solid #e2e8f0">
 <h3>More प्रश्न बैंक प्रबंधन</h3>
 <p class="hint">Unit चुनकर उसके Topic और प्रश्न देखें। यहाँ हटाए गए प्रश्न More से भी हट जाएँगे।</p>
@@ -560,6 +567,19 @@ async function previewMoreExcel(){
   rows.forEach((r,i)=>{const question_hi=String(pick(r,["question_hi","question","प्रश्न"])||"").trim(),question_en=String(pick(r,["question_en"])||"").trim(),options=["a","b","c","d"].map(k=>String(pick(r,[k,"option_"+k])||"").trim()),correct_index=map[String(pick(r,["answer","correct_answer","उत्तर"])||"").trim().toUpperCase()],explanation=String(pick(r,["explanation","व्याख्या"])||"").trim();if(!question_hi||options.some(x=>!x)||correct_index===undefined){bad.push(i+2);return;}const key=excelKey(question_hi);if(seen.has(key)){dups.push(i+2);return;}seen.add(key);valid.push({question_hi,question_en,options,correct_index,explanation});});
   moreExcelRows=valid;$("moreExcelPreview").innerHTML="<b>कुल पंक्तियाँ:</b> "+rows.length+" · <b>तैयार:</b> "+valid.length+" · <b>अमान्य:</b> "+bad.length+" · <b>डुप्लिकेट:</b> "+dups.length+(bad.length?"<br><small>अमान्य पंक्तियाँ: "+bad.slice(0,20).join(", ")+"</small>":"")+(dups.length?"<br><small>डुप्लिकेट पंक्तियाँ: "+dups.slice(0,20).join(", ")+"</small>":"");$("moreExcelImportBtn").disabled=!valid.length;
  }catch(e){moreExcelRows=[];$("moreExcelImportBtn").disabled=true;$("moreExcelPreview").textContent=e.message;toast(e.message);}
+}
+async function importMoreTopicJson(){
+ const file=$("moreTopicJsonFile").files[0],status=$("moreTopicJsonStatus"),button=$("moreTopicJsonImportBtn");
+ if(!file){status.textContent="पहले JSON फ़ाइल चुनें।";return;}
+ if(!confirm("इस JSON के सभी टॉपिक और प्रश्न More · Unit 5 में जोड़ें? पहले से मौजूद प्रश्न डुप्लिकेट मानकर छोड़े जाएँगे।"))return;
+ button.disabled=true;status.textContent="JSON जाँचकर Unit 5 में प्रश्न जोड़े जा रहे हैं…";
+ try{
+  const form=new FormData();form.append("file",file);
+  const d=await api("/admin/more-question-bank/5/import-json",{method:"POST",body:form});
+  status.innerHTML="<b>Import पूरा:</b> "+d.topics+" टॉपिक · "+d.imported+" प्रश्न जुड़े · "+d.skipped+" डुप्लिकेट छोड़े गए।<br>"+d.counts.map(x=>esc(x.topic)+": "+x.imported+" जुड़े / "+x.skipped+" छोड़े").join("<br>");
+  $("moreTopicJsonFile").value="";await refreshMoreBankCounts();
+ }catch(e){status.textContent="Import नहीं हुआ: "+e.message;}
+ finally{button.disabled=false;}
 }
 async function importMoreExcel(){
  try{
