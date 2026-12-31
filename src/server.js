@@ -124,6 +124,21 @@ app.post("/api/admin/more-question-bank/:unit/delete-latest-upload",requireAuth,
  const r=await db.query("WITH latest AS (SELECT MAX(created_at) AS batch_time FROM more_question_bank_additions WHERE unit=$1) DELETE FROM more_question_bank_additions WHERE unit=$1 AND created_at=(SELECT batch_time FROM latest) RETURNING id",[unit]);
  s.json({ok:true,unit,deleted:r.rowCount});
 }));
+app.put("/api/admin/more-question-bank/additions/:id",requireAuth,requireAdmin,ar(async(q,s)=>{
+ const id=Number(q.params.id),x=q.body||{};
+ if(!Number.isInteger(id)||id<1)return s.status(400).json({error:"प्रश्न ID सही नहीं है"});
+ const question=String(x.q||"").trim(),en=String(x.en||"").trim();
+ const options=Array.isArray(x.options)?x.options.map(v=>String(v||"").trim()):[];
+ const optionsEn=Array.isArray(x.options_en)?x.options_en.map(v=>String(v||"").trim()):[];
+ const answer=Number(x.answer);
+ if(!question||!en||options.length!==4||options.some(v=>!v)||optionsEn.length!==4||optionsEn.some(v=>!v)||!Number.isInteger(answer)||answer<0||answer>3)return s.status(400).json({error:"हिंदी/English प्रश्न, दोनों भाषाओं के चार विकल्प और सही उत्तर आवश्यक हैं"});
+ const value={q:question,en,options,options_en:optionsEn,answer,explanation:String(x.explanation||""),explanation_en:String(x.explanation_en||""),topic:String(x.topic||"").trim()};
+ const r=await db.query("UPDATE more_question_bank_additions SET question_json=$1 WHERE id=$2 RETURNING id,unit,question_json",[JSON.stringify(value),id]);
+ if(!r.rowCount)return s.status(404).json({error:"प्रश्न नहीं मिला"});
+ const unit=Number(r.rows[0].unit),topic=String(value.topic||"").trim();
+ await createAppNotification({title:"More · Unit "+unit+" · प्रश्न सुधार",body:"प्रश्न और/या विकल्प अपडेट किए गए हैं। संशोधित प्रश्न का अभ्यास करें।",unit,topic,targetUrl:"/more-revision-quiz.html?unit="+unit+(topic?"&topic="+encodeURIComponent(topic):""),eventType:"correction"});
+ s.json({ok:true,id,unit,saved:true});
+}));
 app.post("/api/admin/more-question-bank/additions/bulk-delete",requireAuth,requireAdmin,ar(async(q,s)=>{
  const raw=q.body?.ids;
  if(!Array.isArray(raw)||!raw.length||raw.length>5000)return s.status(400).json({error:"हटाने के लिए प्रश्न चुनें"});
