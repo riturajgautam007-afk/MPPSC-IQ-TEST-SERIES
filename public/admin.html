@@ -253,11 +253,11 @@ body.embedded #login{display:none!important}
 <div id="moreExcelPreview" class="hint">कॉलम: question_hi, question_en, A, B, C, D, answer, explanation.</div>
 <button class="btn gold full" type="button" id="moreExcelImportBtn" onclick="importMoreExcel()" disabled>＋ More Unit में Excel / CSV प्रश्न जोड़ें</button>
 <hr>
-<h3>35 टॉपिक वाला JSON एक साथ Import</h3>
-<p class="hint">Unit 5 की मूल topic-wise JSON फ़ाइल चुनें। सभी टॉपिक और प्रश्न एक ही बार में जुड़ेंगे; पहले से मौजूद प्रश्न डुप्लिकेट मानकर छोड़े जाएँगे।</p>
+<h3>Topic-wise JSON एक साथ Import · Unit 1–10</h3>
+<p class="hint">पहले ऊपर Unit 1–10 में से यूनिट चुनें, फिर उसी यूनिट की topic-wise JSON फ़ाइल चुनें। सभी टॉपिक और प्रश्न एक साथ जुड़ेंगे; पहले से मौजूद प्रश्न सुरक्षित रहेंगे।</p>
 <label for="moreTopicJsonFile">Topic-wise JSON फ़ाइल</label>
 <input id="moreTopicJsonFile" type="file" accept=".json,application/json">
-<button class="btn gold full" type="button" id="moreTopicJsonImportBtn" onclick="importMoreTopicJson()">⬆ Unit 5 के सभी टॉपिक Import करें</button>
+<button class="btn gold full" type="button" id="moreTopicJsonImportBtn" onclick="importMoreTopicJson()">⬆ चुने हुए Unit के सभी टॉपिक Import करें</button>
 <div id="moreTopicJsonStatus" class="hint" style="margin-top:10px">फ़ाइल चुनें और Import दबाएँ।</div>
 <div id="moreBankCounts" class="hint">Unit-wise प्रश्न संख्या लोड हो रही है…</div><div id="moreBankManager" style="margin-top:16px;padding-top:14px;border-top:1px solid #e2e8f0">
 <h3>More प्रश्न बैंक प्रबंधन</h3>
@@ -578,14 +578,16 @@ async function previewMoreExcel(){
  }catch(e){moreExcelRows=[];$("moreExcelImportBtn").disabled=true;$("moreExcelPreview").textContent=e.message;toast(e.message);}
 }
 async function importMoreTopicJson(){
- const file=$("moreTopicJsonFile").files[0],status=$("moreTopicJsonStatus"),button=$("moreTopicJsonImportBtn");
+ const unit=Number(selectedMoreQuestionUnit),file=$("moreTopicJsonFile").files[0],status=$("moreTopicJsonStatus"),button=$("moreTopicJsonImportBtn");
+ if(!Number.isInteger(unit)||unit<1||unit>10){status.textContent="पहले ऊपर Unit 1 से 10 में से यूनिट चुनें।";toast("पहले More Unit चुनें।");return;}
  if(!file){status.textContent="पहले JSON फ़ाइल चुनें।";return;}
- if(!confirm("इस JSON के सभी टॉपिक और प्रश्न More · Unit 5 में जोड़ें? पहले से मौजूद प्रश्न डुप्लिकेट मानकर छोड़े जाएँगे।"))return;
- button.disabled=true;status.textContent="JSON जाँचकर Unit 5 में प्रश्न जोड़े जा रहे हैं…";
+ if(!/\.json$/i.test(file.name)){status.textContent="केवल JSON फ़ाइल चुनें।";return;}
+ if(!confirm("इस JSON के सभी टॉपिक और प्रश्न More · Unit "+unit+" में Import करें? पहले से मौजूद प्रश्न सुरक्षित रहेंगे।"))return;
+ button.disabled=true;status.textContent="JSON जाँचकर Unit "+unit+" में प्रश्न जोड़े जा रहे हैं…";
  try{
   const form=new FormData();form.append("file",file);
-  const d=await api("/admin/more-question-bank/5/import-json",{method:"POST",body:form});
-  status.innerHTML="<b>Import पूरा:</b> "+d.topics+" टॉपिक · "+d.imported+" प्रश्न जुड़े · "+d.skipped+" डुप्लिकेट छोड़े गए।<br>"+d.counts.map(x=>esc(x.topic)+": "+x.imported+" जुड़े / "+x.skipped+" छोड़े").join("<br>");
+  const d=await api("/admin/more-question-bank/"+unit+"/import-json",{method:"POST",body:form});
+  status.innerHTML="<b>UNIT "+unit+" Import पूरा:</b> "+d.topics+" टॉपिक · "+d.imported+" नए प्रश्न · "+d.updated+" अपडेट · "+d.skipped+" डुप्लिकेट छोड़े गए।<br>"+d.counts.map(x=>esc(x.topic)+": "+x.imported+" नए / "+x.updated+" अपडेट / "+x.skipped+" छोड़े").join("<br>");
   $("moreTopicJsonFile").value="";await refreshMoreBankCounts();
  }catch(e){status.textContent="Import नहीं हुआ: "+e.message;}
  finally{button.disabled=false;}
