@@ -109,13 +109,18 @@ app.post("/api/admin/more-question-bank/:unit/import-json",requireAuth,requireAd
  let groups;try{groups=JSON.parse(file.buffer.toString("utf8"));}catch(_){return s.status(400).json({error:"JSON फ़ाइल पढ़ी नहीं जा सकी"});}
  if(!Array.isArray(groups)||!groups.length||groups.length>100)return s.status(400).json({error:"JSON में टॉपिक की सूची सही नहीं है"});
  const splitBilingual=value=>{
-  const lines=String(value??"").replace(/\\n/g,"<br>").replace(/\r?\n/g,"<br>").split(/<br\s*\/?\s*>/i);
+  const lines=String(value??"").replace(/\\\\n/g,"<br>").replace(/\\r?\\n/g,"<br>").split(/<br\\s*\\/?\\s*>/i);
   const hi=[],en=[];
   for(const line of lines){
    const clean=String(line||"").trim();if(!clean)continue;
-   const parts=clean.split(/\s+\/\s+/);
-   const first=(parts.shift()||"").trim(),second=parts.join(" / ").trim();
-   hi.push(first);en.push(second||first);
+   // A pipe separates matching statements; a slash separates Hindi and English.
+   const segments=clean.split(/\\s*\\|\\s*/).map(v=>v.trim()).filter(Boolean);
+   for(const segment of segments){
+    const slash=segment.match(/\\s+\\/\\s+/);
+    if(!slash){hi.push(segment);en.push(segment);continue;}
+    const at=slash.index,first=segment.slice(0,at).trim(),second=segment.slice(at+slash[0].length).trim();
+    hi.push(first);en.push(second||first);
+   }
   }
   return {hi:hi.join("<br>"),en:en.join("<br>")};
  };
