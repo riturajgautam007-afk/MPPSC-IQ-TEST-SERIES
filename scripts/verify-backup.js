@@ -6,6 +6,7 @@ const bucket = process.env.SUPABASE_STORAGE_BUCKET || "mppsc-resources";
 const requiredTables = [
   "students", "tests", "questions", "attempts", "wrong_questions",
   "resources", "question_bank_edits", "question_bank_additions",
+  "more_question_bank_additions", "app_notifications", "app_notification_reads",
   "student_memberships", "membership_payment_requests", "announcements",
   "support_tickets", "question_bookmarks", "question_reports",
   "revision_quiz_bookmarks", "revision_quiz_reports",
