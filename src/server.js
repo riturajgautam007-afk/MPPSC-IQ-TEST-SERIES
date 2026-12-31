@@ -114,9 +114,9 @@ app.post("/api/admin/more-question-bank/:unit/import-json",requireAuth,requireAd
   for(const line of lines){
    const clean=String(line||"").trim();if(!clean)continue;
    // A pipe separates matching statements; a slash separates Hindi and English.
-   const segments=clean.split(/\\s*\\|\\s*/).map(v=>v.trim()).filter(Boolean);
+   const segments=clean.split(/\s*\|\s*/).map(v=>v.trim()).filter(Boolean);
    for(const segment of segments){
-    const slash=segment.match(/\\s+\\/\\s+/);
+    const slash=segment.match(/\s+\/\s+/);
     if(!slash){hi.push(segment);en.push(segment);continue;}
     const at=slash.index,first=segment.slice(0,at).trim(),second=segment.slice(at+slash[0].length).trim();
     hi.push(first);en.push(second||first);
