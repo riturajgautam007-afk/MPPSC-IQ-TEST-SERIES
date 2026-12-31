@@ -400,7 +400,7 @@ async function importExcel(){try{if(!excelRows.length)throw Error("पहले 
 function parseQuestionText(raw){
  const clean=String(raw||"").replace(/\r/g,"").replace(/\u00a0/g," ").replace(/\*\*/g,"").trim();
  const lines=clean.split("\n"),blocks=[];let current=[];
- const qhead=/^\s*(?:(?:प्रश्न|question|q)\s*#?\s*\d+\s*[.):：-]|प्रश्न\s*संख्या\s*\d+)/i;
+ const qhead=/^\s*(?:(?:प्रश्न|question|q)\s*#?\s*\d+\s*[.):：-]|प्रश्न\s*संख्या\s*\d+|\d+\s*\\?\s*[.)])/i;
  const ans=/(?:^|\n|\s)(?:(?:उत्तर|सही\s*(?:उत्तर|विकल्प))(?:\s*[\/|]\s*(?:ans(?:wer)?|correct\s*answer))?|ans(?:wer)?|correct\s*answer)\s*[:：=–—-]*\s*(?:विकल्प\s*)?\(?\s*[A-D]\s*\)?/im;
  lines.forEach(line=>{const explicit=qhead.test(line),previous=current.join("\n").trim(),bare=/^\s*\d+\s*[.)]\s*\S/.test(line)&&previous&&ans.test(previous)&&/\(\s*A\s*\)/i.test(previous);if((explicit||bare)&&previous){blocks.push(previous);current=[];}current.push(line);});
  if(current.join("\n").trim())blocks.push(current.join("\n"));
@@ -439,7 +439,7 @@ function parseQuestionText(raw){
  };
  blocks.forEach((source,index)=>{
   const h=source.match(/^\s*(?:(?:प्रश्न|question|q)\s*#?\s*(\d+)|प्रश्न\s*संख्या\s*(\d+)|(\d+)\s*[.)])/i),number=h&&(h[1]||h[2]||h[3])||String(index+1);
-  const block=source.replace(/^\s*(?:(?:प्रश्न|question|q)\s*#?\s*\d+\s*[.):：-]|प्रश्न\s*संख्या\s*\d+|\d+\s*[.)])\s*/i,"").trim(),answer=answerRe.exec(block);
+  const block=source.replace(/^\s*(?:(?:प्रश्न|question|q)\s*#?\s*\d+\s*[.):：-]|प्रश्न\s*संख्या\s*\d+|\d+\s*\\?\s*[.)])\s*/i,"").trim(),answer=answerRe.exec(block);
   if(!answer){invalid.push({number,reason:"सही उत्तर नहीं मिला (A/B/C/D)"});return;}
   const area=block.slice(0,answer.index),marks=[...area.matchAll(optionRe)],stem=(marks.length?area.slice(0,marks[0].index):area).trim(),pair=splitPair(stem);
   const options=["A","B","C","D"].map(ch=>{const i=marks.findIndex(m=>m[1].toUpperCase()===ch);return i<0?"":area.slice(marks[i].index+marks[i][0].length,marks[i+1]?.index??area.length).replace(/\s+/g," ").trim();});
