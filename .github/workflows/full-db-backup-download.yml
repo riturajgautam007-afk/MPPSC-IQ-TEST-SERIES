@@ -1,5 +1,6 @@
 name: MPPSC IQ Full Database Backup and Download
 on:
+  workflow_dispatch:
   push:
     branches:
       - backup/full-db-20261231
