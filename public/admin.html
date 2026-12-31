@@ -151,9 +151,9 @@ body.embedded #login{display:none!important}
 </style>
 
 </head>
-<body class="embedded" id="adminBody">
+<body id="adminBody">
 <header class="top"><div class="topin"><div class="toprow"><div><div class="brand">MPPSC <span>IQ</span> <small style="font-size:11px;color:#d5deec">ADMIN</small></div><p class="sub">आपके टेस्ट और अध्ययन सामग्री का नियंत्रण केंद्र</p></div><div class="topactions"><a class="topbtn" href="/" style="text-decoration:none;display:inline-block">Student View</a><a class="topbtn" href="/memberships.html" style="text-decoration:none;display:inline-block">Membership</a><button class="topbtn" id="installBtn" hidden>📲 Install App</button><button class="topbtn" id="refreshBtn" hidden onclick="refresh()">↻ Refresh</button><button class="topbtn" id="headerLogout" type="button" onclick="logout()">Logout</button></div></div></div></header>
-<div id="adminAuthStatus" style="margin:16px auto;max-width:560px;padding:16px;border:1px solid #e6b95f;border-radius:14px;background:#fff8e8;color:#705a2a;font:14px/1.6 system-ui;text-align:center">Admin session जाँचा जा रहा है…</div>
+<div id="adminAuthStatus" class="hidden" style="margin:16px auto;max-width:560px;padding:16px;border:1px solid #e6b95f;border-radius:14px;background:#fff8e8;color:#705a2a;font:14px/1.6 system-ui;text-align:center"></div>
 <script>
 (function(){
  const $=id=>document.getElementById(id);
@@ -187,7 +187,7 @@ body.embedded #login{display:none!important}
    if(!Array.isArray(rows)||!rows.length)throw new Error("JSON में प्रश्नों की सूची नहीं मिली।");
    say(rows.length.toLocaleString("en-IN")+" प्रश्न मिले। सर्वर से संपर्क किया जा रहा है…");
    const form=new FormData();form.append("file",new Blob([raw],{type:"application/json"}),file.name);
-   const authToken=window.__MPPSC_EMBED_ADMIN_TOKEN||"";
+   const authToken=token||"";
    const response=await fetch("/api/admin/question-bank/import-bilingual",{method:"POST",credentials:"same-origin",cache:"no-store",headers:authToken?{Authorization:"Bearer "+authToken}:{},body:form});
    let data={};try{data=await response.json();}catch(_){}
    if(!response.ok)throw new Error(data.error||("सर्वर त्रुटि: HTTP "+response.status));
@@ -199,7 +199,7 @@ body.embedded #login{display:none!important}
 })();
 </script>
 <main class="wrap">
-<section id="login" class="card"><h2>Admin Login</h2><p class="muted">Admin Panel केवल अधिकृत Telegram account से लॉगिन करने पर खुलेगा। पहले MPPSC IQ ऐप में Telegram से लॉगिन करें।</p><a class="btn full" id="loginBtn" href="/api/auth/telegram/start?mode=admin" target="_top" rel="noopener" style="display:block;text-align:center;text-decoration:none">Login करें</a><p id="msg"></p></section>
+<section id="login" class="card"><h2>Admin Login</h2><p class="muted">Admin Panel खोलने के लिए Admin Password दर्ज करें।</p><form id="adminPasswordForm" autocomplete="on"><label for="adminPassword">Admin Password</label><input id="adminPassword" name="password" type="password" autocomplete="current-password" placeholder="Admin Password दर्ज करें" required><button class="btn gold full" id="loginBtn" type="submit">Admin Panel खोलें</button></form><p id="msg" role="status"></p></section>
 <style>
 /* सभी Admin sections उपलब्ध रखें */
 #textimport{display:block!important;margin-top:12px}
@@ -308,10 +308,10 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 function toast(m){const t=$("toast");t.textContent=m;t.classList.remove("hidden");clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.add("hidden"),2800)}
 async function exportStudentReport(){try{const r=await fetch("/api/admin/students/export.xlsx",{headers:token?{Authorization:"Bearer "+token}:{},credentials:"same-origin"});if(!r.ok){let e={};try{e=await r.json()}catch{}throw Error(e.error||"Excel रिपोर्ट डाउनलोड नहीं हुई")}const blob=await r.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="MPPSC-IQ-Student-Progress.xlsx";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);toast("Student Progress Excel डाउनलोड हो गई");}catch(e){toast(e.message)}}
 async function api(url,opt={}){const r=await fetch("/api"+url,{credentials:"same-origin",cache:"no-store",...opt,headers:{...(opt.headers||{}),...(token?{Authorization:"Bearer "+token}:{})}});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.error||("Request failed ("+r.status+")"));return d}
-function unlockAdmin(){ $("adminAuthStatus").classList.add("hidden");loadAnnouncements(); loadSureShotAdmin(); loadAdminResources(); loadAdminRevisionTexts(); refreshMoreBankCounts(); $("login").classList.add("hidden");$("panel").classList.remove("hidden");$("refreshBtn").hidden=false;$("headerLogout").hidden=false;refresh(); } async function login(){ $("msg").textContent="Admin Telegram Login खोला जा रहा है…";window.location.href="/api/auth/telegram/start?mode=admin"; } window.checkTelegramAdmin=async function checkTelegramAdmin(){const status=$("adminAuthStatus");const showRelogin=(message)=>{status.innerHTML="";const text=document.createElement("div");text.textContent=message;const button=document.createElement("button");button.type="button";button.className="btn gold";button.style.marginTop="12px";button.textContent="मुख्य ऐप में Admin Login दोबारा करें";button.addEventListener("click",()=>{try{window.top.location.href="/api/auth/telegram/start?mode=admin";}catch(_){window.location.href="/api/auth/telegram/start?mode=admin";}});status.append(text,button);};try{status.textContent="Admin session सत्यापित किया जा रहा है…";const session=window.__MPPSC_ADMIN_TG_AUTH_PROMISE?await window.__MPPSC_ADMIN_TG_AUTH_PROMISE:null;if(session&&session.token)token=session.token;if(session&&session.error)console.warn("Embedded Admin token unavailable; checking current app session:",session.error);const r=await fetch("/api/me",{credentials:"include",cache:"no-store",headers:token?{Authorization:"Bearer "+token}:{}});if(!r.ok){if(r.status===401){showRelogin("Admin session समाप्त या अनुपलब्ध है (HTTP 401)। सुरक्षित रूप से दोबारा Admin Login करें।");return;}if(r.status===403){showRelogin("इस खाते को Admin अनुमति नहीं मिली। अधिकृत Admin Telegram खाते से Login करें।");return;}status.textContent="Admin session सत्यापित नहीं हुआ (HTTP "+r.status+")।";return;}const u=await r.json();if(u.role==="admin")unlockAdmin();else showRelogin("इस Login से Admin अनुमति नहीं मिली। अधिकृत Admin खाते से Login करें।");}catch(e){status.textContent="Admin Dashboard नहीं खुला: "+(e.message||"Session verification failed");}}
-async function logout(){try{sessionStorage.setItem("mppsc_iq_logged_out","1");}catch(e){}token="";$("p").value="";$("panel").classList.add("hidden");$("login").classList.remove("hidden");$("refreshBtn").hidden=true;try{window.top.location.href="/api/auth/logout";}catch(e){window.location.href="/api/auth/logout";}}
-
-
+function unlockAdmin(){ $("adminAuthStatus").classList.add("hidden");loadAnnouncements(); loadSureShotAdmin(); loadAdminResources(); loadAdminRevisionTexts(); refreshMoreBankCounts(); $("login").classList.add("hidden");$("panel").classList.remove("hidden");$("refreshBtn").hidden=false;$("headerLogout").hidden=false;refresh(); }
+async function login(event){if(event)event.preventDefault();const password=$("adminPassword").value;const button=$("loginBtn");button.disabled=true;$("msg").textContent="सत्यापन हो रहा है…";try{const r=await fetch("/api/auth/admin/password",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({password})});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.error||("Login असफल (HTTP "+r.status+")"));token=d.token||"";$("adminPassword").value="";unlockAdmin();}catch(e){$("msg").textContent=e.message||"Login नहीं हुआ";}finally{button.disabled=false;}}
+window.checkTelegramAdmin=async function(){try{const r=await fetch("/api/me",{credentials:"same-origin",cache:"no-store"});if(r.ok){const u=await r.json();if(u.role==="admin"){unlockAdmin();return;}}}catch(e){}$("adminAuthStatus").classList.add("hidden");$("login").classList.remove("hidden");}
+async function logout(){token="";$("adminPassword").value="";$("panel").classList.add("hidden");$("login").classList.remove("hidden");$("refreshBtn").hidden=true;$("headerLogout").hidden=true;try{await fetch("/api/auth/logout",{credentials:"same-origin"});}catch(e){}}
 function parseSureShotPaste(){try{
 const raw=$("ssPasteAll").value.trim();if(!raw)throw Error("पहले पूरा प्रश्न Paste करें");
 const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
@@ -835,7 +835,7 @@ async function saveBankQuestion(id){try{const answer=document.querySelector('inp
 async function deleteBankQuestion(id){if(!confirm("क्या यह प्रश्न बैंक से हटाना चाहते हैं?"))return;try{await api("/admin/question-bank/additions/"+id,{method:"DELETE"});toast("प्रश्न हटाया गया");await loadQuestionBank();}catch(e){toast(e.message)}}
 async function togglePublish(id){try{const r=await api("/tests/"+id+"/publish",{method:"POST"});toast(r.published?"टेस्ट प्रकाशित हो गया":"टेस्ट Draft में चला गया");await refresh()}catch(e){toast(e.message)}}
 async function delTest(id){if(!confirm("क्या यह टेस्ट और इसके सभी प्रश्न हटाने हैं?"))return;try{await api("/tests/"+id,{method:"DELETE"});toast("टेस्ट हटा दिया गया");await refresh()}catch(e){toast(e.message)}}
-$("loginBtn").addEventListener("click",login);if(typeof window.checkTelegramAdmin==="function"){window.checkTelegramAdmin();}else{$("adminAuthStatus").textContent="Admin की मुख्य स्क्रिप्ट शुरू नहीं हुई। कृपया Refresh करें; तकनीकी जाँच जारी है।";}
+$("adminPasswordForm").addEventListener("submit",login);if(typeof window.checkTelegramAdmin==="function"){window.checkTelegramAdmin();}else{$("adminAuthStatus").textContent="Admin की मुख्य स्क्रिप्ट शुरू नहीं हुई। कृपया Refresh करें; तकनीकी जाँच जारी है।";}
 const legacyPasswordInput=$("p");if(legacyPasswordInput){legacyPasswordInput.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();login()}});}
 window.addEventListener("error",e=>{$("msg").textContent="पेज में तकनीकी त्रुटि: "+(e.message||"JavaScript error")});
 window.addEventListener("unhandledrejection",e=>{$("msg").textContent="अनुरोध पूरा नहीं हुआ: "+(e.reason?.message||"Network error")});
