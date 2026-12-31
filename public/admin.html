@@ -759,7 +759,7 @@ async function uploadMainUnitJson(){
  const say=m=>{if(status)status.textContent=m;};
  if(!selectedMainJsonUnit){say("पहले Unit चुनें।");return;}
  if(!file){say("पहले JSON फ़ाइल चुनें।");return;}
- if(!/\\.json$/i.test(file.name)){say("केवल JSON फ़ाइल स्वीकार है।");return;}
+ if(!/\.json$/i.test(file.name)){say("केवल JSON फ़ाइल स्वीकार है।");return;}
  if(file.size>20*1024*1024){say("फ़ाइल 20 MB से बड़ी है।");return;}
  if(!confirm("इस JSON के प्रश्न UNIT "+selectedMainJsonUnit+" में जोड़ें? पहले से मौजूद प्रश्न डुप्लिकेट मानकर छोड़े जाएँगे।"))return;
  button.disabled=true;button.textContent="Import हो रहा है…";say("JSON फ़ाइल सर्वर पर भेजी जा रही है…");
