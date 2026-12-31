@@ -83,6 +83,12 @@ app.get("/api/admin/more-question-bank/all",requireAuth,requireAdmin,ar(async(_q
  s.json({unit:"all",questions:r.rows.map(x=>({...x.question_json,id:x.id,unit:Number(x.unit),created_at:x.created_at}))});
 }));
 app.get("/api/admin/more-question-bank/:unit",requireAuth,requireAdmin,ar(async(q,s)=>{const unit=Number(q.params.unit);if(!Number.isInteger(unit)||unit<1||unit>10)return s.status(400).json({error:"Unit 1 से 10 चुनें"});const r=await db.query("SELECT id,question_json,created_at FROM more_question_bank_additions WHERE unit=$1 ORDER BY id",[unit]);s.json({unit,questions:r.rows.map(x=>({...x.question_json,id:x.id,created_at:x.created_at}))});}));
+app.post("/api/admin/more-question-bank/:unit/delete-latest-upload",requireAuth,requireAdmin,ar(async(q,s)=>{
+ const unit=Number(q.params.unit);
+ if(!Number.isInteger(unit)||unit<1||unit>10)return s.status(400).json({error:"More Unit 1 से 10 चुनें"});
+ const r=await db.query("WITH latest AS (SELECT MAX(created_at) AS batch_time FROM more_question_bank_additions WHERE unit=$1) DELETE FROM more_question_bank_additions WHERE unit=$1 AND created_at=(SELECT batch_time FROM latest) RETURNING id",[unit]);
+ s.json({ok:true,unit,deleted:r.rowCount});
+}));
 app.post("/api/admin/more-question-bank/additions/bulk-delete",requireAuth,requireAdmin,ar(async(q,s)=>{
  const raw=q.body?.ids;
  if(!Array.isArray(raw)||!raw.length||raw.length>5000)return s.status(400).json({error:"हटाने के लिए प्रश्न चुनें"});
