@@ -398,7 +398,7 @@ async function previewExcel(){try{const f=$("excel").files[0];if(!f)throw Error(
 async function importExcel(){try{if(!excelRows.length)throw Error("पहले Excel Preview करें");if(!$("importTest").value)throw Error("पहले टेस्ट बनाएँ");if(!confirm(excelRows.length+" वैध प्रश्न चुने हुए टेस्ट में जोड़ें?"))return;const d=await api("/tests/"+$("importTest").value+"/import-bulk",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({questions:excelRows})});toast("नए प्रश्न: "+d.imported+" · डुप्लिकेट: "+d.duplicates+" · अमान्य: "+d.skipped);$("excel").value="";excelRows=[];$("excelPreview").textContent="Import पूरा हुआ।";$("excelImportBtn").disabled=true;await refresh()}catch(e){toast(e.message)}}
 
 function parseQuestionText(raw){
- const clean=String(raw||"").replace(/\r/g,"").replace(/\u00a0/g," ").replace(/\*\*/g,"").trim();
+ const clean=String(raw||"").replace(/\r/g,"").replace(/\u00a0/g," ").replace(/\\(?=\s*\d+\s*\.)/g,"").replace(/\\(?=\.)/g,"").replace(/\*\*/g,"").trim();
  const lines=clean.split("\n"),blocks=[];let current=[];
  const qhead=/^\s*(?:(?:प्रश्न|question|q)\s*#?\s*\d+\s*[.):：-]|प्रश्न\s*संख्या\s*\d+|\d+\s*\\?\s*[.)])/i;
  const ans=/(?:^|\n|\s)(?:(?:उत्तर|सही\s*(?:उत्तर|विकल्प))(?:\s*[\/|]\s*(?:ans(?:wer)?|correct\s*answer))?|ans(?:wer)?|correct\s*answer)\s*[:：=–—-]*\s*(?:विकल्प\s*)?\(?\s*[A-D]\s*\)?/im;
