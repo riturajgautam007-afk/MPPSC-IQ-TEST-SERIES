@@ -122,7 +122,9 @@ function init(){
    }
   }
  }
- function sizeMorePanel(){if(panel.hidden)return;const top=panel.getBoundingClientRect().top;const available=Math.max(220,window.innerHeight-top-18);panel.style.maxHeight=available+"px";}\n window.addEventListener("resize",sizeMorePanel,{passive:true});\n window.toggleQuizMoreMenu=function(){panel.hidden=!panel.hidden;document.body.classList.toggle('quiz-more-open',!panel.hidden);trigger.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden){panel.scrollTop=0;requestAnimationFrame(sizeMorePanel);}};
+ function sizeMorePanel(){if(panel.hidden)return;const top=panel.getBoundingClientRect().top;const available=Math.max(220,window.innerHeight-top-18);panel.style.maxHeight=available+"px";}
+ window.addEventListener("resize",sizeMorePanel,{passive:true});
+ window.toggleQuizMoreMenu=function(){panel.hidden=!panel.hidden;document.body.classList.toggle('quiz-more-open',!panel.hidden);trigger.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden){panel.scrollTop=0;requestAnimationFrame(sizeMorePanel);}};
  async function loadSection(view,category,refresh){
   content.dataset.view=view;content.dataset.category=category||"";
   showContent(view==='generalstudies'?'NOTES':category==='राष्ट्रीय'?'NATIONAL CURRENT':'MP CURRENT');
