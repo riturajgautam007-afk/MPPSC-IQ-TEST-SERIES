@@ -83,16 +83,16 @@ app.post("/api/admin/question-bank/:unit/import-json",requireAuth,requireAdmin,u
  let input;try{input=JSON.parse(file.buffer.toString("utf8"));}catch(_){return s.status(400).json({error:"JSON फ़ाइल पढ़ी नहीं जा सकी"});}
  if(!Array.isArray(input)||!input.length||input.length>50000)return s.status(400).json({error:"JSON में प्रश्नों या टॉपिक की सूची सही नहीं है"});
  const splitBilingual=value=>{
-  const lines=String(value??"").replace(/\\n/g,"<br>").replace(/\\r?\\n/g,"<br>").split(/<br\\s*\\/?\\s*>/i),hi=[],en=[];
-  for(const line of lines){const clean=String(line||"").trim();if(!clean)continue;const segments=clean.split(/\\s*\\|\\s*/).map(v=>v.trim()).filter(Boolean);
-   for(const segment of segments){const slash=segment.match(/\\s+\\/\\s+/);if(!slash){hi.push(segment);en.push(segment);continue;}const at=slash.index;hi.push(segment.slice(0,at).trim());en.push(segment.slice(at+slash[0].length).trim()||segment.slice(0,at).trim());}
+  const lines=String(value??"").replace(/\n/g,"<br>").replace(/\r?\n/g,"<br>").split(/<br\s*\/?\s*>/i),hi=[],en=[];
+  for(const line of lines){const clean=String(line||"").trim();if(!clean)continue;const segments=clean.split(/\s*\|\s*/).map(v=>v.trim()).filter(Boolean);
+   for(const segment of segments){const slash=segment.match(/\s+\/\s+/);if(!slash){hi.push(segment);en.push(segment);continue;}const at=slash.index;hi.push(segment.slice(0,at).trim());en.push(segment.slice(at+slash[0].length).trim()||segment.slice(0,at).trim());}
   }return {hi:hi.join("<br>"),en:en.join("<br>")};
  };
  const groups=input.every(x=>Array.isArray(x?.questions))?input:[{title:"JSON Import",questions:input}],clean=[];
  const total=groups.reduce((n,g)=>n+(Array.isArray(g?.questions)?g.questions.length:0),0);
  if(!total||total>50000)return s.status(400).json({error:"JSON में प्रश्नों की कुल संख्या सही नहीं है"});
  for(let gi=0;gi<groups.length;gi++){
-  const group=groups[gi]||{},topic=String(group.title||group.topic||"सामान्य प्रश्न").split(/\\s+\\/\\s+/)[0].replace(/^\\s*\\d+\\.\\s*/,"").trim().slice(0,120)||"सामान्य प्रश्न";
+  const group=groups[gi]||{},topic=String(group.title||group.topic||"सामान्य प्रश्न").split(/\s+\/\s+/)[0].replace(/^\s*\d+\.\s*/,"").trim().slice(0,120)||"सामान्य प्रश्न";
   for(let i=0;i<group.questions.length;i++){
    const x=group.questions[i]||{},pair=splitBilingual(x.q??x.question_hi??x.question??""),rawOpts=Array.isArray(x.opts)?x.opts:x.options,opts=Array.isArray(rawOpts)?rawOpts.map(splitBilingual):[];
    const rawAnswer=x.ans??x.correct_index??x.answer,letter=String(x.ans_letter??rawAnswer??"").trim().toUpperCase();
@@ -101,7 +101,7 @@ app.post("/api/admin/question-bank/:unit/import-json",requireAuth,requireAdmin,u
    clean.push({q:pair.hi,en:pair.en,options:opts.map(o=>o.hi),options_en:opts.map(o=>o.en),answer,explanation:String(x.explanation??"").trim(),explanation_en:String(x.explanation_en??"").trim(),topic,source_num:x.num??null,tag:String(x.tag||"")});
   }
  }
- const norm=v=>String(v||"").normalize("NFKC").toLocaleLowerCase("hi").replace(/[\\s\\p{P}]+/gu," ").trim();
+ const norm=v=>String(v||"").normalize("NFKC").toLocaleLowerCase("hi").replace(/[\s\p{P}]+/gu," ").trim();
  const existing=(await db.query("SELECT question_json FROM question_bank_additions WHERE unit=$1",[unit])).rows.map(x=>norm(x.question_json?.q));
  const seen=new Set(existing),fresh=[];let skipped=0;
  for(const item of clean){const key=norm(item.q);if(!key||seen.has(key)){skipped++;continue;}seen.add(key);fresh.push(item);}
