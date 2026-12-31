@@ -2380,6 +2380,39 @@ body{overscroll-behavior-y:contain}
 #questions .option:focus{outline:none}
 #questions .option:focus-visible{outline:2px solid rgba(231,198,108,.85);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#questions .option{transition:none}}
+
+/* Match More Unit-wise quiz: clean white cards and calm, smooth options */
+#quizContainer .card{
+ background:#fff!important;
+ background-image:none!important;
+ color:#17243b!important;
+ border:1px solid #dce4ef!important;
+ border-left:4px solid #d2ad50!important;
+ border-radius:16px!important;
+ box-shadow:0 4px 16px rgba(23,49,74,.07)!important;
+}
+#quizContainer .qtext{color:#172b49!important;font-weight:650!important;line-height:1.65!important}
+#quizContainer .option{
+ background:#fff!important;
+ background-image:none!important;
+ color:#26384d!important;
+ border:1px solid #d8e1e9!important;
+ border-radius:12px!important;
+ box-shadow:0 1px 3px rgba(20,45,75,.035)!important;
+ transition:background-color .18s ease,border-color .18s ease,transform .15s ease!important;
+}
+#quizContainer .option:active{transform:scale(.995)!important}
+#quizContainer .option .letter{background:#f1f4f8!important;color:#294763!important;border:1px solid #dce4ed!important}
+#quizContainer .option.correct{background:#eaf7ee!important;border-color:#45b875!important;color:#14552f!important}
+#quizContainer .option.wrong{background:#fff0f0!important;border-color:#e56b6b!important;color:#8e2222!important}
+#quizContainer .explanation-box{background:#f5f8fb!important;color:#34465b!important;border:1px solid #dce4ed!important;border-radius:12px!important}
+#quizContainer .revision-question-actions .revision-q-action{background:#f6f8fb!important;color:#294763!important;border:1px solid #d8e1e9!important}
+body.dark #quizContainer .card,body.dark #quizContainer .option,body.dark #quizContainer .explanation-box{
+ background:#fff!important;background-image:none!important;color:#26384d!important;border-color:#d8e1e9!important;
+}
+body.dark #quizContainer .qtext{color:#172b49!important}
+body.dark #quizContainer .option.correct{background:#eaf7ee!important;border-color:#45b875!important;color:#14552f!important}
+body.dark #quizContainer .option.wrong{background:#fff0f0!important;border-color:#e56b6b!important;color:#8e2222!important}
 </style>
 
 </body>
