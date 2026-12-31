@@ -485,23 +485,21 @@ function render(){
   const questionSource=lang==='hi'?selectQuizLanguage(q.q,q.en,'hi'):selectQuizLanguage(q.en,q.q,'en');
   let questionText=questionSource||(lang==='hi'?'प्रश्न उपलब्ध नहीं':'English version उपलब्ध नहीं');
   questionText=String(questionText).replace(/^(?:(?:प्रश्न|Question|Q)\s*\.?\s*\d+\s*\.?\s*)+/i,'');
-  const isPairQuestion=/(युग्म|सुमेलित|मिलान|match(?:ing)?|correctly matched|incorrectly matched)/i.test(questionText);
-  const optionRows=opts.map((o,k)=>{
-   const raw=String(o??'').trim();
-   const storedEnglish=Array.isArray(q.options_en)?String(q.options_en[k]||'').trim():'';
-   // Always render one language only: Hindi from options, English from options_en (with a safe fallback).
-   const shown=lang==='hi'?selectQuizLanguage(raw,storedEnglish,'hi'):selectQuizLanguage(storedEnglish,raw,'en');
-   let cls=chosen!==undefined&&k===q.answer?'correct':'';
-   if(chosen===k&&k!==q.answer)cls='wrong';
-   return {k,shown,cls};
-  });
+   const optionRows=opts.map((o,k)=>{
+    const raw=String(o??'').trim();
+    const storedEnglish=Array.isArray(q.options_en)?String(q.options_en[k]||'').trim():'';
+    const shown=lang==='hi'?selectQuizLanguage(raw,storedEnglish,'hi'):selectQuizLanguage(storedEnglish,raw,'en');
+    let cls=chosen!==undefined&&k===q.answer?'correct':'';
+    if(chosen===k&&k!==q.answer)cls='wrong';
+    return {k,shown,cls};
+   });
    const options=optionRows.map(({k,shown,cls})=>`<button class="option ${cls}" data-quiz-index="${idx}" data-option-index="${k}" type="button" ${chosen!==undefined||reviewMode?'disabled':''}><span class="letter">${'ABCD'[k]||k+1}.</span><span>${esc(shown)}</span></button>`).join('')+'</div>';
    const visibleQuestion=String(questionText||'').replace(/\\n/g,'<br>');
-  const cardTitle=isMixedMode?`UNIT ${String(q.__unit).padStart(2,'0')} · ${title} ${idx+1}`:`${title} ${idx+1}`;
-  const unitCandidate=Number(q.__unit||activeUnit),sourceUnit=Number.isInteger(unitCandidate)&&unitCandidate>=1&&unitCandidate<=10?unitCandidate:Number(activeUnit||2);const qidPart=String(q.__qid||'').split(':').pop();const parsedSourceIndex=qidPart!==''?Number(qidPart):Number(idx);const sourceIndex=Number.isInteger(parsedSourceIndex)&&parsedSourceIndex>=0?parsedSourceIndex:Math.max(0,Number(idx)||0);
+   const cardTitle=isMixedMode?`UNIT ${String(q.__unit).padStart(2,'0')} · ${title} ${idx+1}`:`${title} ${idx+1}`;
+   const unitCandidate=Number(q.__unit||activeUnit),sourceUnit=Number.isInteger(unitCandidate)&&unitCandidate>=1&&unitCandidate<=10?unitCandidate:Number(activeUnit||2);const qidPart=String(q.__qid||'').split(':').pop();const parsedSourceIndex=qidPart!==''?Number(qidPart):Number(idx);const sourceIndex=Number.isInteger(parsedSourceIndex)&&parsedSourceIndex>=0?parsedSourceIndex:Math.max(0,Number(idx)||0);
+   const saved=revisionBookmarkExists(sourceUnit,sourceIndex);
+   const actions=`<div class="revision-question-actions"><button type="button" class="revision-q-action ${saved?'saved':''}" onclick="toggleRevisionBookmark(${sourceUnit},${sourceIndex},this)">${saved?'🔖✓ बुकमार्क किया':'🔖 बुकमार्क'}</button><button type="button" class="revision-q-action report-question-icon" title="प्रश्न रिपोर्ट करें" aria-label="प्रश्न रिपोर्ट करें" onclick="reportRevisionQuestion(${sourceUnit},${sourceIndex})">⚑</button>${revisionAdmin?'<button type="button" class="revision-q-action" onclick="editRevisionQuestion('+sourceUnit+','+sourceIndex+')">✎ एडिट / सेव</button><button type="button" class="revision-q-action" onclick="deleteRevisionQuestionAt('+idx+')">🗑 डिलीट</button>':''}</div>`;
    const explanationText=lang==='hi'?(q.explanation||''):(englishOnly(q.explanation_en)||englishOnly(q.explanation));const explanationHTML=explanationText?`<div class="explanation-box"><b>${lang==='hi'?'व्याख्या':'Explanation'}:</b> ${esc(explanationText).replace(/\\n/g,'<br>')}</div>`:'';const resultClass='';return `<section class="card ${resultClass}" id="qcard-${idx}"><div class="qtext">${cardTitle}. ${String(visibleQuestion).split('<br>').map(esc).join('<br>')}</div>${options}${explanationHTML}${actions}</section>`;
-  const actions=`<div class="revision-question-actions"><button type="button" class="revision-q-action ${saved?'saved':''}" onclick="toggleRevisionBookmark(${sourceUnit},${sourceIndex},this)">${saved?'🔖✓ बुकमार्क किया':'🔖 बुकमार्क'}</button><button type="button" class="revision-q-action report-question-icon" title="प्रश्न रिपोर्ट करें" aria-label="प्रश्न रिपोर्ट करें" onclick="reportRevisionQuestion(${sourceUnit},${sourceIndex})">⚑</button>${revisionAdmin?'<button type="button" class="revision-q-action" onclick="editRevisionQuestion('+sourceUnit+','+sourceIndex+')">✎ एडिट / सेव</button><button type="button" class="revision-q-action" onclick="deleteRevisionQuestionAt('+idx+')">🗑 डिलीट</button>':''}</div>`;
-  const explanationText=lang==='hi'?(q.explanation||''):(englishOnly(q.explanation_en)||englishOnly(q.explanation));const explanationHTML=explanationText?`<div class="explanation-box"><b>${lang==='hi'?'व्याख्या':'Explanation'}:</b> ${esc(explanationText)}</div>`:'';const resultClass='';return `<section class="card ${resultClass}" id="qcard-${idx}"><div class="qtext">${cardTitle}. ${esc(visibleQuestion)}</div>${tableOverrideHTML||structured.table||legacyMatch}${options}${explanationHTML}${actions}</section>`;
   }catch(questionRenderError){
    console.error('[MPPSC IQ] Question render failed at index '+idx,questionRenderError,DATA[idx]);
    const fallback=DATA[idx]&&typeof DATA[idx]==='object'?String(DATA[idx].q||DATA[idx].en||'प्रश्न लोड नहीं हो पाया'): 'प्रश्न लोड नहीं हो पाया';
