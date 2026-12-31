@@ -7,7 +7,7 @@ const dns=require("node:dns");dns.setDefaultResultOrder("ipv4first");
 const pool=new Pool({connectionString:process.env.DATABASE_URL,ssl:process.env.DATABASE_SSL==="false"?false:{rejectUnauthorized:false},max:1,connectionTimeoutMillis:15000});
 const supabase=createClient(process.env.SUPABASE_URL,process.env.SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false}});
 const bucket=process.env.SUPABASE_STORAGE_BUCKET||"mppsc-resources";
-const tables=["students","tests","questions","attempts","wrong_questions","resources","question_bank_edits","question_bank_additions","student_memberships","membership_payment_requests","announcements","support_tickets","question_bookmarks","question_reports","revision_quiz_bookmarks","revision_quiz_reports","revision_quiz_progress","revision_quiz_answers"];
+const tables=["students","tests","questions","attempts","wrong_questions","resources","question_bank_edits","question_bank_additions","more_question_bank_additions","app_notifications","app_notification_reads","student_memberships","membership_payment_requests","announcements","support_tickets","question_bookmarks","question_reports","revision_quiz_bookmarks","revision_quiz_reports","revision_quiz_progress","revision_quiz_answers"];
 const keepDays=Math.max(7,Number(process.env.BACKUP_RETENTION_DAYS)||30);
 (async()=>{
  if(!process.env.DATABASE_URL||!process.env.SUPABASE_URL||!process.env.SUPABASE_SERVICE_ROLE_KEY)throw Error("DATABASE_URL, SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required");
