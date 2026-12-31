@@ -97,6 +97,16 @@ function loadQuestionBankAdditions(){
  });
  return questionBankAdditionsPromise;
 }
+async function refreshQuestionBankAdditions(){
+ await loadQuestionBankAdditions().catch(()=>{});
+ for(let unit=1;unit<=10;unit++){
+  const current=UNIT_DATA_MAP[unit];
+  if(Array.isArray(current))UNIT_DATA_MAP[unit]=current.filter(q=>!q?.__bankAddition);
+ }
+ questionBankAdditionsLoaded=false;
+ questionBankAdditionsPromise=null;
+ await loadQuestionBankAdditions();
+}
 let activeUnit=2,isMixedMode=false,isUnitShuffled=false,unitWrongMode=false,oneLinerMode=false;let page=0,lang=(function(){try{return localStorage.getItem('app_lang')==='en'?'en':'hi';}catch(e){return 'hi';}})(),answers={},currentIndex=0,reviewMode=false,reviewIds=[],reviewPos=0,autoTimer=null;
 setTimeout(()=>{loadQuestionBankAdditions().catch(()=>{});},0);
 const PERFORMANCE_KEY='mppscIqCandidatePerformance_v1';
@@ -162,7 +172,7 @@ async function setUnit(n){
  setTimeout(paintUnit,700);
  scheduleRevisionProgressSync();
  window.scrollTo({top:0,behavior:'auto'});
- loadQuestionBankAdditions().then(()=>{
+ refreshQuestionBankAdditions().then(()=>{
   if(activeUnit===n&&!isMixedMode){
    const latest=UNIT_DATA_MAP[n]||[];
    if(latest.length>(DATA||[]).length){
