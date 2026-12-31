@@ -116,7 +116,7 @@ app.post("/api/admin/more-question-bank/:unit/import-json",requireAuth,requireAd
  const cleanGroups=[],totalInput=groups.reduce((n,g)=>n+(Array.isArray(g?.questions)?g.questions.length:0),0);
  if(totalInput<1||totalInput>50000)return s.status(400).json({error:"प्रश्नों की कुल संख्या सही नहीं है"});
  for(let ti=0;ti<groups.length;ti++){
-  const g=groups[ti]||{},topic=String(g.title||"").split(/\\s+\\/\\s+/)[0].replace(/^\\s*\\d+\\.\\s*/,"").trim().slice(0,120),items=g.questions;
+  const g=groups[ti]||{},topic=String(g.title||"").split(/\s+\/\s+/)[0].replace(/^\s*\d+\.\s*/,"").trim().slice(0,120),items=g.questions;
   if(!topic||!Array.isArray(items)||!items.length)return s.status(400).json({error:"टॉपिक "+(ti+1)+" का नाम या प्रश्न सूची सही नहीं है"});
   const questions=[];
   for(let qi=0;qi<items.length;qi++){const x=items[qi]||{},pair=splitBilingual(x.q),opts=Array.isArray(x.opts)?x.opts.map(splitBilingual):[],answer=Number(x.ans);
