@@ -402,7 +402,7 @@ function parseQuestionText(raw){
  const lines=clean.split("\n"),blocks=[];let current=[];
  const qhead=/^\s*(?:(?:प्रश्न|question|q)\s*#?\s*\d+\s*[.):：-]|प्रश्न\s*संख्या\s*\d+|\d+\s*\\?\s*[.)])/i;
  const ans=/(?:^|\n|\s)(?:(?:उत्तर|सही\s*(?:उत्तर|विकल्प))(?:\s*[\/|]\s*(?:ans(?:wer)?|correct\s*answer))?|ans(?:wer)?|correct\s*answer)\s*[:：=–—-]*\s*(?:विकल्प\s*)?\(?\s*[A-D]\s*\)?/im;
- lines.forEach(line=>{const explicit=qhead.test(line),previous=current.join("\n").trim(),bare=/^\s*\d+\s*[.)]\s*\S/.test(line)&&previous&&ans.test(previous)&&/\(\s*A\s*\)/i.test(previous);if((explicit||bare)&&previous){blocks.push(previous);current=[];}current.push(line);});
+ lines.forEach(line=>{const explicit=qhead.test(line),previous=current.join("\n").trim(),bare=/^\s*\d+\s*\\?\s*[.)]\s*\S/.test(line);if((explicit||bare)&&previous){blocks.push(previous);current=[];}current.push(line);});
  if(current.join("\n").trim())blocks.push(current.join("\n"));
  const valid=[],invalid=[],duplicates=[],seen=new Set();
  const answerRe=/(?:^|\s)(?:(?:उत्तर|सही\s*(?:उत्तर|विकल्प)|उत्तर\s*कुंजी|सही\s*जवाब)(?:\s*[\/|]\s*(?:ans(?:wer)?|correct\s*(?:answer|option)))?|\bans(?:wer)?\b|\bcorrect\s*(?:answer|option)\b)\s*(?:है\s*)?[:：=–—-]*\s*(?:विकल्प\s*)?\(?\s*([A-D])\s*\)?/imu;
