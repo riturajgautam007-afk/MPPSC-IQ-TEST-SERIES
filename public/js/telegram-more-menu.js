@@ -32,7 +32,7 @@ function init(){
  style.textContent=`
  body.quiz-more-open .topsticky>.unitbar,body.quiz-more-open .topsticky>#stickyMeta,body.quiz-more-open main.wrap,body.quiz-more-open>.bottom{display:none!important}
  #quizMorePanel[hidden]{display:none!important}
- #quizMorePanel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:8px;padding:9px;background:#0b203d;border:1px solid #cda94f;border-radius:13px;box-shadow:0 8px 24px #06152b35;position:relative;z-index:100}
+ #quizMorePanel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:8px;padding:9px;background:#0b203d;border:1px solid #cda94f;border-radius:13px;box-shadow:0 8px 24px #06152b35;position:relative;z-index:100;max-height:calc(100vh - 560px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;align-content:start}
  #quizMorePanel button{min-width:0;min-height:39px;border:1px solid #b99443;border-radius:9px;background:linear-gradient(135deg,#1d4773,#102b4b);color:#fff2c6;font-family:inherit;font-size:12px;font-weight:800;line-height:1.2;padding:6px 3px;white-space:normal;touch-action:manipulation}
  #quizMorePanel .more-unit[aria-expanded="true"]{background:linear-gradient(135deg,#d5ad4e,#a77a25);color:#10233d}
  #quizMorePanel .more-topic-panel{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:9px;background:#102b49;border:1px solid #526984;border-radius:10px}
@@ -122,7 +122,7 @@ function init(){
    }
   }
  }
- window.toggleQuizMoreMenu=function(){panel.hidden=!panel.hidden;document.body.classList.toggle('quiz-more-open',!panel.hidden);trigger.setAttribute('aria-expanded',String(!panel.hidden));};
+ function sizeMorePanel(){if(panel.hidden)return;const top=panel.getBoundingClientRect().top;const available=Math.max(220,window.innerHeight-top-18);panel.style.maxHeight=available+"px";}\n window.addEventListener("resize",sizeMorePanel,{passive:true});\n window.toggleQuizMoreMenu=function(){panel.hidden=!panel.hidden;document.body.classList.toggle('quiz-more-open',!panel.hidden);trigger.setAttribute('aria-expanded',String(!panel.hidden));if(!panel.hidden){panel.scrollTop=0;requestAnimationFrame(sizeMorePanel);}};
  async function loadSection(view,category,refresh){
   content.dataset.view=view;content.dataset.category=category||"";
   showContent(view==='generalstudies'?'NOTES':category==='राष्ट्रीय'?'NATIONAL CURRENT':'MP CURRENT');
