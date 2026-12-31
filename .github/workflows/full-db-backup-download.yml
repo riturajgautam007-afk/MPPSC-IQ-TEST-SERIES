@@ -39,6 +39,30 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
           SUPABASE_STORAGE_BUCKET: ${{ secrets.SUPABASE_STORAGE_BUCKET }}
         run: node scripts/export-latest-backup.js
+      - name: Checkout canonical app source
+        uses: actions/checkout@v4
+        with:
+          repository: riturajgautam007-afk/MPPSC-IQ-TEST-SERIES
+          ref: main
+          path: source-repos/MPPSC-IQ-TEST-SERIES
+      - name: Checkout quiz and notes repository
+        uses: actions/checkout@v4
+        with:
+          repository: riturajgautam007-afk/MPPSC-IQ-TEST-
+          ref: main
+          path: source-repos/MPPSC-IQ-TEST
+      - name: Checkout admin API repository
+        uses: actions/checkout@v4
+        with:
+          repository: riturajgautam007-afk/MPPSC-IQ-ADMIN-API
+          ref: main
+          path: source-repos/MPPSC-IQ-ADMIN-API
+      - name: Package canonical source repositories
+        run: |
+          mkdir -p backup-export/source-repositories
+          git -C source-repos/MPPSC-IQ-TEST-SERIES archive --format=zip --output=backup-export/source-repositories/MPPSC-IQ-TEST-SERIES-Source.zip HEAD
+          git -C source-repos/MPPSC-IQ-TEST archive --format=zip --output=backup-export/source-repositories/MPPSC-IQ-TEST-Source.zip HEAD
+          git -C source-repos/MPPSC-IQ-ADMIN-API archive --format=zip --output=backup-export/source-repositories/MPPSC-IQ-ADMIN-API-Source.zip HEAD
       - name: Upload downloadable backup artifact
         uses: actions/upload-artifact@v4
         with:
