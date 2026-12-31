@@ -102,30 +102,35 @@ app.post("/api/admin/more-question-bank/:unit/import-json",requireAuth,requireAd
  if(!file)return s.status(400).json({error:"JSON फ़ाइल चुनें"});
  let groups;try{groups=JSON.parse(file.buffer.toString("utf8"));}catch(_){return s.status(400).json({error:"JSON फ़ाइल पढ़ी नहीं जा सकी"});}
  if(!Array.isArray(groups)||!groups.length||groups.length>100)return s.status(400).json({error:"JSON में टॉपिक की सूची सही नहीं है"});
- const splitPair=value=>{const parts=String(value||"").split(/\s+\/\s+/,2);return {hi:(parts[0]||"").trim(),en:(parts[1]||"").trim()};};
+ const splitBilingual=value=>{
+  const chunks=String(value??"").split(/(<br\\s*\\/?\\s*>)/i);let hi="",en="";
+  for(const chunk of chunks){if(/^<br\\s*\\/?\\s*>$/i.test(chunk)){hi+=chunk;en+=chunk;continue;}const parts=chunk.split(/\\s+\\/\\s+/,2);hi+=(parts[0]||"").trim();en+=(parts.length>1?(parts[1]||"").trim():(parts[0]||"").trim());}
+  return {hi:hi.trim(),en:en.trim()};
+ };
  const cleanGroups=[],totalInput=groups.reduce((n,g)=>n+(Array.isArray(g?.questions)?g.questions.length:0),0);
  if(totalInput<1||totalInput>50000)return s.status(400).json({error:"प्रश्नों की कुल संख्या सही नहीं है"});
  for(let ti=0;ti<groups.length;ti++){
-  const g=groups[ti]||{},topic=String(g.title||"").split(/\s+\/\s+/)[0].replace(/^\s*\d+\.\s*/,"").trim().slice(0,120),items=g.questions;
+  const g=groups[ti]||{},topic=String(g.title||"").split(/\\s+\\/\\s+/)[0].replace(/^\\s*\\d+\\.\\s*/,"").trim().slice(0,120),items=g.questions;
   if(!topic||!Array.isArray(items)||!items.length)return s.status(400).json({error:"टॉपिक "+(ti+1)+" का नाम या प्रश्न सूची सही नहीं है"});
   const questions=[];
-  for(let qi=0;qi<items.length;qi++){
-   const x=items[qi]||{},pair=splitPair(x.q),opts=Array.isArray(x.opts)?x.opts.map(splitPair):[];
-   const answer=Number(x.ans);
+  for(let qi=0;qi<items.length;qi++){const x=items[qi]||{},pair=splitBilingual(x.q),opts=Array.isArray(x.opts)?x.opts.map(splitBilingual):[],answer=Number(x.ans);
    if(!pair.hi||opts.length!==4||opts.some(o=>!o.hi)||!Number.isInteger(answer)||answer<0||answer>3)return s.status(400).json({error:topic+" · प्रश्न "+(qi+1)+" में प्रश्न, चार विकल्प या सही उत्तर सही नहीं है"});
-   questions.push({q:pair.hi,en:pair.en,options:opts.map(o=>o.hi),options_en:opts.map(o=>o.en),answer,explanation:"",explanation_en:"",topic});
+   questions.push({q:pair.hi,en:pair.en,options:opts.map(o=>o.hi),options_en:opts.map(o=>o.en),answer,explanation:"",explanation_en:"",topic,source_num:x.num??null,tag:String(x.tag||"")});
   }
   cleanGroups.push({topic,questions});
  }
- const existingRows=(await db.query("SELECT question_json FROM more_question_bank_additions WHERE unit=$1",[unit])).rows;
- const norm=v=>String(v||"").normalize("NFKC").toLocaleLowerCase("hi").replace(/[\s\p{P}]+/gu," ").trim();
- const seen=new Set(existingRows.map(x=>norm(x.question_json?.q))),freshByTopic=[],counts=[];
- for(const group of cleanGroups){const fresh=[];let skipped=0;for(const item of group.questions){const key=norm(item.q);if(seen.has(key)){skipped++;continue;}seen.add(key);fresh.push(item);}freshByTopic.push({topic:group.topic,questions:fresh});counts.push({topic:group.topic,total:group.questions.length,imported:fresh.length,skipped});}
- const client=await db.pool.connect();let imported=0;
- try{await client.query("BEGIN");const freshItems=freshByTopic.flatMap(group=>group.questions);for(let offset=0;offset<freshItems.length;offset+=200){const batch=freshItems.slice(offset,offset+200),values=[],params=[];for(const item of batch){const n=params.length;values.push("($"+(n+1)+",$"+(n+2)+")");params.push(unit,JSON.stringify(item));}if(batch.length)await client.query("INSERT INTO more_question_bank_additions(unit,question_json) VALUES "+values.join(","),params);imported+=batch.length;}await client.query("COMMIT");}
+ const existingRows=(await db.query("SELECT id,question_json FROM more_question_bank_additions WHERE unit=$1 ORDER BY id",[unit])).rows;
+ const norm=v=>String(v||"").normalize("NFKC").toLocaleLowerCase("hi").replace(/[\\s\\p{P}]+/gu," ").trim();
+ const existingByQ=new Map();for(const row of existingRows){const key=norm(row.question_json?.q);if(key&&!existingByQ.has(key))existingByQ.set(key,row);}
+ const seen=new Set(),allItems=[],counts=[];
+ for(const group of cleanGroups){let updated=0,skipped=0;for(const item of group.questions){const key=norm(item.q);if(seen.has(key)){skipped++;continue;}seen.add(key);const old=existingByQ.get(key);allItems.push({...item,_updateId:old?.id||null});if(old)updated++;}
+  counts.push({topic:group.topic,total:group.questions.length,imported:group.questions.length-updated-skipped,updated,skipped});
+ }
+ const client=await db.pool.connect();let imported=0,updated=0;
+ try{await client.query("BEGIN");for(let offset=0;offset<allItems.length;offset+=150){for(const item of allItems.slice(offset,offset+150)){const clean={...item};delete clean._updateId;if(item._updateId){await client.query("UPDATE more_question_bank_additions SET question_json=$1 WHERE id=$2",[JSON.stringify(clean),item._updateId]);updated++;}else{await client.query("INSERT INTO more_question_bank_additions(unit,question_json) VALUES($1,$2)",[unit,JSON.stringify(clean)]);imported++;}}}await client.query("COMMIT");}
  catch(e){await client.query("ROLLBACK");throw e;}finally{client.release();}
- for(const x of counts)if(x.imported)await createAppNotification({title:"More · Unit 5 · "+x.topic,body:x.imported+" नए प्रश्न जोड़े गए हैं। टॉपिक-वाइज टेस्ट उपलब्ध है।",unit:5,topic:x.topic,targetUrl:"/more-revision-quiz.html?unit=5&topic="+encodeURIComponent(x.topic),eventType:"new_questions"});
- s.json({ok:true,unit:5,topics:counts.length,total:totalInput,imported,skipped:counts.reduce((n,x)=>n+x.skipped,0),counts});
+ for(const x of counts)if(x.imported||x.updated)await createAppNotification({title:"More · Unit 5 · "+x.topic,body:(x.imported+x.updated)+" प्रश्नों का bilingual डेटा अपडेट किया गया है।",unit:5,topic:x.topic,targetUrl:"/more-revision-quiz.html?unit=5&topic="+encodeURIComponent(x.topic),eventType:"new_questions"});
+ s.json({ok:true,unit:5,topics:counts.length,total:totalInput,imported,updated,skipped:counts.reduce((n,x)=>n+x.skipped,0),counts});
 }));
 app.post("/api/admin/more-question-bank/:unit/append",requireAuth,requireAdmin,ar(async(q,s)=>{const unit=Number(q.params.unit),items=q.body?.questions;if(!Number.isInteger(unit)||unit<1||unit>10)return s.status(400).json({error:"More Unit 1 से 10 चुनें"});if(!Array.isArray(items)||!items.length||items.length>1000)return s.status(400).json({error:"More अपलोड जाँच: questions "+(Array.isArray(items)?"मिले ("+items.length+")":"नहीं मिले; body keys: "+Object.keys(q.body||{}).join(", "))+"; Content-Type: "+String(q.headers["content-type"]||"नहीं मिला")});const topic=String(q.body?.topic||"").trim().slice(0,120);if(!topic)return s.status(400).json({error:"Topic का नाम आवश्यक है"});const clean=[];for(let i=0;i<items.length;i++){const x=items[i]||{},opts=x.options,optsEn=Array.isArray(x.options_en)?x.options_en.map(v=>String(v||"").trim()):[];if(typeof x.question_hi!=="string"||!x.question_hi.trim()||!Array.isArray(opts)||opts.length!==4||opts.some(v=>typeof v!=="string"||!v.trim())||!Number.isInteger(Number(x.correct_index))||Number(x.correct_index)<0||Number(x.correct_index)>3)return s.status(400).json({error:"प्रश्न "+(i+1)+" में प्रश्न, चार विकल्प और सही उत्तर जाँचें"});clean.push({q:x.question_hi.trim(),en:String(x.question_en||"").trim(),options:opts.map(v=>v.trim()),options_en:optsEn,answer:Number(x.correct_index),explanation:String(x.explanation||""),explanation_en:String(x.explanation_en||"").trim(),topic});}const norm=v=>String(v||"").normalize("NFKC").toLocaleLowerCase("hi").replace(/[\\s\\p{P}]+/gu," ").trim();const existing=(await db.query("SELECT question_json FROM more_question_bank_additions WHERE unit=$1",[unit])).rows.map(x=>norm(x.question_json?.q));const seen=new Set(existing),fresh=[],duplicates=[];for(let i=0;i<clean.length;i++){const key=norm(clean[i].q);if(seen.has(key)){duplicates.push(i+1);continue;}seen.add(key);fresh.push(clean[i]);}const c=await db.pool.connect();try{await c.query("BEGIN");for(const item of fresh)await c.query("INSERT INTO more_question_bank_additions(unit,question_json) VALUES($1,$2)",[unit,JSON.stringify(item)]);await c.query("COMMIT");if(fresh.length)await createAppNotification({title:"More · Unit "+unit+" · "+topic,body:fresh.length+" नए प्रश्न जोड़े गए हैं। टॉपिक-वाइज टेस्ट उपलब्ध है।",unit,topic,targetUrl:"/more-revision-quiz.html?unit="+unit+"&topic="+encodeURIComponent(topic),eventType:"new_questions"});s.json({ok:true,unit,imported:fresh.length,skipped:duplicates.length,duplicateRows:duplicates});}catch(e){await c.query("ROLLBACK");throw e;}finally{c.release();}}));
 app.put("/api/admin/question-bank/:unit/:index",requireAuth,requireAdmin,ar(async(q,s)=>{
