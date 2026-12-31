@@ -90,7 +90,7 @@ function init(){
    topics.forEach(t=>{
     const name=String(t.name||t.topic||'').trim();if(!name)return;
     const b=document.createElement('button');b.type='button';b.className='more-topic';b.textContent=name+' · '+Number(t.count||0)+' प्रश्न';
-    b.dataset.url=API.replace(/\/api\/?$/,'')+'/more-revision-quiz.html?unit='+unit+'&topic='+encodeURIComponent(name);
+    b.dataset.url='/more-revision-quiz.html?unit='+unit+'&topic='+encodeURIComponent(name);
     sub.appendChild(b);
    });
   }catch(err){
