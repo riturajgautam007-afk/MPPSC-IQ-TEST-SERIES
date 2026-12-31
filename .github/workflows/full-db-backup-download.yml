@@ -56,6 +56,7 @@ jobs:
           mkdir -p backup-export/source-repositories
           git -C source-repos/MPPSC-IQ-TEST-SERIES archive --format=zip HEAD > backup-export/source-repositories/MPPSC-IQ-TEST-SERIES-Source.zip
           git -C source-repos/MPPSC-IQ-TEST archive --format=zip HEAD > backup-export/source-repositories/MPPSC-IQ-TEST-Source.zip
+          zip -qr backup-export/source-repositories/MPPSC-IQ-ADMIN-API-Source.zip backup-snapshots/MPPSC-IQ-ADMIN-API
       - name: Upload downloadable backup artifact
         uses: actions/upload-artifact@v4
         with:
