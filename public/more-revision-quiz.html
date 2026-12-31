@@ -359,6 +359,26 @@ body,button,.question,.option,.qno,.meta,.result,.analysis,.topic-card,.topic-ti
   if(!Number.isInteger(unit)||unit<1||unit>10){$("questionCard").innerHTML='<div class="empty"><b>अमान्य यूनिट</b>कृपया Unit चुनें।</div>';return;}
   $("unitTitle").textContent="UNIT "+String(unit).padStart(2,"0")+" · "+(topic||"Topics");
   try{
+   let unitQuestions=[];
+   if(unit===5){
+    const endpoint=topic
+      ? "/api/more-question-bank/5/topic/"+encodeURIComponent(topic)
+      : "/api/more-question-bank/5/topics";
+    const response=await fetch("https://mppsc-iq-api-production.up.railway.app"+endpoint,{cache:"no-store",mode:"cors"});
+    if(!response.ok)throw Error("Railway प्रश्न बैंक API (HTTP "+response.status+")");
+    const data=await response.json();
+    if(topic){
+     questions=Array.isArray(data.questions)?data.questions:[];
+     if(!questions.length){$("questionCard").innerHTML='<div class="empty"><b>इस Topic में प्रश्न उपलब्ध नहीं हैं।</b>'+(data.error?esc(data.error):"")+'</div>';$("progressText").textContent="0 प्रश्न";return;}
+     render();return;
+    }
+    const topics=Array.isArray(data.topics)?data.topics:[];
+    $("progressText").textContent=topics.length+" विषय";$("scoreText").textContent="UNIT 05";
+    $("track").hidden=true;$("prevBtn").hidden=true;$("nextBtn").hidden=true;$("submitBtn").hidden=true;
+    if(!topics.length){$("questionCard").innerHTML='<div class="empty"><b>इस यूनिट में अभी प्रश्न उपलब्ध नहीं हैं।</b></div>';return;}
+    $("questionCard").innerHTML='<h2 style="margin:0 0 14px">विषय चुनें</h2><div class="topic-list">'+topics.map(t=>{const previous=safeGet("mppsc_more_topic_score_5_"+t.name);return '<button type="button" class="topic-item" data-topic="'+esc(t.name)+'"><span class="topic-main"><b>'+esc(t.name)+'</b><small class="topic-count">'+Number(t.count||0)+' प्रश्न</small>'+(previous===null?'<small class="topic-score">पिछला स्कोर: अभी प्रयास नहीं किया</small>':'<small class="topic-score">पिछला स्कोर: '+esc(previous)+' अंक</small>')+'</span><span class="topic-arrow">›</span></button>'}).join("")+'</div>';
+    $("questionCard").querySelectorAll("[data-topic]").forEach(b=>b.addEventListener("click",()=>{location.href="/more-revision-quiz.html?unit=5&topic="+encodeURIComponent(b.dataset.topic)}));return;
+   }
    if(!window.__MPPSC_MORE_BACKUP_BANK){
     const response=await fetch("/data/more-question-bank.json",{cache:"force-cache"});
     if(!response.ok)throw Error("स्थानीय प्रश्न बैंक नहीं मिला (HTTP "+response.status+")");
@@ -366,7 +386,7 @@ body,button,.question,.option,.qno,.meta,.result,.analysis,.topic-card,.topic-ti
     if(!Array.isArray(bank))throw Error("प्रश्न बैंक का प्रारूप सही नहीं है।");
     window.__MPPSC_MORE_BACKUP_BANK=bank;
    }
-   const unitQuestions=window.__MPPSC_MORE_BACKUP_BANK.filter(q=>Number(q.unit)===unit);
+   unitQuestions=window.__MPPSC_MORE_BACKUP_BANK.filter(q=>Number(q.unit)===unit);
    if(!topic){
     const counts=new Map();
     unitQuestions.forEach(q=>{const name=String(q.topic||"अन्य");counts.set(name,(counts.get(name)||0)+1);});
@@ -382,7 +402,7 @@ body,button,.question,.option,.qno,.meta,.result,.analysis,.topic-card,.topic-ti
    render();
   }catch(e){
    $("progressText").textContent="प्रश्न लोड नहीं हुए";
-   $("questionCard").innerHTML='<div class="empty"><b>प्रश्न लोड नहीं हो पाए</b>'+esc(e.message||"स्थानीय प्रश्न बैंक पढ़ने में समस्या हुई।")+'<div style="margin-top:18px"><button type="button" id="retryLoadBtn" class="next" style="min-height:44px;padding:10px 22px;border:0;border-radius:10px">पुनः प्रयास करें</button></div></div>';
+   $("questionCard").innerHTML='<div class="empty"><b>प्रश्न लोड नहीं हो पाए</b>'+esc(e.message||"प्रश्न बैंक पढ़ने में समस्या हुई।")+'<div style="margin-top:18px"><button type="button" id="retryLoadBtn" class="next" style="min-height:44px;padding:10px 22px;border:0;border-radius:10px">पुनः प्रयास करें</button></div></div>';
    $("retryLoadBtn").addEventListener("click",()=>load());
   }
  }
