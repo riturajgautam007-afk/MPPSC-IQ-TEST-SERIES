@@ -1,0 +1,24 @@
+"use strict";
+require("dotenv").config();
+const fs=require("node:fs");
+const path=require("node:path");
+const {createClient}=require("@supabase/supabase-js");
+const bucket=process.env.SUPABASE_STORAGE_BUCKET||"mppsc-resources";
+(async()=>{
+ if(!process.env.SUPABASE_URL||!process.env.SUPABASE_SERVICE_ROLE_KEY)throw Error("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are required");
+ const supabase=createClient(process.env.SUPABASE_URL,process.env.SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false}});
+ const {data:files,error:listError}=await supabase.storage.from(bucket).list("daily",{limit:1000,sortBy:{column:"name",order:"desc"}});
+ if(listError)throw listError;
+ const latest=(files||[]).filter(x=>x.name&&x.name.endsWith(".json")).sort((a,b)=>b.name.localeCompare(a.name))[0];
+ if(!latest)throw Error("No daily JSON backup found");
+ const object="daily/"+latest.name;
+ const {data:blob,error}=await supabase.storage.from(bucket).download(object);
+ if(error)throw error;
+ const raw=Buffer.from(await blob.arrayBuffer());
+ JSON.parse(raw.toString("utf8"));
+ const dir=path.resolve(process.cwd(),"backup-export");
+ fs.mkdirSync(dir,{recursive:true});
+ const out=path.join(dir,"MPPSC_IQ_Full_DB_Backup.json");
+ fs.writeFileSync(out,raw,{flag:"w"});
+ process.stdout.write(JSON.stringify({ok:true,object,bytes:raw.length,file:out})+"\\n");
+})().catch(e=>{console.error("BACKUP_EXPORT_FAILED:",e.message);process.exitCode=1;});
