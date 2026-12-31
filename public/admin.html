@@ -606,7 +606,7 @@ async function loadMoreManagedQuestions(unit,button){
   const groups=[...new Set(managedMoreRows.map(x=>String(x.unit||managedMoreUnit)+"||"+String(x.topic||"सामान्य प्रश्न").trim()))];
   $("moreManageTopic").innerHTML="<b>"+(managedMoreUnit==="all"?"सभी 10 UNIT":"UNIT "+String(managedMoreUnit).padStart(2,"0"))+"</b> · कुल "+managedMoreRows.length+" प्रश्न · "+groups.length+" Unit/Topic समूह";
   if(!managedMoreRows.length){$("moreManageQuestions").textContent="इस चयन में अभी कोई प्रश्न नहीं है।";return;}
-  $("moreManageQuestions").innerHTML='<div class="row" style="justify-content:space-between;align-items:center;margin:10px 0"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="selectAllMore" onchange="document.querySelectorAll(\'.more-row-check\').forEach(c=>c.checked=this.checked)"> सभी चुनें</label><button type="button" class="btn danger" onclick="bulkDeleteMoreQuestions()">चुने प्रश्न हटाएँ</button></div>'+groups.map(key=>{
+  $("moreManageQuestions").innerHTML='<div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="selectAllMore" onchange="document.querySelectorAll(\'.more-row-check\').forEach(c=>c.checked=this.checked)"> सभी चुनें</label><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn danger" onclick="deleteLatestMoreUpload()" '+(managedMoreUnit==="all"?"disabled":"")+' title="चुने हुए Unit का सबसे हाल का अपलोड हटाएँ">हाल का अपलोड हटाएँ</button><button type="button" class="btn danger" onclick="bulkDeleteMoreQuestions()">चुने प्रश्न हटाएँ</button></div></div>'+groups.map(key=>{
    const [unitNo,topic]=key.split("||");
    const rows=managedMoreRows.filter(x=>String(x.unit||managedMoreUnit)===unitNo&&(String(x.topic||"सामान्य प्रश्न").trim()||"सामान्य प्रश्न")===topic);
    return '<details class="card" open style="margin:10px 0"><summary>UNIT '+String(unitNo).padStart(2,"0")+' · '+esc(topic)+' · '+rows.length+' प्रश्न</summary><div class="collapsebody">'+rows.map((x,i)=>{
@@ -662,6 +662,18 @@ async function downloadAllUnitQuestionsExcel(){
   host.replaceChildren(downloadLink);
   toast("Excel फ़ाइल तैयार है। अब नीचे दिख रहे ‘Excel फ़ाइल डाउनलोड करें’ बटन को एक बार दबाएँ।");
  }catch(e){toast(e.message||"Excel डाउनलोड नहीं हो सकी");}
+}
+
+async function deleteLatestMoreUpload(){
+ if(managedMoreUnit==="all"||!Number.isInteger(Number(managedMoreUnit))){toast("पहले कोई एक More Unit चुनें");return;}
+ const unit=Number(managedMoreUnit);
+ if(!confirm("More · UNIT "+String(unit).padStart(2,"0")+" का सबसे हाल में अपलोड किया गया पूरा बैच स्थायी रूप से हट जाएगा। पुराने अपलोड सुरक्षित रहेंगे।\\n\\nक्या हटाएँ?"))return;
+ try{
+  const d=await api("/admin/more-question-bank/"+unit+"/delete-latest-upload",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
+  toast(d.deleted?d.deleted+" हाल के अपलोड प्रश्न हटाए गए":"इस Unit में हटाने के लिए कोई हाल का अपलोड नहीं मिला");
+  await loadMoreManagedQuestions(unit);
+  await refreshMoreBankCounts();
+ }catch(e){toast(e.message||"हाल का अपलोड हटाया नहीं जा सका");}
 }
 
 async function bulkDeleteMoreQuestions(){
