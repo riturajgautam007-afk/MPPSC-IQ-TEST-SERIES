@@ -267,6 +267,7 @@ body,button,.question,.option,.qno,.meta,.result,.analysis,.topic-card,.topic-ti
  const english=s=>{const a=String(s||"").split(/\s*\/\s*/);return a.length>1?a.slice(1).join(" / "):a[0];};
  const hindi=s=>String(s||"").split(/\s*\/\s*/)[0];
  function field(q){return lang==="en"?(q.en||english(q.q)):q.q;}
+ function formatField(s){return esc(s).replace(/&lt;br\\s*\\/?&gt;/gi,"<br>");}
  function optionText(q,i){
   const raw=String(q.options?.[i]??"").trim(),parts=raw.split(/\s*\/\s*/);
   const hi=parts.find(v=>/[\u0900-\u097F]/.test(v))||raw;
