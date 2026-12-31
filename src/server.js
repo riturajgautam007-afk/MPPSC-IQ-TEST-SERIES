@@ -148,7 +148,7 @@ app.post("/api/admin/more-question-bank/:unit/import-json",requireAuth,requireAd
   await client.query("COMMIT");updated=updates.length;imported=inserts.length;
  }catch(e){await client.query("ROLLBACK");throw e;}finally{client.release();}
  const notices=counts.filter(x=>x.imported||x.updated);
- if(notices.length)await db.query("INSERT INTO app_notifications(title,body,unit,topic,target_url,event_type) SELECT 'More · Unit 5 · '||n.topic,(n.total_count||' प्रश्नों का bilingual डेटा अपडेट किया गया है।'),5,n.topic,'/more-revision-quiz.html?unit=5&topic='||replace(replace(replace(n.topic,' ','%20'),'&','%26'),'/','%2F'),'new_questions' FROM jsonb_to_recordset($1::jsonb) AS n(topic text,total_count integer)",[JSON.stringify(notices.map(x=>({topic:x.topic,total_count:x.imported+x.updated})))]);
+ if(notices.length)await db.query("INSERT INTO app_notifications(title,body,unit,topic,target_url,event_type) SELECT 'More · Unit 5 · '||n.topic,(n.total_count::text||' प्रश्नों का bilingual डेटा अपडेट किया गया है।'),5,n.topic,'/more-revision-quiz.html?unit=5&topic='||replace(replace(replace(n.topic,' ','%20'),'&','%26'),'/','%2F'),'new_questions' FROM jsonb_to_recordset($1::jsonb) AS n(topic text,total_count integer)",[JSON.stringify(notices.map(x=>({topic:x.topic,total_count:x.imported+x.updated})))]);
 
  s.json({ok:true,unit:5,topics:counts.length,total:totalInput,imported,updated,skipped:counts.reduce((n,x)=>n+x.skipped,0),counts});
 }));
