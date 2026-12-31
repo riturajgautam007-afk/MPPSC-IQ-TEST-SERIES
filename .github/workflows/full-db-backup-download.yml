@@ -1,0 +1,48 @@
+name: MPPSC IQ Full Database Backup and Download
+on:
+  push:
+    branches:
+      - backup/full-db-20261231
+permissions:
+  contents: read
+jobs:
+  backup-verify-export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dependencies
+        run: npm install --no-package-lock
+      - name: Create full database backup
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_SSL: ${{ secrets.DATABASE_SSL }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_STORAGE_BUCKET: ${{ secrets.SUPABASE_STORAGE_BUCKET }}
+          BACKUP_RETENTION_DAYS: "30"
+        run: npm run backup:daily
+      - name: Verify full backup
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_STORAGE_BUCKET: ${{ secrets.SUPABASE_STORAGE_BUCKET }}
+        run: node scripts/verify-backup.js
+      - name: Export verified backup file
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_STORAGE_BUCKET: ${{ secrets.SUPABASE_STORAGE_BUCKET }}
+        run: node scripts/export-latest-backup.js
+      - name: Upload downloadable backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MPPSC-IQ-Full-Database-Backup
+          path: backup-export/MPPSC_IQ_Full_DB_Backup.json
+          if-no-files-found: error
+          retention-days: 30
