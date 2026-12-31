@@ -262,7 +262,7 @@ body,button,.question,.option,.qno,.meta,.result,.analysis,.topic-card,.topic-ti
  const params=new URLSearchParams(location.search),unit=Number(params.get("unit")),topic=params.get("topic")||"";
  const scoreKey=()=> "mppsc_more_topic_score_"+unit+"_"+topic;
  const $=id=>document.getElementById(id),letters=["A","B","C","D"];
- let questions=[],index=0,answers={},lang="hi",score=0,submitted=false;const safeGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},safeSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};lang=safeGet("app_lang")==="en"?"en":"hi";
+ let questions=[],index=0,answers={},lang="hi",score=0,submitted=false,isMoreAdmin=false;const safeGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},safeSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};lang=safeGet("app_lang")==="en"?"en":"hi";
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const english=s=>String(s||"").split(/\s*\/\s*/).slice(1).join(" / ")||String(s||"");
  function field(q){return lang==="en"?(q.en||english(q.q)):q.q;}
@@ -293,6 +293,15 @@ body,button,.question,.option,.qno,.meta,.result,.analysis,.topic-card,.topic-ti
   }
   render();
  }
+ async function deleteCurrentMoreQuestion(q){
+  const id=Number(q.id);if(!Number.isInteger(id)||id<1)return;
+  if(!confirm("इस प्रश्न को More Unit "+unit+" से स्थायी रूप से हटाएँ?\n\n"+String(q.q||"").slice(0,180)+"\n\nहटाने के बाद प्रश्नों का क्रम अपने आप व्यवस्थित हो जाएगा।"))return;
+  try{const r=await fetch("/api/admin/more-question-bank/additions/"+id,{method:"DELETE",credentials:"same-origin",headers:{"Content-Type":"application/json"}});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"प्रश्न हटाया नहीं जा सका");
+   questions.splice(index,1);answers={};score=0;submitted=false;index=Math.min(index,Math.max(0,questions.length-1));
+   if(!questions.length){$("questionCard").innerHTML='<div class="empty"><b>इस Topic में अब कोई प्रश्न नहीं है।</b></div>';$("progressText").textContent="0 प्रश्न";$("scoreText").textContent="स्कोर: 0";$("track").hidden=true;$("prevBtn").hidden=true;$("nextBtn").hidden=true;$("submitBtn").hidden=true;return;}
+   render();$("progressText").textContent="प्रश्न हटाया गया · "+(index+1)+" / "+questions.length;
+  }catch(e){alert(e.message||"प्रश्न हटाया नहीं जा सका");}
+ }
  function render(){
   const q=questions[index];if(!q)return;
   const selected=answers[index],done=selected!==undefined,correct=Number(q.answer);
@@ -302,6 +311,7 @@ body,button,.question,.option,.qno,.meta,.result,.analysis,.topic-card,.topic-ti
   $("progressFill").style.width=((index+1)/questions.length*100)+"%";
   $("questionCard").innerHTML='<div class="qno">'+(lang==="hi"?"प्रश्न ":"QUESTION ")+(index+1)+'</div><div class="question">'+esc(field(q)).replace(/&lt;br\s*\/?\s*&gt;/gi,"<br>").replace(/\\n/g,"<br>").replace(/\r?\n/g,"<br>")+'</div><div class="options">'+q.options.map((o,i)=>{const isCorrect=i===correct,isWrong=done&&i===selected&&!isCorrect;return '<button type="button" class="option '+(done&&isCorrect?"correct":isWrong?"wrong":"")+'" data-answer="'+i+'" '+(done?"disabled":"")+'><span class="letter">'+letters[i]+'</span><span>'+esc(optionText(q,i))+'</span></button>';}).join("")+'</div><div class="feedback '+(done?"show "+(selected===correct?"good":"bad"):"")+'">'+(done?(selected===correct?(lang==="hi"?"✓ सही उत्तर! +3 अंक":"✓ Correct! +3 points"):(lang==="hi"?"✕ गलत उत्तर। सही उत्तर: ":"✕ Incorrect. Correct answer: ")+letters[correct]+". "+esc(optionText(q,correct)))+(q.explanation?'<div class="explain"><b>'+(lang==="hi"?"व्याख्या: ":"Explanation: ")+'</b>'+esc(lang==="en"?(q.explanation_en||english(q.explanation)):q.explanation)+'</div>':""):"")+'</div>';
   $("questionCard").querySelectorAll("[data-answer]").forEach(b=>b.addEventListener("click",()=>choose(Number(b.dataset.answer))));
+  if(isMoreAdmin&&!submitted&&q.id){const adminDelete=document.createElement("button");adminDelete.type="button";adminDelete.className="next";adminDelete.style.cssText="margin-top:14px;background:#b42318;color:#fff;width:100%";adminDelete.textContent="🗑️ यह प्रश्न हटाएँ";adminDelete.addEventListener("click",()=>deleteCurrentMoreQuestion(q));$("questionCard").appendChild(adminDelete);}
   $("prevBtn").disabled=index===0;$("nextBtn").disabled=index===questions.length-1;$("submitBtn").hidden=submitted;
   $("nextBtn").textContent=index===questions.length-1?(lang==="hi"?"अंतिम प्रश्न":"Last question"):(lang==="hi"?"अगला →":"Next →");
  }
@@ -370,7 +380,7 @@ body,button,.question,.option,.qno,.meta,.result,.analysis,.topic-card,.topic-ti
  $("langBtn").addEventListener("click",()=>{lang=lang==="hi"?"en":"hi";safeSet("app_lang",lang);$("langBtn").textContent=lang==="hi"?"English":"हिंदी";if(submitted)renderResult();else render();});
  $("themeBtn").addEventListener("click",()=>{document.body.classList.toggle("dark");safeSet("mppscIqTheme",document.body.classList.contains("dark")?"dark":"light");});
  if(safeGet("mppscIqTheme")==="dark")document.body.classList.add("dark");
- $("langBtn").textContent=lang==="hi"?"English":"हिंदी";load();
+ $("langBtn").textContent=lang==="hi"?"English":"हिंदी";fetch("/api/me",{credentials:"same-origin",cache:"no-store"}).then(r=>r.ok?r.json():null).then(u=>{isMoreAdmin=!!u&&u.role==="admin";if(topic&&questions.length)render();}).catch(()=>{});load();
 })();
 </script><script id="mppsc-inapp-notification-bell">
 (function(){
