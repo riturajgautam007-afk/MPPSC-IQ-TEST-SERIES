@@ -1195,13 +1195,17 @@ body>.topsticky>.langbar>button{
   card.scrollIntoView({behavior:'smooth',block:'center'});
  }
  function startDelete(btn){
-  const id=ids(btn,'deleteRevisionQuestion'),card=cardFor(btn);if(!id||!card)return;
-  card.querySelector('.ri-delete-confirm')?.remove();
-  const box=document.createElement('div');box.className='ri-delete-confirm';
-  box.innerHTML='<b>क्या इस प्रश्न को विद्यार्थियों के लिए हटाना चाहते हैं?</b><div><button class="ri-danger" type="button">हाँ, हटाएँ</button><button class="ri-muted" type="button">रद्द करें</button></div>';
-  box.querySelector('.ri-muted').onclick=()=>box.remove();
-  box.querySelector('.ri-danger').onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='हटाया जा रहा है…';try{await api('/admin/question-bank/'+id.unit+'/'+id.index+'/delete',{},'POST');location.reload();}catch(err){b.disabled=false;b.textContent='हाँ, हटाएँ';alert(err.message);}};
-  card.appendChild(box);
+  const card=cardFor(btn);
+  const match=(btn.getAttribute('onclick')||'').match(/deleteRevisionQuestionAt\((\d+)\)/);
+  if(!card||!match)return;
+  // Use the same source-index resolver and authenticated API path as the main delete handler.
+  // The old handler looked for deleteRevisionQuestion(unit,index), but the button calls
+  // deleteRevisionQuestionAt(displayIndex), so it silently returned without doing anything.
+  if(typeof window.deleteRevisionQuestionAt==='function'){
+   window.deleteRevisionQuestionAt(Number(match[1]));
+  }else{
+   alert('Delete handler लोड नहीं हुआ। कृपया पेज रीफ्रेश करें।');
+  }
  }
  document.addEventListener('click',e=>{
   /* Handle revision edit/delete actions even when the quiz root wrapper is absent */
