@@ -267,7 +267,7 @@ function structuredQuestionTable(raw){
  }
  // PYQ matching questions may encode List-I as (1)-(4) and List-II as (a)-(d), without explicit headings.
  if(/सुमेलित|मिलान|match(?:ing)?/i.test(text)){
-  const numRe=/(?:^|\\s)\\(([1-4])\\)\\s*/g,letterRe=/(?:^|\\s)\\(([a-d])\\)\\s*/gi;
+  const numRe=/(?:^|\s)\(([1-4])\)\s*/g,letterRe=/(?:^|\s)\(([a-d])\)\s*/gi;
   const collect=(re,src)=>{const ms=[...src.matchAll(re)];return ms.map((m,i)=>({key:m[1],value:src.slice(m.index+m[0].length,i+1<ms.length?ms[i+1].index:src.length).trim().replace(/[\\s;।]+$/,'')})).filter(x=>x.value);};
   const nums=collect(numRe,text),letters=collect(letterRe,text);
   if(nums.length>=2&&letters.length>=2){const marks=[...text.matchAll(numRe),...text.matchAll(letterRe)];const first=Math.min(...marks.map(m=>m.index));const intro=text.slice(0,first).trim().replace(/[—:：-]+$/,'');const rows=Array.from({length:Math.max(nums.length,letters.length)},(_,i)=>[nums[i]?'<b>'+esc(nums[i].key)+'.</b> '+esc(nums[i].value):'',letters[i]?'<b>'+esc(letters[i].key.toUpperCase())+'.</b> '+esc(letters[i].value):'']);return {intro,table:table([lang==='hi'?'सूची–I':'List–I',lang==='hi'?'सूची–II':'List–II'],rows)};}
