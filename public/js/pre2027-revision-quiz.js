@@ -277,7 +277,7 @@ function structuredQuestionTable(raw){
    const list2Text=hindiPart.slice(firstLetter).trim();
    const parseList=(src,re)=>{const ms=[...src.matchAll(re)];return ms.slice(0,4).map((m,i)=>({key:m[1],value:src.slice(m.index+m[0].length,i<3&&ms[i+1]?ms[i+1].index:src.length).trim().replace(/[\s;।]+$/,'')}));};
    const left=parseList(list1Text,/\(([1-4])\)\s*/g),right=parseList(list2Text,/\(([a-d])\)\s*/gi);
-   if(left.length===4&&right.length===4&&left.every(x=>x.value)&&right.every(x=>x.value)){const rows=Array.from({length:4},(_,i)=>['<b>'+esc(left[i].key)+'.</b> '+esc(left[i].value),'<b>'+esc(right[i].key.toUpperCase())+'.</b> '+esc(right[i].value)]);return {intro,table:table([lang==='hi'?'सूची–I':'List–I',lang==='hi'?'सूची–II':'List–II'],rows)};}
+   if(left.length===4&&right.length===4&&left.every(x=>x.value)&&right.every(x=>x.value)){const rows=Array.from({length:4},(_,i)=>['<span class="pyq-list-label">'+esc(left[i].key)+'.</span> <span class="pyq-list-value">'+esc(left[i].value)+'</span>','<span class="pyq-list-label">'+esc(right[i].key.toUpperCase())+'.</span> <span class="pyq-list-value">'+esc(right[i].value)+'</span>']);const html='<div class="match-table-wrap statement-table-wrap pyq-source-list"><table class="match-table statement-table" style="width:100%;table-layout:fixed"><colgroup><col style="width:50%"><col style="width:50%"></colgroup><thead><tr><th>'+esc(lang==='hi'?'सूची–I':'List–I')+'</th><th>'+esc(lang==='hi'?'सूची–II':'List–II')+'</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</tbody></table></div>';return {intro,table:html};}
   }
  }
  // Numbered statements/pairs. Accept both (1) and 1. formats.
