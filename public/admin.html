@@ -199,7 +199,7 @@ body.embedded #login{display:none!important}
 })();
 </script>
 <main class="wrap">
-<section id="login" class="card"><h2>Admin Login</h2><p class="muted">Admin Panel खोलने के लिए Admin Password दर्ज करें।</p><form id="adminPasswordForm" autocomplete="on"><label for="adminPassword">Admin Password</label><input id="adminPassword" name="password" type="password" autocomplete="current-password" placeholder="Admin Password दर्ज करें" required><button class="btn gold full" id="loginBtn" type="submit">Admin Panel खोलें</button></form><p id="msg" role="status"></p></section>
+<section id="login" class="card"><h2>Admin Login</h2><p class="muted">Admin Panel खोलने के लिए Admin Password दर्ज करें।</p><form id="adminPasswordForm" autocomplete="on" onsubmit="login(event); return false;"><label for="adminPassword">Admin Password</label><input id="adminPassword" name="password" type="password" autocomplete="current-password" placeholder="Admin Password दर्ज करें" required><button class="btn gold full" id="loginBtn" type="submit">Admin Panel खोलें</button></form><p id="msg" role="status"></p></section>
 <style>
 /* सभी Admin sections उपलब्ध रखें */
 #textimport{display:block!important;margin-top:12px}
