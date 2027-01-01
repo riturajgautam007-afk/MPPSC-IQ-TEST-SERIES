@@ -265,8 +265,15 @@ function structuredQuestionTable(raw){
   if(a.length>=2&&b.length>=2){const n=Math.max(a.length,b.length);const tail=(text.match(/(?:सही|उचित|नीचे|कूट|मिलान|Select|Choose|The correct).*$/i)||[])[0]||'';
    return {intro:[list1[1].trim(),tail].filter(Boolean).join(' '),table:table([lang==='hi'?'सूची–I':'List–I',lang==='hi'?'सूची–II':'List–II'],Array.from({length:n},(_,i)=>[a[i]?`<b>${esc(a[i][0])}.</b> ${esc(a[i][1])}`:'',b[i]?`<b>${esc(b[i][0])}.</b> ${esc(b[i][1])}`:'']))};}
  }
+ // PYQ matching questions may encode List-I as (1)-(4) and List-II as (a)-(d), without explicit headings.
+ if(/सुमेलित|मिलान|match(?:ing)?/i.test(text)){
+  const numRe=/(?:^|\\s)\\(([1-4])\\)\\s*/g,letterRe=/(?:^|\\s)\\(([a-d])\\)\\s*/gi;
+  const collect=(re,src)=>{const ms=[...src.matchAll(re)];return ms.map((m,i)=>({key:m[1],value:src.slice(m.index+m[0].length,i+1<ms.length?ms[i+1].index:src.length).trim().replace(/[\\s;।]+$/,'')})).filter(x=>x.value);};
+  const nums=collect(numRe,text),letters=collect(letterRe,text);
+  if(nums.length>=2&&letters.length>=2){const marks=[...text.matchAll(numRe),...text.matchAll(letterRe)];const first=Math.min(...marks.map(m=>m.index));const intro=text.slice(0,first).trim().replace(/[—:：-]+$/,'');const rows=Array.from({length:Math.max(nums.length,letters.length)},(_,i)=>[nums[i]?'<b>'+esc(nums[i].key)+'.</b> '+esc(nums[i].value):'',letters[i]?'<b>'+esc(letters[i].key.toUpperCase())+'.</b> '+esc(letters[i].value):'']);return {intro,table:table([lang==='hi'?'सूची–I':'List–I',lang==='hi'?'सूची–II':'List–II'],rows)};}
+ }
  // Numbered statements/pairs. Accept both (1) and 1. formats.
- const re=/(?:^|\s)(?:\(([1-5])\)|([1-5])\s*[.)])\s*/g;
+ const re=/(?:^|\\s)(?:\\(([1-5])\\)|([1-5])\\s*[.)])\\s*/g;
  const matches=[...text.matchAll(re)];
  if(matches.length>=2){
   const intro=text.slice(0,matches[0].index).trim().replace(/[—:：-]+$/,'');
