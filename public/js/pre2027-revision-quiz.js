@@ -247,7 +247,10 @@ function matchTable(q, questionIndex){
  return '';
 }
 function structuredQuestionTable(raw){
- const text=String(raw||'').replace(/\r/g,' ').replace(/\s+/g,' ').trim();
+ const original=String(raw||'').replace(/\r/g,' ').trim();
+ const marker=original.match(/^\s*@@MATCH@@(\{.*?\})\s*/s);
+ if(marker){try{const m=JSON.parse(marker[1]);const left=lang==='en'?(m.leftEn||m.left||[]):(m.left||[]),right=lang==='en'?(m.rightEn||m.right||[]):(m.right||[]);const head=lang==='en'?(m.headEn||m.head||''):(m.head||'');const lh=lang==='en'?(m.leftHeadEn||m.leftHead||'List-I'):(m.leftHead||'सूची-I'),rh=lang==='en'?(m.rightHeadEn||m.rightHead||'List-II'):(m.rightHead||'सूची-II');const rows=Array.from({length:Math.max(left.length,right.length)},(_,i)=>[left[i]?esc(left[i]):'',right[i]?esc(right[i]):'']);const html='<div class="match-table-wrap statement-table-wrap"><table class="match-table statement-table"><thead><tr><th>'+esc(lh)+'</th><th>'+esc(rh)+'</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('')+'</tbody></table></div>';return {intro:head,table:html};}catch(e){console.warn('PYQ match marker parse failed',e);}}
+ const text=original.replace(/^\s*@@MATCH@@\{.*?\}\s*/s,'').replace(/\s+/g,' ').trim();
  if(!text)return {intro:'',table:''};
  const table=(headers,rows)=>`<div class="match-table-wrap statement-table-wrap"><table class="match-table statement-table"><thead><tr>${headers.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
  // Assertion–Reason questions: keep the question instruction outside the table.
