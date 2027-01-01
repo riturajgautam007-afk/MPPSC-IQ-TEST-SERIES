@@ -1044,6 +1044,47 @@ window.uploadBilingualQuestionBank=async function(){
  },true);
 })();
 </script>
+
+<script>
+/* Independent Admin dashboard bootstrap: recover if the main dashboard script
+   fails before its normal checkTelegramAdmin() call. Access is still verified
+   by the server through /api/me; this never grants access by UI state alone. */
+(async function(){
+ const status=document.getElementById("adminAuthStatus");
+ const panel=document.getElementById("panel");
+ const login=document.getElementById("login");
+ if(!status||!panel||!login)return;
+ try{
+  const auth=window.__MPPSC_ADMIN_TG_AUTH_PROMISE?await window.__MPPSC_ADMIN_TG_AUTH_PROMISE:null;
+  const headers=auth&&typeof auth.token==="string"?{Authorization:"Bearer "+auth.token}:{};
+  const response=await fetch("/api/me",{credentials:"same-origin",cache:"no-store",headers});
+  const user=response.ok?await response.json().catch(()=>null):null;
+  if(user&&user.role==="admin"){
+   if(typeof window.unlockAdmin==="function"){window.unlockAdmin();return;}
+   login.classList.add("hidden");
+   status.classList.add("hidden");
+   panel.classList.remove("hidden");
+   const refresh=document.getElementById("refreshBtn");
+   const logout=document.getElementById("headerLogout");
+   if(refresh)refresh.hidden=false;
+   if(logout)logout.hidden=false;
+   if(typeof window.refresh==="function")window.refresh();
+   return;
+  }
+  if(document.documentElement.classList.contains("mppsc-admin-embedded")){
+   status.textContent=(auth&&auth.error)||"Admin सत्यापन सफल नहीं हुआ। Main App से दोबारा Admin Panel खोलें।";
+   status.classList.remove("hidden");
+   login.classList.add("hidden");
+  }
+ }catch(error){
+  if(document.documentElement.classList.contains("mppsc-admin-embedded")){
+   status.textContent="Admin Panel लोड नहीं हो पाया: "+(error&&error.message||"कृपया दोबारा खोलें।");
+   status.classList.remove("hidden");
+   login.classList.add("hidden");
+  }
+ }
+})();
+</script>
 </body>
 </html>
 
