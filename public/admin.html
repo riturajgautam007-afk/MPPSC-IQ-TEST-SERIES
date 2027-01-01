@@ -6,7 +6,9 @@
 <link rel="manifest" href="/admin.webmanifest"><link rel="icon" href="/mppsc-iq-icon.svg" type="image/svg+xml">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>MPPSC IQ | Admin Panel</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
+if(new URLSearchParams(location.search).get("embedded")==="1")document.documentElement.classList.add("mppsc-admin-embedded");
 window.__MPPSC_ADMIN_TG_AUTH_PROMISE=(async()=>{
  // Embedded Admin must wait for the parent token first. A cookie check here can
  // resolve too early in Telegram WebView and race the postMessage handshake.
@@ -35,7 +37,16 @@ window.__MPPSC_ADMIN_TG_AUTH_PROMISE=(async()=>{
    window.parent.postMessage({type:"MPPSC_IQ_ADMIN_READY"},location.origin);
   });
  }
- // Standalone Admin page may use the same-origin login cookie.
+ // Standalone Admin page can authenticate directly with Telegram Mini App initData.
+ try{
+  const tg=window.Telegram&&window.Telegram.WebApp;
+  if(tg&&tg.initData){
+   const response=await fetch("/api/auth/telegram",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:tg.initData})});
+   const data=await response.json().catch(()=>({}));
+   if(response.ok&&typeof data.token==="string"&&data.token.length>20)return {authenticated:true,token:data.token};
+  }
+ }catch(e){}
+ // A previously authenticated same-origin Telegram session may already have a cookie.
  try{
   const existing=await fetch("/api/me",{credentials:"same-origin",cache:"no-store"});
   if(existing.ok){
@@ -146,7 +157,7 @@ body.embedded .quicknav{margin:0 -2px}
 body.embedded .quicknav a{padding:9px 11px}
 body.embedded{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
 /* Embedded Admin opens directly into the dashboard; do not show a second Admin Login screen. */
-body.embedded #login{display:none!important}
+html.mppsc-admin-embedded #login{display:none!important}
 @media(max-width:390px){body.embedded .toprow{align-items:flex-start}body.embedded .topactions{gap:5px}body.embedded .topbtn{font-size:12px;padding:8px 10px}}
 </style>
 
@@ -376,7 +387,7 @@ let adminUnlocked=false;
 function unlockAdmin(){adminUnlocked=true;$("adminAuthStatus").classList.add("hidden");loadAnnouncements();loadSureShotAdmin();loadAdminResources();loadAdminRevisionTexts();refreshMoreBankCounts();$("login").classList.add("hidden");$("panel").classList.remove("hidden");$("refreshBtn").hidden=false;$("headerLogout").hidden=false;refresh();}
 async function login(event){if(event)event.preventDefault();const password=$("adminPassword").value;const button=$("loginBtn");button.disabled=true;$("msg").textContent="सत्यापन हो रहा है…";try{const r=await fetch("/api/auth/admin/password",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({password})});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.error||("Login असफल (HTTP "+r.status+")"));token=d.token||"";$("adminPassword").value="";unlockAdmin();}catch(e){$("msg").textContent=e.message||"Login नहीं हुआ";}finally{button.disabled=false;}}
 const adminPasswordForm=$("adminPasswordForm");if(adminPasswordForm)adminPasswordForm.addEventListener("submit",login);
-window.checkTelegramAdmin=async function(){if(adminUnlocked)return;try{const auth=window.__MPPSC_ADMIN_TG_AUTH_PROMISE?await window.__MPPSC_ADMIN_TG_AUTH_PROMISE:null;if(adminUnlocked)return;if(auth&&typeof auth.token==="string"&&auth.token.length>20)token=auth.token;const r=await fetch("/api/me",{credentials:"same-origin",cache:"no-store",headers:token?{Authorization:"Bearer "+token}:{}});if(adminUnlocked)return;if(r.ok){const u=await r.json();if(adminUnlocked)return;if(u.role==="admin"){unlockAdmin();return;}}}catch(e){}if(adminUnlocked)return;$("adminAuthStatus").classList.add("hidden");$("login").classList.remove("hidden");}
+window.checkTelegramAdmin=async function(){if(adminUnlocked)return;let failure="Telegram Admin session सत्यापित नहीं हो सका।";try{const auth=window.__MPPSC_ADMIN_TG_AUTH_PROMISE?await window.__MPPSC_ADMIN_TG_AUTH_PROMISE:null;if(adminUnlocked)return;if(auth&&typeof auth.token==="string"&&auth.token.length>20)token=auth.token;if(auth&&auth.error)failure=auth.error;const r=await fetch("/api/me",{credentials:"same-origin",cache:"no-store",headers:token?{Authorization:"Bearer "+token}:{}});if(adminUnlocked)return;if(r.ok){const u=await r.json();if(adminUnlocked)return;if(u.role==="admin"){unlockAdmin();return;}failure="इस Telegram खाते को Admin अनुमति नहीं है।";}else if(!auth||!auth.token)failure="Telegram session token नहीं मिला। Main App से Admin Panel खोलें।";}catch(e){failure=e&&e.message||failure;}if(adminUnlocked)return;if(document.documentElement.classList.contains("mppsc-admin-embedded")){$("adminAuthStatus").textContent=failure;$("adminAuthStatus").classList.remove("hidden");$("login").classList.add("hidden");return;}$("adminAuthStatus").classList.add("hidden");$("login").classList.remove("hidden");}
 async function logout(){token="";$("adminPassword").value="";$("panel").classList.add("hidden");$("login").classList.remove("hidden");$("refreshBtn").hidden=true;$("headerLogout").hidden=true;try{await fetch("/api/auth/logout",{credentials:"same-origin"});}catch(e){}}
 function parseSureShotPaste(){try{
 const raw=$("ssPasteAll").value.trim();if(!raw)throw Error("पहले पूरा प्रश्न Paste करें");
