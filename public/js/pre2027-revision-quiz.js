@@ -265,12 +265,20 @@ function structuredQuestionTable(raw){
   if(a.length>=2&&b.length>=2){const n=Math.max(a.length,b.length);const tail=(text.match(/(?:सही|उचित|नीचे|कूट|मिलान|Select|Choose|The correct).*$/i)||[])[0]||'';
    return {intro:[list1[1].trim(),tail].filter(Boolean).join(' '),table:table([lang==='hi'?'सूची–I':'List–I',lang==='hi'?'सूची–II':'List–II'],Array.from({length:n},(_,i)=>[a[i]?`<b>${esc(a[i][0])}.</b> ${esc(a[i][1])}`:'',b[i]?`<b>${esc(b[i][0])}.</b> ${esc(b[i][1])}`:'']))};}
  }
- // PYQ matching questions may encode List-I as (1)-(4) and List-II as (a)-(d), without explicit headings.
+ // PYQ bilingual matching format: (1)-(4) followed by (a)-(d), then '/ Match List-I...'.
  if(/सुमेलित|मिलान|match(?:ing)?/i.test(text)){
-  const numRe=/(?:^|\s)\(([1-4])\)\s*/g,letterRe=/(?:^|\s)\(([a-d])\)\s*/gi;
-  const collect=(re,src)=>{const ms=[...src.matchAll(re)];return ms.map((m,i)=>({key:m[1],value:src.slice(m.index+m[0].length,i+1<ms.length?ms[i+1].index:src.length).trim().replace(/[\\s;।]+$/,'')})).filter(x=>x.value);};
-  const nums=collect(numRe,text),letters=collect(letterRe,text);
-  if(nums.length>=2&&letters.length>=2){const marks=[...text.matchAll(numRe),...text.matchAll(letterRe)];const first=Math.min(...marks.map(m=>m.index));const intro=text.slice(0,first).trim().replace(/[—:：-]+$/,'');const rows=Array.from({length:Math.max(nums.length,letters.length)},(_,i)=>[nums[i]?'<b>'+esc(nums[i].key)+'.</b> '+esc(nums[i].value):'',letters[i]?'<b>'+esc(letters[i].key.toUpperCase())+'.</b> '+esc(letters[i].value):'']);return {intro,table:table([lang==='hi'?'सूची–I':'List–I',lang==='hi'?'सूची–II':'List–II'],rows)};}
+  const hindiPart=text.split(/\s*\/\s*(?=Match\s+List|Match\s+the|List-I)/i)[0];
+  const numberMarks=[...hindiPart.matchAll(/\(([1-4])\)\s*/g)];
+  const letterMarks=[...hindiPart.matchAll(/\(([a-d])\)\s*/gi)];
+  if(numberMarks.length>=4&&letterMarks.length>=4){
+   const firstNumber=numberMarks[0].index,firstLetter=letterMarks[0].index;
+   const intro=hindiPart.slice(0,firstNumber).trim().replace(/[—:：-]+$/,'');
+   const list1Text=hindiPart.slice(firstNumber,firstLetter).trim();
+   const list2Text=hindiPart.slice(firstLetter).trim();
+   const parseList=(src,re)=>{const ms=[...src.matchAll(re)];return ms.slice(0,4).map((m,i)=>({key:m[1],value:src.slice(m.index+m[0].length,i<3&&ms[i+1]?ms[i+1].index:src.length).trim().replace(/[\s;।]+$/,'')}));};
+   const left=parseList(list1Text,/\(([1-4])\)\s*/g),right=parseList(list2Text,/\(([a-d])\)\s*/gi);
+   if(left.length===4&&right.length===4&&left.every(x=>x.value)&&right.every(x=>x.value)){const rows=Array.from({length:4},(_,i)=>['<b>'+esc(left[i].key)+'.</b> '+esc(left[i].value),'<b>'+esc(right[i].key.toUpperCase())+'.</b> '+esc(right[i].value)]);return {intro,table:table([lang==='hi'?'सूची–I':'List–I',lang==='hi'?'सूची–II':'List–II'],rows)};}
+  }
  }
  // Numbered statements/pairs. Accept both (1) and 1. formats.
  const re=/(?:^|\\s)(?:\\(([1-5])\\)|([1-5])\\s*[.)])\\s*/g;
