@@ -878,9 +878,23 @@ async function uploadMainUnitJson(){
    if(bad.length)throw Error("अमान्य प्रश्न "+bad.length+" हैं। पहले JSON का सही उत्तर और चार विकल्प जाँचें। उदाहरण: "+bad.slice(0,12).join(", "));
    if(!confirm(allQuestions.length+" PYQ प्रश्न मौजूदा PYQ Question Bank में क्रम से जोड़ें?"))return;
    say("मौजूदा PYQ Question Bank खोजा जा रहा है…");
-   let tests=await api("/tests");
-   let bank=(Array.isArray(tests)?tests:[]).filter(x=>String(x.unit)==="PYQs").sort((a,b)=>Number(a.id)-Number(b.id))[0];
-   if(!bank)bank=await api("/tests",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title:"MPPSC PYQ Question Bank",unit:"PYQs",duration_minutes:60,published:true})});
+   const findController=new AbortController();
+   const findTimer=setTimeout(()=>findController.abort(),20000);
+   let tests;
+   try{
+    tests=await api("/tests",{signal:findController.signal});
+   }catch(findError){
+    if(findError.name==="AbortError")throw Error("PYQ Question Bank खोजने में 20 सेकंड से अधिक समय लगा। नेटवर्क जाँचकर फिर प्रयास करें।");
+    throw Error("PYQ Question Bank की सूची नहीं मिल सकी: "+(findError.message||"Server error"));
+   }finally{clearTimeout(findTimer);}
+   if(!Array.isArray(tests))throw Error("Server से PYQ Question Bank की सही सूची नहीं मिली। प्रश्न सुरक्षित हैं; कोई नया बैंक नहीं बनाया गया।");
+   let bank=tests.filter(x=>String(x.unit).trim().toUpperCase()==="PYQS").sort((a,b)=>Number(a.id)-Number(b.id))[0];
+   if(!bank){
+    say("PYQ Question Bank नहीं मिला; नया मुख्य बैंक बनाया जा रहा है…");
+    bank=await api("/tests",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title:"MPPSC PYQ Question Bank",unit:"PYQs",duration_minutes:60,published:true})});
+   }
+   if(!bank||!bank.id)throw Error("PYQ Question Bank की ID नहीं मिली। प्रश्न अपलोड नहीं हुए।");
+   say("PYQ Question Bank मिला। "+allQuestions.length+" प्रश्न क्रम से जोड़े जा रहे हैं…");
    const result=await api("/tests/"+bank.id+"/import-bulk",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({questions:allQuestions})});
    const added=Number(result.imported??allQuestions.length);
    say("PYQ Import पूरा। मौजूदा Question Bank · कुल पढ़े: "+allQuestions.length+" · जोड़े गए: "+added);
