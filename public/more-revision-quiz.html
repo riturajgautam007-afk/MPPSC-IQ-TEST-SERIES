@@ -411,7 +411,7 @@ body,button,.question,.option,.qno,.meta,.result,.analysis,.topic-card,.topic-ti
  $("langBtn").addEventListener("click",()=>{lang=lang==="hi"?"en":"hi";safeSet("app_lang",lang);$("langBtn").textContent=lang==="hi"?"English":"हिंदी";if(submitted)renderResult();else render();});
  $("themeBtn").addEventListener("click",()=>{document.body.classList.toggle("dark");safeSet("mppscIqTheme",document.body.classList.contains("dark")?"dark":"light");});
  if(safeGet("mppscIqTheme")==="dark")document.body.classList.add("dark");
- $("langBtn").textContent=lang==="hi"?"English":"हिंदी";fetch("/api/me",{credentials:"same-origin",cache:"no-store"}).then(r=>r.ok?r.json():null).then(u=>{isMoreAdmin=!!u&&u.role==="admin";if(topic&&questions.length)render();}).catch(()=>{});load();
+ $("langBtn").textContent=lang==="hi"?"English":"हिंदी";fetch("/api/more-admin-check",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({initData:window.Telegram?.WebApp?.initData||""})}).then(r=>r.ok?r.json():null).then(result=>{isMoreAdmin=!!result?.isAdmin;if(topic&&questions.length)render();}).catch(()=>{isMoreAdmin=false;if(topic&&questions.length)render();});load();
 })();
 </script><script id="mppsc-inapp-notification-bell">
 (function(){
