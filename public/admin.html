@@ -918,21 +918,44 @@ async function uploadMainUnitJson(){
  button.disabled=true;button.textContent="Import हो रहा है…";
  try{
   if(selectedMainJsonUnit==="PYQs"){
-   const raw=await file.text(),data=JSON.parse(raw),rows=Array.isArray(data)?data:(Array.isArray(data.questions)?data.questions:null);
-   if(!rows||!rows.length)throw Error("JSON में प्रश्नों की Array नहीं मिली।");
-   const valid=[],invalid=[];
-   rows.forEach((q,i)=>{const question_hi=String(q.question_hi||q.question||q.q||"").trim(),options=Array.isArray(q.options)?q.options:(Array.isArray(q.options_hi)?q.options_hi:[]),correct=Number(q.correct_index??q.answer??q.correctAnswer);if(!question_hi||options.length<2||!Number.isInteger(correct)||correct<0||correct>=options.length){invalid.push(i+1);return;}valid.push({question_hi,question_en:String(q.question_en||""),options:options.map(String),correct_index:correct,explanation:String(q.explanation||"")});});
-   if(!valid.length)throw Error("कोई वैध PYQ प्रश्न नहीं मिला।");
-   if(!confirm(valid.length+" वैध PYQ प्रश्न अपलोड करें?"+(invalid.length?" "+invalid.length+" अमान्य प्रश्न छोड़े जाएँगे।":"")))return;
-   say("PYQ बैच बनाया जा रहा है…");
-   const title="PYQ Upload · "+new Date().toLocaleString("en-IN");
-   const test=await api("/tests",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title,unit:"PYQs",duration_minutes:60,published:true})});
-   let added=0;
-   for(const q of valid){await api("/tests/"+test.id+"/questions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(q)});added++;say("PYQ अपलोड हो रहा है… "+added+"/"+valid.length);}
-   say("PYQ Import पूरा। कुल: "+rows.length+" · नए जुड़े: "+added+" · अमान्य छोड़े: "+invalid.length);
+   const raw=await file.text(),data=JSON.parse(raw);
+   if(!Array.isArray(data)||!data.length)throw Error("PYQ JSON में Sets की सूची नहीं मिली।");
+   const sets=[],bad=[];
+   data.forEach((set,si)=>{
+    const source=Array.isArray(set.questions)?set.questions:[];
+    const questions=[];
+    source.forEach((q,qi)=>{
+     const full=String(q.q||q.question||q.question_hi||"").trim();
+     const pair=full.split(/\s\/\s/);
+     const opts=Array.isArray(q.opts)?q.opts:(Array.isArray(q.options)?q.options:[]);
+     const correct=Number(q.ans??q.correct_index);
+     if(!full||opts.length<2||!Number.isInteger(correct)||correct<0||correct>=opts.length){bad.push((set.title||"Set "+(si+1))+" Q"+(qi+1));return;}
+     const optionPairs=opts.map(v=>String(v));
+     questions.push({
+      question_hi:pair[0].trim(),
+      question_en:pair.slice(1).join(" / ").trim(),
+      options:optionPairs.map(v=>v.trim()),
+      correct_index:correct,
+      explanation:String(q.explanation||"")
+     });
+    });
+    if(questions.length)sets.push({title:String(set.title||("PYQ Set "+(si+1)),questions});
+   });
+   const total=sets.reduce((n,x)=>n+x.questions.length,0);
+   if(!total)throw Error("कोई वैध PYQ प्रश्न नहीं मिला।");
+   if(!confirm(sets.length+" PYQ सेट और "+total+" प्रश्न अपलोड करें?"+(bad.length?" "+bad.length+" अमान्य प्रश्न छोड़े जाएँगे।":"")))return;
+   let added=0,created=0;
+   for(const set of sets){
+    say("PYQ सेट बनाया जा रहा है… "+(created+1)+"/"+sets.length);
+    const test=await api("/tests",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title:set.title,unit:"PYQs",duration_minutes:60,published:true})});
+    const result=await api("/tests/"+test.id+"/import-bulk",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({questions:set.questions})});
+    added+=Number(result.imported??set.questions.length);created++;
+    say("PYQ अपलोड… "+created+"/"+sets.length+" सेट · "+added+"/"+total+" प्रश्न");
+   }
+   say("PYQ Import पूरा। सेट: "+created+" · कुल प्रश्न: "+total+" · जोड़े गए: "+added+" · अमान्य छोड़े: "+bad.length);
    $("mainUnitJsonFile").value="";
    await loadPyqBatches();
-   toast("PYQ के "+added+" प्रश्न अपलोड हुए।");
+   toast("PYQ के "+added+" प्रश्न "+created+" सेट में अपलोड हुए।");
   }else{
    if(!confirm("इस JSON के प्रश्न UNIT "+selectedMainJsonUnit+" में जोड़ें? पहले से मौजूद प्रश्न डुप्लिकेट मानकर छोड़े जाएँगे।"))return;
    say("JSON फ़ाइल सर्वर पर भेजी जा रही है…");
