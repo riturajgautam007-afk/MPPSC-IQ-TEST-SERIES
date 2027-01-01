@@ -158,7 +158,7 @@ async function setUnit(n){
    const latest=UNIT_DATA_MAP[n]||[];
    if(latest.length>(DATA||[]).length){
     const keepAnswers=answers,currentPos=currentIndex;
-    DATA=latest.map((q,i)=>({...q,__unit:n,__qid:`${n}:${i}`}));
+    DATA=latest.map((q,i)=>({q,i})).filter(({q})=>revisionAdmin||!q.__deleted).map(({q,i})=>({...q,__unit:n,__qid:`${n}:${i}`}));
     answers=keepAnswers;currentIndex=Math.min(currentPos,Math.max(0,DATA.length-1));page=Math.floor(currentIndex/PER);
     paintUnit();
    }
