@@ -513,7 +513,31 @@ body>.bottom>.mixbar button{box-sizing:border-box!important;min-width:0!importan
 /* Auto-generated one-liner revision view */
 .one-liner-card{background:#fff;border:1px solid #d9e2ed;border-left:4px solid #c49a3a;border-radius:12px;padding:13px 14px;margin:0 0 10px;box-shadow:0 3px 12px rgba(14,38,68,.055)}.one-liner-number{font-size:10px;font-weight:800;letter-spacing:.45px;color:#8a6821;margin-bottom:7px}.one-liner-question{font-size:15px;line-height:1.6;font-weight:750;color:#172a44}.one-liner-answer{display:flex;gap:9px;align-items:flex-start;margin-top:9px;padding:9px 10px;border-radius:9px;background:#edf6f0;border:1px solid #d3e8da;color:#174b31;font-size:14px;line-height:1.5}.one-liner-answer span{font-weight:900;white-space:nowrap}.one-liner-answer b{font-weight:800}@media(max-width:600px){.one-liner-card{padding:11px 12px;margin-bottom:8px}.one-liner-question{font-size:14px}.one-liner-answer{font-size:13px;padding:8px}}
 </style>
-<style id="revision-question-actions-style">.revision-question-actions{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 1px;justify-content:flex-start}.revision-q-action{border:1px solid #c5a24d;border-radius:8px;padding:7px 10px;background:#17395e;color:#fff0c3;font-size:11px;line-height:1.2;font-weight:750;cursor:pointer;min-height:32px;width:auto;flex:0 0 auto;box-shadow:none}.revision-q-action.saved{background:#1d6848;border-color:#58bd8d;color:#fff}body.dark .revision-q-action{background:#1b3c61;color:#ffe4a0;border-color:#b99443}@media(max-width:480px){.revision-q-action{font-size:11px;padding:7px 9px;min-height:34px}}</style><style id="mppsc-miniapp-button-frame-alignment-v1">
+<style id="revision-question-actions-style">.revision-question-actions{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 1px;justify-content:flex-start}.revision-q-action{border:1px solid #c5a24d;border-radius:6px;padding:4px 7px;background:#17395e;color:#fff0c3;font-size:9px;line-height:1.15;font-weight:650;cursor:pointer;min-height:24px;width:auto;flex:0 0 auto;box-shadow:none}.revision-q-action.saved{background:#1d6848;border-color:#58bd8d;color:#fff}body.dark .revision-q-action{background:#1b3c61;color:#ffe4a0;border-color:#b99443}@media(max-width:480px){.revision-q-action{flex:0 0 auto;font-size:9px;padding:4px 6px;min-height:23px}}</style><script>window.__MPPSC_FORCE_STUDENT_REVISION=true;</script><script id="mppsc-miniapp-hide-revision-admin-actions">
+(function(){
+ // This page is the student-facing More Revision quiz. Never expose admin edit/delete controls here.
+ const studentMiniApp=true;
+ window.__MPPSC_FORCE_STUDENT_REVISION=true;
+ document.documentElement.classList.add('mppsc-student-miniapp');
+ const hideAdminActions=()=>{
+  document.querySelectorAll('.revision-q-action,.ri-edit-toolbar,.ri-delete-confirm,.ri-editor').forEach(el=>el.remove());
+ };
+ hideAdminActions();
+ const observer=new MutationObserver(hideAdminActions);
+ observer.observe(document.documentElement,{childList:true,subtree:true});
+ document.addEventListener('click',event=>{
+  const action=event.target&&event.target.closest?event.target.closest('.revision-q-action'):null;
+  if(action){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();}
+ },true);
+})();
+</script>
+<style id="mppsc-miniapp-hide-revision-admin-actions-style">
+html.mppsc-student-miniapp .revision-question-actions,
+html.mppsc-student-miniapp .revision-q-action,
+html.mppsc-student-miniapp .ri-edit-toolbar,
+html.mppsc-student-miniapp .ri-delete-confirm,
+html.mppsc-student-miniapp .ri-editor{display:none!important;visibility:hidden!important;pointer-events:none!important}
+</style><style id="mppsc-miniapp-button-frame-alignment-v1">
 /* Mini App: keep the complete top controls inside one frame and normalize button sizes. */
 body>.topsticky{
   left:4px!important;right:4px!important;width:auto!important;box-sizing:border-box!important;
