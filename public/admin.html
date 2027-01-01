@@ -939,7 +939,7 @@ async function uploadMainUnitJson(){
       explanation:String(q.explanation||"")
      });
     });
-    if(questions.length)sets.push({title:String(set.title||("PYQ Set "+(si+1)),questions});
+    if(questions.length)sets.push({title:String(set.title||("PYQ Set "+(si+1))),questions});
    });
    const total=sets.reduce((n,x)=>n+x.questions.length,0);
    if(!total)throw Error("कोई वैध PYQ प्रश्न नहीं मिला।");
