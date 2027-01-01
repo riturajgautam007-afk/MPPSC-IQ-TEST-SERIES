@@ -577,7 +577,7 @@ async function deleteRevisionQuestionAt(displayIndex){
  const unitCandidate=Number(q.__unit||activeUnit||0);
  const unit=Number.isInteger(unitCandidate)&&unitCandidate>=1&&unitCandidate<=10?unitCandidate:0;
  const rawId=String(q.__qid||'');
- const match=rawId.match(/^(\\d+):(\\d+)$/);
+ const match=rawId.match(/^(\d+):(\d+)$/);
  let index=match?Number(match[2]):-1;
  if(!Number.isInteger(index)||index<0){
   const base=UNIT_DATA_MAP[unit]||[];
