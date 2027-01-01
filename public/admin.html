@@ -200,6 +200,53 @@ body.embedded #login{display:none!important}
 </script>
 <main class="wrap">
 <section id="login" class="card"><h2>Admin Login</h2><p class="muted">Admin Panel खोलने के लिए Admin Password दर्ज करें।</p><form id="adminPasswordForm" autocomplete="on" onsubmit="login(event); return false;"><label for="adminPassword">Admin Password</label><input id="adminPassword" name="password" type="password" autocomplete="current-password" placeholder="Admin Password दर्ज करें" required><button class="btn gold full" id="loginBtn" type="submit">Admin Panel खोलें</button></form><p id="msg" role="status"></p></section>
+<script>
+/* Independent password-login handler: keeps the form working even if a later
+   dashboard script fails before registering its own submit listener. */
+(function(){
+ const form=document.getElementById("adminPasswordForm");
+ if(!form||form.dataset.passwordHandlerReady==="1")return;
+ form.dataset.passwordHandlerReady="1";
+ form.addEventListener("submit",async function(event){
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  const input=document.getElementById("adminPassword");
+  const button=document.getElementById("loginBtn");
+  const msg=document.getElementById("msg");
+  if(!input||!button||!msg)return;
+  const password=input.value;
+  if(!password)return;
+  button.disabled=true;
+  msg.textContent="सत्यापन हो रहा है…";
+  try{
+   const response=await fetch("/api/auth/admin/password",{
+    method:"POST",credentials:"same-origin",cache:"no-store",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({password})
+   });
+   let data={};try{data=await response.json();}catch(_){}
+   if(!response.ok)throw new Error(data.error||("Login असफल (HTTP "+response.status+")"));
+   input.value="";
+   document.getElementById("login").classList.add("hidden");
+   document.getElementById("adminAuthStatus").classList.add("hidden");
+   document.getElementById("panel").classList.remove("hidden");
+   document.getElementById("refreshBtn").hidden=false;
+   document.getElementById("headerLogout").hidden=false;
+   msg.textContent="लॉगिन सफल। Admin Panel खुल रहा है…";
+   if(typeof window.refresh==="function")window.refresh();
+   if(typeof window.loadAnnouncements==="function")window.loadAnnouncements();
+   if(typeof window.loadSureShotAdmin==="function")window.loadSureShotAdmin();
+   if(typeof window.loadAdminResources==="function")window.loadAdminResources();
+   if(typeof window.loadAdminRevisionTexts==="function")window.loadAdminRevisionTexts();
+   if(typeof window.refreshMoreBankCounts==="function")window.refreshMoreBankCounts();
+  }catch(error){
+   msg.textContent=error&&error.message?error.message:"Login नहीं हो पाया।";
+  }finally{
+   button.disabled=false;
+  }
+ },true);
+})();
+</script>
 <style>
 /* सभी Admin sections उपलब्ध रखें */
 #textimport{display:block!important;margin-top:12px}
