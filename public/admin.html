@@ -283,9 +283,9 @@ html.mppsc-admin-embedded #login{display:none!important}
 <div class="checkline"><input id="ssPublished" type="checkbox" checked><label for="ssPublished">विद्यार्थियों को प्रकाशित करें</label></div>
 <button class="btn gold full" type="button" onclick="addSureShot()">＋ SureShot प्रश्न सेव करें</button><div id="ssStatus" class="hint"></div>
 <h3 style="margin-top:22px">जोड़े गए SureShot प्रश्न</h3><div id="ssAdminList">लोड हो रहा है…</div></div>
-<div class="card" id="textimport"><h2>UNIT-WISE प्रश्न जोड़ें</h2><p class="hint">Unit चुनें और प्रश्न Paste करें। प्रश्न उसी मौजूदा Unit में जुड़ेंगे—नया टेस्ट नहीं बनेगा।</p><div class="unit-buttons" id="unitButtons"><button type="button" data-unit="Unit 1" onclick="selectQuestionUnit('Unit 1',this)">UNIT 1</button><button type="button" data-unit="Unit 2" onclick="selectQuestionUnit('Unit 2',this)">UNIT 2</button><button type="button" data-unit="Unit 3" onclick="selectQuestionUnit('Unit 3',this)">UNIT 3</button><button type="button" data-unit="Unit 4" onclick="selectQuestionUnit('Unit 4',this)">UNIT 4</button><button type="button" data-unit="Unit 5" onclick="selectQuestionUnit('Unit 5',this)">UNIT 5</button><button type="button" data-unit="Unit 6" onclick="selectQuestionUnit('Unit 6',this)">UNIT 6</button><button type="button" data-unit="Unit 7" onclick="selectQuestionUnit('Unit 7',this)">UNIT 7</button><button type="button" data-unit="Unit 8" onclick="selectQuestionUnit('Unit 8',this)">UNIT 8</button><button type="button" data-unit="Unit 9" onclick="selectQuestionUnit('Unit 9',this)">UNIT 9</button><button type="button" data-unit="Unit 10" onclick="selectQuestionUnit('Unit 10',this)">UNIT 10</button><button type="button" data-unit="PYQs" onclick="selectQuestionUnit('PYQs',this)">PYQ</button></div><div id="selectedUnitLabel" class="notice">पहले Unit चुनें</div><select id="textImportTest" class="hidden"></select><label for="questionText">प्रश्न यहाँ Paste करें</label><textarea id="questionText" style="min-height:260px" placeholder="प्रश्न 1. हिंदी प्रश्न ...&#10;English: English question ...&#10;(A) ... (B) ... (C) ... (D) ...&#10;उत्तर: (B) ...&#10;व्याख्या: ..."></textarea><button class="btn soft full" onclick="previewTextImport()">प्रश्न जाँचें</button><p id="textImportStatus" class="hint">एक साथ कई प्रश्न Paste करें। English अनुवाद हो तो प्रश्न के नीचे <b>English: ...</b> लिखें (लंबा अनुवाद अगली पंक्तियों में भी लिख सकते हैं)। विकल्प और व्याख्या दोनों भाषाओं में चाहिए तो <b>हिंदी / English</b> साथ लिखें।</p><div id="textImportPreview" class="hint"></div><button class="btn gold full" id="textImportBtn" onclick="importTextQuestions()" disabled>＋ चुने हुए Unit में प्रश्न जोड़ें</button></div><div class="card" id="pyqQuestionBank"><h2>📚 PYQ Question Bank · JSON Upload</h2><p class="hint">JSON फ़ाइल चुनें। सभी प्रश्न एक ही बैच में अपलोड होंगे। बैच का नाम अपने-आप बनेगा और बाद में पूरा बैच एक साथ हटाया जा सकेगा।</p><label for="pyqJsonFile">PYQ JSON फ़ाइल</label><input id="pyqJsonFile" type="file" accept=".json,application/json"><div id="pyqPreview" class="hint">JSON फ़ाइल चुनें।</div><button class="btn gold full" id="pyqUploadBtn" type="button" onclick="uploadPyqBatch()" disabled>⬆ JSON से सभी PYQ अपलोड करें</button><div id="pyqUploadStatus" class="hint" style="margin-top:10px"></div><h3 style="margin-top:20px">अपलोड किए गए PYQ बैच</h3><button class="btn soft full" type="button" onclick="loadPyqBatches()">↻ बैच Refresh करें</button><div id="pyqBatchList" class="hint">लोड हो रहा है…</div></div><div class="card" id="bilingualQuestionBank"><h2>🌐 Bilingual Question Bank · Unit 1–10</h2><p class="hint">Bilingual JSON फ़ाइल अपलोड करने पर Unit 01–03 और 05–10 के मौजूदा प्रश्न बदलेंगे। Unit 04 के प्रश्न और पुराने रिकॉर्ड सुरक्षित रहेंगे। हिंदी व English प्रश्न/विकल्प सीधे प्रदर्शित होंगे; अनुवाद सेवा की आवश्यकता नहीं होगी।</p><label for="bilingualBankFile">Bilingual JSON फ़ाइल</label><input id="bilingualBankFile" type="file" accept=".json,application/json"><button class="btn gold full" id="bilingualBankUploadBtn" type="button">⬆ Bilingual प्रश्न बैंक अपलोड करें</button><div id="bilingualBankStatus" class="hint" style="margin-top:10px">फ़ाइल चुनकर अपलोड करें।</div></div><details class="card collapsible" id="bankmanager"><summary>यूनिट-वाइज प्रश्न बैंक प्रबंधन</summary><div class="collapsebody"><p class="hint">हर यूनिट में जोड़े गए प्रश्नों की संख्या देखें, प्रश्न संपादित करें या हटाएँ। Import के समय समान प्रश्न अपने-आप छोड़े जाएँगे।</p><button class="btn gold full" type="button" onclick="downloadAllUnitQuestionsExcel()">⬇ UNIT 1–10 के सभी अपलोड प्रश्न Excel तैयार करें</button><div id="allUnitExcelDownloadHost"></div><div id="mainUnitJsonImport" class="notice" style="margin:12px 0">
+<div class="card" id="textimport"><h2>UNIT-WISE प्रश्न जोड़ें</h2><p class="hint">Unit चुनें और प्रश्न Paste करें। प्रश्न उसी मौजूदा Unit में जुड़ेंगे—नया टेस्ट नहीं बनेगा।</p><div class="unit-buttons" id="unitButtons"><button type="button" data-unit="Unit 1" onclick="selectQuestionUnit('Unit 1',this)">UNIT 1</button><button type="button" data-unit="Unit 2" onclick="selectQuestionUnit('Unit 2',this)">UNIT 2</button><button type="button" data-unit="Unit 3" onclick="selectQuestionUnit('Unit 3',this)">UNIT 3</button><button type="button" data-unit="Unit 4" onclick="selectQuestionUnit('Unit 4',this)">UNIT 4</button><button type="button" data-unit="Unit 5" onclick="selectQuestionUnit('Unit 5',this)">UNIT 5</button><button type="button" data-unit="Unit 6" onclick="selectQuestionUnit('Unit 6',this)">UNIT 6</button><button type="button" data-unit="Unit 7" onclick="selectQuestionUnit('Unit 7',this)">UNIT 7</button><button type="button" data-unit="Unit 8" onclick="selectQuestionUnit('Unit 8',this)">UNIT 8</button><button type="button" data-unit="Unit 9" onclick="selectQuestionUnit('Unit 9',this)">UNIT 9</button><button type="button" data-unit="Unit 10" onclick="selectQuestionUnit('Unit 10',this)">UNIT 10</button><button type="button" data-unit="PYQs" onclick="selectQuestionUnit('PYQs',this)">PYQ</button></div><div id="selectedUnitLabel" class="notice">पहले Unit चुनें</div><select id="textImportTest" class="hidden"></select><label for="questionText">प्रश्न यहाँ Paste करें</label><textarea id="questionText" style="min-height:260px" placeholder="प्रश्न 1. हिंदी प्रश्न ...&#10;English: English question ...&#10;(A) ... (B) ... (C) ... (D) ...&#10;उत्तर: (B) ...&#10;व्याख्या: ..."></textarea><button class="btn soft full" onclick="previewTextImport()">प्रश्न जाँचें</button><p id="textImportStatus" class="hint">एक साथ कई प्रश्न Paste करें। English अनुवाद हो तो प्रश्न के नीचे <b>English: ...</b> लिखें (लंबा अनुवाद अगली पंक्तियों में भी लिख सकते हैं)। विकल्प और व्याख्या दोनों भाषाओं में चाहिए तो <b>हिंदी / English</b> साथ लिखें।</p><div id="textImportPreview" class="hint"></div><button class="btn gold full" id="textImportBtn" onclick="importTextQuestions()" disabled>＋ चुने हुए Unit में प्रश्न जोड़ें</button></div><div class="card" id="bilingualQuestionBank"><h2>🌐 Bilingual Question Bank · Unit 1–10</h2><p class="hint">Bilingual JSON फ़ाइल अपलोड करने पर Unit 01–03 और 05–10 के मौजूदा प्रश्न बदलेंगे। Unit 04 के प्रश्न और पुराने रिकॉर्ड सुरक्षित रहेंगे। हिंदी व English प्रश्न/विकल्प सीधे प्रदर्शित होंगे; अनुवाद सेवा की आवश्यकता नहीं होगी।</p><label for="bilingualBankFile">Bilingual JSON फ़ाइल</label><input id="bilingualBankFile" type="file" accept=".json,application/json"><button class="btn gold full" id="bilingualBankUploadBtn" type="button">⬆ Bilingual प्रश्न बैंक अपलोड करें</button><div id="bilingualBankStatus" class="hint" style="margin-top:10px">फ़ाइल चुनकर अपलोड करें।</div></div><details class="card collapsible" id="bankmanager"><summary>यूनिट-वाइज प्रश्न बैंक प्रबंधन</summary><div class="collapsebody"><p class="hint">हर यूनिट में जोड़े गए प्रश्नों की संख्या देखें, प्रश्न संपादित करें या हटाएँ। Import के समय समान प्रश्न अपने-आप छोड़े जाएँगे।</p><button class="btn gold full" type="button" onclick="downloadAllUnitQuestionsExcel()">⬇ UNIT 1–10 के सभी अपलोड प्रश्न Excel तैयार करें</button><div id="allUnitExcelDownloadHost"></div><div id="mainUnitJsonImport" class="notice" style="margin:12px 0">
 <h3 style="margin:0 0 8px">⬆ Unit Wise · JSON Upload</h3>
-<p class="hint">पहले UNIT 01–10 या PYQ चुनें, फिर JSON फ़ाइल अपलोड करें। Unit के प्रश्न उसके बैंक में और PYQ प्रश्न अलग PYQ बैच में जुड़ेंगे।</p>
+<p class="hint">पहले UNIT 01–10 या PYQ चुनें, फिर JSON फ़ाइल अपलोड करें। PYQ चुनने पर प्रश्न मौजूदा PYQ Question Bank में क्रम से जुड़ेंगे।</p>
 <div class="unit-buttons" id="mainJsonUnitButtons"><button type="button" data-unit="1" onclick="selectMainJsonUnit(1,this)">UNIT 01</button><button type="button" data-unit="2" onclick="selectMainJsonUnit(2,this)">UNIT 02</button><button type="button" data-unit="3" onclick="selectMainJsonUnit(3,this)">UNIT 03</button><button type="button" data-unit="4" onclick="selectMainJsonUnit(4,this)">UNIT 04</button><button type="button" data-unit="5" onclick="selectMainJsonUnit(5,this)">UNIT 05</button><button type="button" data-unit="6" onclick="selectMainJsonUnit(6,this)">UNIT 06</button><button type="button" data-unit="7" onclick="selectMainJsonUnit(7,this)">UNIT 07</button><button type="button" data-unit="8" onclick="selectMainJsonUnit(8,this)">UNIT 08</button><button type="button" data-unit="9" onclick="selectMainJsonUnit(9,this)">UNIT 09</button><button type="button" data-unit="10" onclick="selectMainJsonUnit(10,this)">UNIT 10</button><button type="button" data-unit="PYQs" onclick="selectMainJsonUnit('PYQs',this)">PYQ</button></div>
 <div id="mainJsonSelectedUnit" class="hint">पहले Unit चुनें।</div>
 <label for="mainUnitJsonFile">JSON फ़ाइल</label>
@@ -540,69 +540,6 @@ function parseQuestionText(raw){
  return {valid,invalid,duplicates,total:blocks.length};
 }
 
-let parsedPyqRows=[],parsedPyqRaw="";
-function previewPyqImport(){
- const file=$("pyqJsonFile").files&&$("pyqJsonFile").files[0],host=$("pyqPreview");
- parsedPyqRows=[];parsedPyqRaw="";
- if(!file){host.textContent="पहले JSON फ़ाइल चुनें।";$("pyqUploadBtn").disabled=true;return;}
- if(file.size>20*1024*1024){host.textContent="JSON फ़ाइल 20 MB से बड़ी है।";$("pyqUploadBtn").disabled=true;return;}
- const reader=new FileReader();
- reader.onload=()=>{
-  try{
-   const data=JSON.parse(String(reader.result||""));
-   const rows=Array.isArray(data)?data:(Array.isArray(data.questions)?data.questions:null);
-   if(!rows||!rows.length)throw Error("JSON में प्रश्नों की Array नहीं मिली।");
-   const valid=[],invalid=[];
-   rows.forEach((q,i)=>{
-    const question_hi=String(q.question_hi||q.question||q.q||"").trim();
-    const options=Array.isArray(q.options)?q.options:(Array.isArray(q.options_hi)?q.options_hi:[]);
-    const correct=Number(q.correct_index??q.answer??q.correctAnswer);
-    if(!question_hi||options.length<2||!Number.isInteger(correct)||correct<0||correct>=options.length){invalid.push(i+1);return;}
-    valid.push({...q,question_hi,question_en:String(q.question_en||""),options:options.map(String),correct_index:correct,explanation:String(q.explanation||"")});
-   });
-   parsedPyqRows=valid;parsedPyqRaw=String(reader.result||"");
-   host.innerHTML="<b>कुल:</b> "+rows.length+" · <b>अपलोड योग्य:</b> "+valid.length+" · <b>अमान्य:</b> "+invalid.length+(invalid.length?'<div class="notice">अमान्य प्रश्न क्रमांक: '+invalid.slice(0,30).join(", ")+(invalid.length>30?"…":"")+'</div>':"");
-   $("pyqUploadBtn").disabled=!valid.length;
-  }catch(e){host.textContent="JSON जाँच में त्रुटि: "+e.message;$("pyqUploadBtn").disabled=true;}
- };
- reader.onerror=()=>{host.textContent="फ़ाइल पढ़ी नहीं जा सकी।";$("pyqUploadBtn").disabled=true;};
- reader.readAsText(file,"UTF-8");
-}
-$("pyqJsonFile")?.addEventListener("change",previewPyqImport);
-async function uploadPyqBatch(){
- const file=$("pyqJsonFile").files&&$("pyqJsonFile").files[0];
- if(!file){toast("पहले PYQ JSON फ़ाइल चुनें");return;}
- if(!parsedPyqRows.length){previewPyqImport();toast("वैध JSON प्रश्न जाँचें");return;}
- if(!confirm(parsedPyqRows.length+" PYQ प्रश्न एक साथ अपलोड करें?"))return;
- const btn=$("pyqUploadBtn"),status=$("pyqUploadStatus");btn.disabled=true;status.textContent="PYQ बैच बनाया जा रहा है…";
- const title="PYQ Upload · "+new Date().toLocaleString("en-IN");
- let testId=null,added=0;
- try{
-  const test=await api("/tests",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title,unit:"PYQs",duration_minutes:60,published:true})});testId=test.id;
-  for(const q of parsedPyqRows){
-   await api("/tests/"+testId+"/questions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question_hi:q.question_hi,question_en:q.question_en||"",options:q.options,correct_index:q.correct_index,explanation:q.explanation||""})});
-   added++;status.textContent="अपलोड हो रहा है… "+added+"/"+parsedPyqRows.length;
-  }
-  status.innerHTML="<b>अपलोड सफल:</b> "+added+" प्रश्न सुरक्षित।";
-  $("pyqJsonFile").value="";parsedPyqRows=[];parsedPyqRaw="";$("pyqPreview").textContent="JSON फ़ाइल चुनें।";await loadPyqBatches();toast("PYQ के "+added+" प्रश्न अपलोड हुए");
- }catch(e){status.textContent="अपलोड में त्रुटि: "+(e.message||"अज्ञात त्रुटि")+(testId?" · अधूरा बैच सूची में दिखेगा; उसे हटाकर दोबारा अपलोड करें।":"");await loadPyqBatches();}
- finally{btn.disabled=!parsedPyqRows.length;}
-}
-async function loadPyqBatches(){
- const host=$("pyqBatchList");if(!host)return;host.textContent="लोड हो रहा है…";
- try{
-  const rows=await api("/tests");const batches=(Array.isArray(rows)?rows:[]).filter(x=>String(x.unit)==="PYQs");
-  if(!batches.length){host.textContent="अभी कोई PYQ बैच अपलोड नहीं है।";return;}
-  host.innerHTML=batches.map(x=>'<div class="listitem"><div><b>'+esc(x.title)+'</b><small>'+Number(x.question_count||0)+' प्रश्न · ID '+Number(x.id)+'</small></div><button class="btn danger" type="button" onclick="deletePyqBatch('+Number(x.id)+')">पूरा बैच हटाएँ</button></div>').join("");
- }catch(e){host.textContent="PYQ बैच लोड नहीं हुए: "+esc(e.message);}
-}
-async function deletePyqBatch(id){
- const row=await api("/tests").then(rows=>(rows||[]).find(x=>Number(x.id)===Number(id)));
- if(!row||String(row.unit)!=="PYQs"){toast("PYQ बैच नहीं मिला");return;}
- if(!confirm('"'+row.title+'" के '+Number(row.question_count||0)+' प्रश्न सहित पूरा बैच हटाएँ? यह कार्रवाई वापस नहीं होगी।'))return;
- try{await api("/tests/"+id,{method:"DELETE"});toast("PYQ बैच और उसके सभी प्रश्न हटा दिए गए");await loadPyqBatches();await refresh();}
- catch(e){toast(e.message);}
-}
 let selectedQuestionUnitKey="";
 function selectQuestionUnit(unit,btn){const key=normalizeUnitKey(unit);if(key==="PYQs"){selectedQuestionUnitKey="PYQs";document.querySelectorAll("#unitButtons button").forEach(b=>b.classList.toggle("active",b===btn));$("selectedUnitLabel").textContent="PYQ Question Bank चुना गया · नीचे PYQ सेक्शन में अलग बैच अपलोड करें।";$("pyqQuestionBank").scrollIntoView({behavior:"smooth",block:"start"});return;}if(!key){selectedQuestionUnitKey="";toast("कृपया UNIT 1 से UNIT 10 या PYQ चुनें।");return;}const unitNo=Number(key.replace("Unit ",""));if(!Number.isInteger(unitNo)||unitNo<1||unitNo>10){selectedQuestionUnitKey="";toast("मान्य Unit 1 से 10 चुनें।");return;}selectedQuestionUnitKey="Unit "+unitNo;document.querySelectorAll("#unitButtons button").forEach(b=>b.classList.toggle("active",b===btn));$("selectedUnitLabel").textContent="Unit "+unitNo+" चुना गया · इसी यूनिट के मौजूदा प्रश्न बैंक में प्रश्न जुड़ेंगे (नया टेस्ट नहीं बनेगा)।";$("textImportBtn").disabled=!parsedTextQuestions.length;}
 function previewTextImport(){
@@ -925,33 +862,30 @@ async function uploadMainUnitJson(){
    inputSets.forEach((set,si)=>{
     const source=Array.isArray(set.questions)?set.questions:[];
     source.forEach((q,qi)=>{
-     const full=String(q.q||q.question||q.question_hi||"").trim();
-     const pair=full.split(/\s\/\s/);
-     pair[0]=pair[0].replace(/^\s*\d+\s*[.)।-]\s*/,"");
-     if(pair.length>1)pair[1]=pair[1].replace(/^\s*\d+\s*[.)।-]\s*/,"");
+     const full=String(q.q||q.question||q.question_hi||"").trim(),pair=full.split(/\s\/\s/);
+     pair[0]=String(pair[0]||"").replace(/^\s*\d+\s*[.)।-]\s*/,"");
+     if(pair.length>1)pair[1]=String(pair[1]||"").replace(/^\s*\d+\s*[.)।-]\s*/,"");
      const opts=Array.isArray(q.opts)?q.opts:(Array.isArray(q.options)?q.options:[]);
-     const correct=Number(q.ans??q.correct_index);
-     if(!full||opts.length<2||!Number.isInteger(correct)||correct<0||correct>=opts.length){bad.push("Set "+(si+1)+" Q"+(qi+1));return;}
-     allQuestions.push({
-      question_hi:(allQuestions.length+1)+". "+pair[0].trim(),
-      question_en:pair.slice(1).join(" / ").trim(),
-      options:opts.map(v=>String(v).trim()),
-      correct_index:correct,
-      explanation:String(q.explanation||"")
-     });
+     const rawAnswer=q.ans??q.correct_index??q.answer;
+     const letter=String(q.ans_letter??rawAnswer??"").trim().toUpperCase();
+     const correct=Number.isInteger(Number(rawAnswer))?Number(rawAnswer):("ABCD".includes(letter)&&letter.length===1?"ABCD".indexOf(letter):-1);
+     if(!pair[0]||opts.length!==4||opts.some(v=>!String(v||"").trim())||!Number.isInteger(correct)||correct<0||correct>3){bad.push("Set "+(si+1)+" Q"+(qi+1));return;}
+     const optionPairs=opts.map(v=>String(v).split(/\s\/\s/));
+     allQuestions.push({question_hi:pair[0].trim(),question_en:pair.slice(1).join(" / ").trim(),options:optionPairs.map(v=>v[0].trim()),options_en:optionPairs.map(v=>(v.slice(1).join(" / ")||v[0]).trim()),correct_index:correct,explanation:String(q.explanation||""),explanation_en:String(q.explanation_en||"")});
     });
    });
    if(!allQuestions.length)throw Error("कोई वैध PYQ प्रश्न नहीं मिला।");
-   if(!confirm("एक ही PYQ बैच में "+allQuestions.length+" प्रश्न क्रमांक 1 से "+allQuestions.length+" तक अपलोड करें?"+(bad.length?" "+bad.length+" अमान्य प्रश्न छोड़े जाएँगे।":"")))return;
-   say("एक PYQ बैच बनाया जा रहा है…");
-   const title="MPPSC PYQ · "+allQuestions.length+" Questions";
-   const test=await api("/tests",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title,unit:"PYQs",duration_minutes:60,published:true})});
-   const result=await api("/tests/"+test.id+"/import-bulk",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({questions:allQuestions})});
+   if(bad.length)throw Error("अमान्य प्रश्न "+bad.length+" हैं। पहले JSON का सही उत्तर और चार विकल्प जाँचें। उदाहरण: "+bad.slice(0,12).join(", "));
+   if(!confirm(allQuestions.length+" PYQ प्रश्न मौजूदा PYQ Question Bank में क्रम से जोड़ें?"))return;
+   say("मौजूदा PYQ Question Bank खोजा जा रहा है…");
+   let tests=await api("/tests");
+   let bank=(Array.isArray(tests)?tests:[]).filter(x=>String(x.unit)==="PYQs").sort((a,b)=>Number(a.id)-Number(b.id))[0];
+   if(!bank)bank=await api("/tests",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title:"MPPSC PYQ Question Bank",unit:"PYQs",duration_minutes:60,published:true})});
+   const result=await api("/tests/"+bank.id+"/import-bulk",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({questions:allQuestions})});
    const added=Number(result.imported??allQuestions.length);
-   say("PYQ Import पूरा। एक बैच · कुल वैध: "+allQuestions.length+" · जोड़े गए: "+added+" · अमान्य छोड़े: "+bad.length);
+   say("PYQ Import पूरा। मौजूदा Question Bank · कुल पढ़े: "+allQuestions.length+" · जोड़े गए: "+added);
    $("mainUnitJsonFile").value="";
-   await loadPyqBatches();
-   toast("एक ही PYQ बैच में "+added+" प्रश्न अपलोड हुए।");
+   toast("PYQ Question Bank में "+added+" प्रश्न क्रम से जुड़ गए。");
   }else{
    if(!confirm("इस JSON के प्रश्न UNIT "+selectedMainJsonUnit+" में जोड़ें? पहले से मौजूद प्रश्न डुप्लिकेट मानकर छोड़े जाएँगे।"))return;
    say("JSON फ़ाइल सर्वर पर भेजी जा रही है…");
