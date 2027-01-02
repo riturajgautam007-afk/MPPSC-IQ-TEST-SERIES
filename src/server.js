@@ -160,12 +160,12 @@ app.post("/api/admin/more-question-bank/:unit/import-json",requireAuth,requireAd
  let groups;try{groups=JSON.parse(file.buffer.toString("utf8"));}catch(_){return s.status(400).json({error:"JSON फ़ाइल पढ़ी नहीं जा सकी"});}
  if(!Array.isArray(groups)||!groups.length||groups.length>100)return s.status(400).json({error:"JSON में टॉपिक की सूची सही नहीं है"});
  const splitBilingual=value=>{
-  // Canonical import rule: preserve every Hindi/English segment, not only the first slash pair.
+  // Keep all Hindi/English fragments. Slash pairs are language separators, not row truncation points.
   const source=String(value??"").replace(/\\n/g,"<br>").replace(/\r?\n/g,"<br>").replace(/<br\s*\/?\s*>/gi,"<br>").replace(/\s*\|\s*/g,"<br>");
   const rows=source.split("<br>").flatMap(line=>line.split(/(?=\s*[1-9]\d*\.\s*(?=[\u0900-\u097F]))/)).map(x=>x.trim()).filter(Boolean);
   const strip=(line,language)=>{
-   let out=language==="hi"
-    ?line.replace(/[A-Za-z][A-Za-z0-9’'’.-]*/g," ")
+   const out=language==="hi"
+    ?line.replace(/[A-Za-z][A-Za-z0-9’'.-]*/g," ")
     :line.replace(/[\u0900-\u097F]+/g," ");
    return out.replace(/\s*\/\s*/g," — ").replace(/\s+/g," ").replace(/\s+([,;:])/g,"$1").trim();
   };
