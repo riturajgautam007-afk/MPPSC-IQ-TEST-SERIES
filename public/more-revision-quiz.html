@@ -266,7 +266,7 @@ body,button,.question,.option,.qno,.meta,.result,.analysis,.topic-card,.topic-ti
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const languageParts=value=>String(value??"").replace(/&lt;br\s*\/?\s*&gt;/gi,"<br>").split(/<br\s*\/?\s*>|\r?\n/i).map(line=>line.split(/\s*\/\s*/).map(v=>v.trim()).filter(Boolean));
  const english=s=>languageParts(s).map(line=>line.map(v=>v.replace(/[\u0900-\u097F]+/g," ").replace(/\s+/g," ").trim()).filter(v=>/[A-Za-z]/.test(v)).join(" ").trim()).filter(Boolean).join("\n").trim();
- const hindi=s=>String(s??"").replace(/<br\s*\/?\s*>/gi,"\n").replace(/\\n/g,"\n").replace(/\b(?![a-d](?=\s*[.)、．:-]))[A-Za-z][A-Za-z0-9’'.-]*/g," ").replace(/\s*\/\s*/g," ").split(/\r?\n/).map(line=>line.replace(/[ \t]+/g," ").replace(/\s+([,;:!?।])/g,"$1").trim()).filter(line=>/[\u0900-\u097F]/.test(line)||/^\s*[a-d]\s*[.)、．:-]/i.test(line)).join("\n").trim();
+ const hindi=s=>String(s??"").replace(/<br\s*\/?\s*>/gi,"\n").replace(/\\n/g,"\n").replace(/[A-Za-z][A-Za-z0-9’'.-]*/g," ").replace(/\s*\/\s*/g," ").split(/\r?\n/).flatMap(line=>line.split(/(?=\s*[1-9]\d*\.\s*)/)).map(line=>line.replace(/[ \t]+/g," ").replace(/\s+([,;:!?।])/g,"$1").trim()).filter(line=>/[\u0900-\u097F]/.test(line)||/^\s*[a-d]\s*[.)、．:-]/i.test(line)).join("\n").trim();
  function field(q){const combined=[q.q,q.en].map(v=>String(v||"").trim()).filter(Boolean).join(" / ");const selected=lang==="en"?english(combined):hindi(combined);return selected.replace(/^\s*(?:प्रश्न\s*)?\d+\s*[.)、．:-]?\s*/,"");}
  function cleanOptionLabel(value){return String(value??"").trim().replace(/^\s*\(?[A-D]\)?\s*[.)：:-]\s*/i,"");}
  function optionText(q,i){
