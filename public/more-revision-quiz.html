@@ -264,7 +264,7 @@ body,button,.question,.option,.qno,.meta,.result,.analysis,.topic-card,.topic-ti
  const $=id=>document.getElementById(id),letters=["A","B","C","D"];
  let questions=[],index=0,answers={},lang="hi",score=0,submitted=false,isMoreAdmin=false;const safeGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},safeSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};lang=safeGet("app_lang")==="en"?"en":"hi";
  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const languageParts=value=>String(value??"").split(/\r?\n/).map(line=>line.split(/\s*\/\s*/).map(v=>v.trim()).filter(Boolean));
+ const languageParts=value=>String(value??"").replace(/&lt;br\s*\/?\s*&gt;/gi,"<br>").split(/<br\s*\/?\s*>|\r?\n/i).map(line=>line.split(/\s*\/\s*/).map(v=>v.trim()).filter(Boolean));
  const english=s=>languageParts(s).map(line=>line.map(v=>v.replace(/[\u0900-\u097F]+/g," ").replace(/\s+/g," ").trim()).find(v=>/[A-Za-z]/.test(v))||"").filter(Boolean).join("\n").trim();
  const hindi=s=>languageParts(s).map(line=>line.map(v=>v.replace(/[A-Za-z][A-Za-z0-9’\x27.-]*/g," ").replace(/\s+/g," ").trim()).find(v=>/[\u0900-\u097F]/.test(v))||"").filter(Boolean).join("\n").trim();
  function field(q){return lang==="en"?(String(q.en||"").trim()||english(q.q)):hindi(q.q);}
